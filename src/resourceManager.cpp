@@ -446,7 +446,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("wallSegment",            "assets/Models/wallSegment.glb");
     R.LoadModel("barrelModel",            "assets/Models/barrel.glb");
     R.LoadModel("swordModel",             "assets/Models/sword2.glb");
-    R.LoadModel("lampModel",              "assets/Models/lamp.glb");
+    R.LoadModel("lampModel",              "assets/Models/lamp2.glb");
     R.LoadModel("brokeBarrel",            "assets/Models/brokeBarrel.glb");
     R.LoadModel("chestModel",             "assets/Models/chest.glb");
     R.LoadModel("staffModel",             "assets/Models/staff.glb");
@@ -497,6 +497,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("stool",                  "assets/Models/stool.glb");
     R.LoadModel("bonePile",               "assets/Models/bonePile.glb");
     R.LoadModel("candelabra",             "assets/Models/candelabra.glb");
+    R.LoadModel("candelabraLit",          "assets/Models/candelabraLit.glb");
     R.LoadModel("shopWall",               "assets/Models/shopWall.glb");
     R.LoadModel("shopDoorWay",            "assets/Models/shopDoorWay.glb");
     R.LoadModel("BarTop",                 "assets/Models/BarTop.glb");
@@ -543,7 +544,7 @@ void ResourceManager::SetShaderValues(){
 
 }
 
-void ResourceManager::SetTerrainShaderValues(){ //plus palm tree shader
+void ResourceManager::SetTerrainShaderValues(){ 
     // Load textures (tileable, power-of-two helps mips)
     Shader& terrainShader = R.GetShader("terrainShader");
 
@@ -661,6 +662,7 @@ void ResourceManager::SetLightingShaderValues()
     Model& candelabra    = R.GetModel("candelabra");
     Model& cannonballs   = R.GetModel("cannonBalls");
     Model& shopDoor      = R.GetModel("shopDoorWay");
+    Model& lampModel     = R.GetModel("lampModel");
 
     //apply texture to cratePile. Find a better place for this. 
     Texture2D crateTex = R.GetTexture("cratePile");
@@ -687,7 +689,7 @@ void ResourceManager::SetLightingShaderValues()
     for (int i = 0; i < candelabra.materialCount;   ++i) candelabra.materials[i].shader   = lightingShader;
     for (int i = 0; i < cannonballs.materialCount;   ++i) cannonballs.materials[i].shader   = lightingShader;
     for (int i = 0; i < shopDoor.materialCount;   ++i) shopDoor.materials[i].shader   = lightingShader;
-
+    for (int i = 0; i < lampModel.materialCount;   ++i) lampModel.materials[i].shader   = lightingShader;
 
     // Bind the lightmap texture to EMISSION slot for each model material
     auto setLightmap = [&](Model& m){
@@ -726,7 +728,7 @@ void ResourceManager::SetLightingShaderValues()
     setLightmap(candelabra);
     setLightmap(cannonballs);
     setLightmap(shopDoor);
-
+    setLightmap(lampModel);
 
 
     // Per-level uniforms for lighting shader

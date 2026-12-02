@@ -18,6 +18,7 @@
 #include "transparentDraw.h"
 #include "JournalUI.h"
 #include "saveGame.h"
+#include "shopPortals.h"
 
 
 
@@ -129,6 +130,7 @@ static void UpdateGameplaySystems(Camera3D& camera, Player& player, float dt)
     UpdateAggro();
     UpdateDecals(dt);
     UpdateMuzzleFlashes(dt);
+    ShopPortals::Update(enemyPtrs);
 
     UpdateBoat(player_boat, dt);
     UpdateCollectables(dt);

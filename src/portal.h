@@ -1,6 +1,7 @@
 #pragma once
 #include "raylib.h"
 #include <vector>
+#include <string>
 
 struct PortalRenderState
 {
@@ -37,6 +38,8 @@ namespace PortalSystem
         float baseY
     );
 
+    void AddExitPortal(std::string levelName);
+
     // Update portal logic (player collision)
     void Update(Vector3& playerPos, float playerRadius, float dt);
 
@@ -45,7 +48,6 @@ namespace PortalSystem
 
     // Clear all portals (when unloading dungeon)
     void Clear();
-
     // Portal render proof-of-concept
     void InitPortalRender(int width = 512, int height = 512);
     void ShutdownPortalRender();
@@ -53,5 +55,5 @@ namespace PortalSystem
     void UpdatePortalRenderCamera(const Camera3D& mainCamera);
     void RenderPortalView(void (*drawSceneFunc)(const Camera3D&));
     const PortalRenderState& GetRenderState();
-    void AddExitPortal();
+
 }

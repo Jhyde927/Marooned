@@ -25,7 +25,7 @@
 #include "dungeon_props.h"
 #include "dungeonInstancing.h"
 #include "load_timer.h"
-
+#include "shopPortals.h"
 
 Texture2D ceilingVoidMaskTex;
 Texture2D ceilingMaskTex;
@@ -1728,29 +1728,21 @@ ChestTreasure GetChestTreasure(int levelIndex, int chestIndex)
     {
         case 3:
         {
-            if (chestIndex == 0){
-                return ChestTreasure::Gold; //index 1 chest, secret gold chest. 
-            }else{
-
-                return ChestTreasure::Harpoon;
-
-            }
+            return ChestTreasure::Gold; //secret gold chest
 
         }
 
         case 7:
         {
-            return ChestTreasure::DoubleShot;
+            //return ChestTreasure::DoubleShot; // no longer in use
         }
 
 
         case 10:
         {
-            if (chestIndex == 0){
-                return ChestTreasure::IceMagic;
-            }else{
-                return ChestTreasure::Gold;
-            }
+            //big gold drop. 
+            return ChestTreasure::Gold;
+            
 
         }
         case 12:
@@ -2381,11 +2373,17 @@ void GenerateZombiesFromImage(float baseY) {
                 zombie.id = gEnemyCounter++;
                 
                 enemies.push_back(zombie);
+                enemyPtrs.push_back(&enemies.back()); 
             
             }
         }
 
     }
+    ShopPortals::OnDungeon3ZombiesSpawned(); //zombies spawned. 
+
+    TraceLog(LOG_INFO, "D3: Zombie generation finished, enemyPtrs size=%zu",
+         enemyPtrs.size());
+
 }
 
 void GenerateBugs(){
@@ -2751,7 +2749,8 @@ void GenerateLightSources(float baseY) {
             // Check for yellow (pure R + G, no B)
             if (EqualsRGB(current, ColorOf(Code::Light))) {
                 Vector3 pos = GetDungeonWorldPos(x, y, tileSize, baseY);
-                LightSource L = MakeStaticTorch(pos);
+                Vector3 lightOffset = {0.0f, 200.0f, 0.0f};
+                LightSource L = MakeStaticTorch(pos + lightOffset);
                 dungeonLights.push_back(L);
 
                 // Create a 100x100x100 bounding box centered on pos
@@ -3373,7 +3372,7 @@ void DrawDungeonPillars() {
         
         if (CurrentLevelIs("Shop")){
             Vector3 offset = {0.0f, 25.0f, 0.0f};
-            DrawModelEx(R.GetModel("candelabra"), pillar.position + offset, Vector3{0, 1, 0}, pillar.rotation, Vector3{100, 100, 100}, LIGHTGRAY);
+            DrawModelEx(R.GetModel("candelabraLit"), pillar.position + offset, Vector3{0, 1, 0}, pillar.rotation, Vector3{100, 100, 100}, LIGHTGRAY);
         }else{
             // Draw the pedestal model
             DrawModelEx(R.GetModel("lampModel"), pillar.position, Vector3{0, 1, 0}, pillar.rotation, Vector3{350, 350, 350}, LIGHTGRAY);

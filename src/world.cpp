@@ -34,6 +34,7 @@
 #include "saveGame.h"
 #include "particle.h"
 #include "collisions.h"
+#include "shopPortals.h"
 
 
 GameState currentGameState = GameState::Menu;
@@ -512,7 +513,9 @@ void InitLevel(LevelData& level, Camera& camera) {
         UpdateLoadingScreen(.85, "Generating Props");
         GenerateProps(floorHeight + 20);
 
-
+        if (level.name != "Shop" && level.name != "Dungeon3"){ //Shop level and dungeon3 shop portal is added later. 
+            PortalSystem::AddExitPortal(level.name); //add shop exits. 
+        }
 
 
         if (level.name == "Ship"){
@@ -524,6 +527,7 @@ void InitLevel(LevelData& level, Camera& camera) {
         GenerateEnemiesFromImage(dungeonEnemyHeight);
         OpenSecrets();   // set wallRuns[idx] enabled = false, player doesn't collide with disabled wallruns. 
 
+        
         if (levelIndex == 4) levels[0].startPosition = {-5484.34, 180, -5910.67}; //exit dungeon 3 to dungeon enterance 2 position.
         
         //XZ dynamic lightmap + shader lighting with occlusion
@@ -1205,6 +1209,9 @@ void UpdateMuzzleFlashes(float deltaTime) {
     lightConfig.playerIntensity = activeMuzzleFlashes.empty() ? 0.5f : 0.25f;
     lightConfig.playerRadius = activeMuzzleFlashes.empty() ? 400.0f : 1600.0f;
 }
+
+
+
 
 void DrawChainLightnings(const Camera3D& camera){
     for (ChainLightning& cl : activeChainLightnings){
@@ -2206,14 +2213,15 @@ void ClearLevel() {
     ClearDungeonInstancingSources();
     ClearDungeonProps();
     EventLockAllDoors(false);
-
+    ShopPortals::ResetForLevelLoad();
+    PortalSystem::Clear();
     VegetationInstanced::Clear();
     SpawnManager::Clear();
     activeBullets.clear();
     activeMagicMissiles.clear();
     activeChainLightnings.clear();
     billboardRequests.clear();
-
+    
     dungeonEntrances.clear();
     masts.clear();
     tentacles.clear();

@@ -31,9 +31,6 @@ LightingConfig lightConfig =
     0.4f,     // staticIntensity
     {1.0f, 0.7f, 0.4f}, // staticColor
 
-    // { 0.16f, 0.42f, 0.34f },  // dark teal-green outer
-    // { 0.70f, 0.85f, 0.35f },  // yellow-green center
-
     //ORIGINAL
     { 0.45f, 0.55f, 1.0f },  // cold blue outer falloff
     { 1.0f, 0.55f, 0.25f },  // warm torch center
@@ -501,7 +498,7 @@ static float TileVisibilityWorldRay(const Vector3& lightPos,
     // Direction in XZ, build a perpendicular (for fan offsets)
     Vector3 dirXZ = { tileCenter.x - lightPos.x, 0.0f, tileCenter.z - lightPos.z };
     float len = sqrtf(dirXZ.x*dirXZ.x + dirXZ.z*dirXZ.z);
-    if (len < 1e-3f) return 1.0f; // same tile
+    if (len < 1e-3f) return 1.0f; // same XZ position
     Vector3 perp = { -dirXZ.z/len, 0.0f, dirXZ.x/len };
 
     int visible = 0;
@@ -517,7 +514,7 @@ static float TileVisibilityWorldRay(const Vector3& lightPos,
         to.z += perp.z * t * spreadMeters;
         to.y  = tileCenter.y + targetYOffset;
 
-        if (HasWorldLineOfSight(from, to, epsilonFrac, LOSMode::Lighting)) ++visible;  //WARNING set to AI for doors blocking light. 
+        if (HasWorldLineOfSight(from, to, epsilonFrac, LOSMode::AI)) ++visible;  //WARNING set to AI for doors blocking light. 
     }
     return (float)visible / (float)rays;
 }

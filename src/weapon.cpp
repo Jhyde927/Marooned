@@ -631,7 +631,7 @@ void Weapon::Update(float deltaTime) {
             doubleLoadTimer = 0.0f;
 
             // Optional: a second little confirmation click/sound.
-            SoundManager::GetInstance().Play("reload");
+            SoundManager::GetInstance().Play("reload2"); //shotgun chk-chk
         }
     }
 

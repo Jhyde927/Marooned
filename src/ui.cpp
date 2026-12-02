@@ -225,7 +225,7 @@ void UpdateInteractionNPC()
 
                     if (canSpawn){
                         canSpawn = false;
-                        PortalSystem::AddExitPortal();
+                        PortalSystem::AddExitPortal("Shop");
 
                     }
 

@@ -98,7 +98,7 @@ int main() {
     }
 
 
-    //SaveLastLevel(gCurrentLevelIndex); //last level that was actually loaded.
+    //last level that was actually loaded.
     save.levelIndex = gCurrentLevelIndex;
     // Cleanup
     ClearLevel();

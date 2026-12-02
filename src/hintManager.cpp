@@ -161,8 +161,7 @@ void HintManager::UpdateTutorial(){
         doubleShotPickup = true;
         SetMessage("RIGHT CLICK WITH BLUNDERBUSS TO DOUBLE LOAD");
         JournalData::Progress::DiscoverJournalEntry(JournalData::JournalEntryID::DoubleShot);
-        SoundManager::GetInstance().Play("reload");
-
+        SoundManager::GetInstance().Play("reload"); 
     }
 
     

@@ -30,11 +30,6 @@ void Kraken::Init(Vector3 spawnPosition,
     visible = true;
     bobEnabled = true;
 
-    // bloodEmitter.SetPosition(basePosition);
-    // bloodEmitter.SetParticleSize(100.0f);
-    // bloodEmitter.SetParticleType(ParticleType::Squid);
-
-
     baseYawDeg = 180.0f;     
     currentYawDeg = baseYawDeg;
     idleTiltDeg = 0.0f;

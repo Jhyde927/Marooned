@@ -262,6 +262,9 @@ void JournalShopUI::Draw(int playerGold) const
     DrawCenteredText(font, "Your purse " + std::to_string(playerGold) + " gold",
                      rightPage, top + 255.0f * scale, bodySize, spacing);
 
+    DrawCenteredText(font, "Press Enter to purchase", rightPage,
+                    top + 530.0f * scale, bodySize, spacing);
+
     if (playerGold < ware.price)
     {
         const std::string shortfall =

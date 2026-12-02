@@ -5,6 +5,7 @@
 #include "resourceManager.h"
 #include "world.h"
 #include "sound_manager.h"
+#include "shopPortals.h"
 
 using namespace dungeonColors;
 
@@ -32,10 +33,23 @@ static int gPendingGroupIndex = -1;
 // Optional: remember which portal we teleported FROM (extra safety)
 static int gLastPortalIndex = -1;
 
-void PortalSystem::AddExitPortal(){
-    std::cout << "spawning portal\n";
+void PortalSystem::AddExitPortal(std::string levelName){
     float baseY = 110.0f;
-    Vector2 tile =  {8, 10};
+    Vector2 tile = {};
+
+    if (levelName == "Shop"){
+        tile = Vector2{8,10};
+    }else if (levelName == "Dungeon3"){
+        tile = Vector2{26, 1};
+    }else if (levelName == "Dungeon7"){
+        tile = Vector2{2, 30};
+    }else if (levelName == "Dungeon9"){
+        tile = Vector2{3, 2};
+    }else if (levelName == "Dungeon12"){
+        tile = Vector2{32,10};
+    }
+
+    // =  (levelName == "Shop") ? Vector2{8, 10} : Vector2{26, 1}; //choose the exit portal tile depending on current level
     Vector3 spawnPos = TileToWorld(tile.x, tile.y, tileSize, baseY);
 
     //create a portal.
@@ -298,6 +312,40 @@ void PortalSystem::GenerateFromDungeon(
     UnloadImageColors(pixels);
 }
 
+static bool TryStartExitPortalTransition()
+{
+    constexpr int shopLevelIndex = 18;
+
+    if (CurrentLevelIs("Shop"))
+    {
+        pendingLevelIndex = ShopPortals::GetShopExitLevel();
+    }
+    else
+    {
+        int shopExitLevelIndex;
+
+        if (CurrentLevelIs("Dungeon3"))
+            shopExitLevelIndex = 0; //middleisland
+        else if (CurrentLevelIs("Dungeon7"))
+            shopExitLevelIndex = 8; //river
+        else if (CurrentLevelIs("Dungeon9"))
+            shopExitLevelIndex = 11; // Red level
+        else if (CurrentLevelIs("Dungeon12"))
+            shopExitLevelIndex = 14; //zombie level
+        else
+            return false;
+
+        ShopPortals::SetShopExitLevel(shopExitLevelIndex);
+        pendingLevelIndex = shopLevelIndex;
+    }
+
+    previousLevelIndex = levelIndex;
+    StartFadeOutToLevel(pendingLevelIndex);
+    isLoadingLevel = true;
+    currentGameState = GameState::LoadingLevel;
+    return true;
+}
+
 
 
 static bool TryTeleportInGroup(
@@ -316,7 +364,6 @@ static bool TryTeleportInGroup(
     {
         if (CheckCollisionBoxSphere(group[i].box, playerPos, playerRadius))
         {
-            std::cout << "hit at index " << i << "\n";
             hitIndex = i;
             break;
         }
@@ -332,16 +379,8 @@ static bool TryTeleportInGroup(
     const Portal& hitPortal = group[hitIndex];
     if (hitPortal.isExit)
     {
-        // Run your normal exit-door transition to Middle Island here.
-        std::cout << "enter portal\n";
-        previousLevelIndex = levelIndex;
-
-        pendingLevelIndex = 0; //portal to middle island. 
-        StartFadeOutToLevel(pendingLevelIndex);
-
-        isLoadingLevel = true;
-        currentGameState = GameState::LoadingLevel;
-        return true;
+        //SHOP EXIT PORTAL TO NEXT LEVEL
+        TryStartExitPortalTransition();
     }
 
     if ((int)group.size() < 2)
