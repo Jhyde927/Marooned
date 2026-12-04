@@ -80,8 +80,10 @@ TorchColorCombo GetTorchColorComboForLevel(std::string_view levelName)
     }
     else if (levelName == "Shop")
     {
-        // combo.edgeColor = Vector3{ 0.45f, 0.20f, 0.85f }; // purple edge
-        // combo.coreColor = Vector3{ 0.95f, 0.45f, 1.00f }; // magic pink core
+        combo.edgeColor = Vector3{ 0.45f, 0.55f, 1.0f };
+        combo.coreColor = Vector3{ 1.0f, 0.55f, 0.25f };
+        // combo.coreColor = Vector3{ 1.00f, 0.88f, 0.72f };
+        // combo.edgeColor = Vector3{ 0.58f, 0.68f, 1.00f };
     }
 
     return combo;
@@ -94,6 +96,14 @@ void ApplyLevelLighting(std::string_view levelName)
 
     lightConfig.edgeColor = combo.edgeColor;
     lightConfig.coreColor = combo.coreColor;
+
+    if (levelName == "Shop"){
+        lightConfig.staticIntensity = 0.6f;
+        lightConfig.staticRadius = 2500.0f;
+    }else{
+        lightConfig.staticRadius = 2100.0f;  // staticRadius
+        lightConfig.staticIntensity = 0.4f;    // staticIntensity
+    }
 
     // Keep these global/default unless you also want per-level intensity/range.
     // lightConfig.staticIntensity = 1.0f;

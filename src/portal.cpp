@@ -34,20 +34,23 @@ static int gPendingGroupIndex = -1;
 static int gLastPortalIndex = -1;
 
 void PortalSystem::AddExitPortal(std::string levelName){
-    float baseY = 110.0f;
-    Vector2 tile = {};
+    const float baseY = 110.0f;
+    Vector2 tile{};
 
-    if (levelName == "Shop"){
-        tile = Vector2{8,10};
-    }else if (levelName == "Dungeon3"){
-        tile = Vector2{26, 1};
-    }else if (levelName == "Dungeon7"){
-        tile = Vector2{2, 30};
-    }else if (levelName == "Dungeon9"){
-        tile = Vector2{3, 2};
-    }else if (levelName == "Dungeon12"){
-        tile = Vector2{32,10};
+    if (levelName == "Shop") {
+        tile = {8, 10};
+    } else if (levelName == "Dungeon3") {
+        tile = {26, 1};
+    } else if (levelName == "Dungeon7") {
+        tile = {2, 30};
+    } else if (levelName == "Dungeon9") {
+        tile = {3, 2};
+    } else if (levelName == "Dungeon12") {
+        tile = {32, 10};
+    } else {
+        return;
     }
+
 
     // =  (levelName == "Shop") ? Vector2{8, 10} : Vector2{26, 1}; //choose the exit portal tile depending on current level
     Vector3 spawnPos = TileToWorld(tile.x, tile.y, tileSize, baseY);

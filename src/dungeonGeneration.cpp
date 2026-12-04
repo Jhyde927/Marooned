@@ -1734,7 +1734,7 @@ ChestTreasure GetChestTreasure(int levelIndex, int chestIndex)
 
         case 7:
         {
-            //return ChestTreasure::DoubleShot; // no longer in use
+            return ChestTreasure::Gold; // level 7 give 16 more gold. 
         }
 
 
@@ -3372,7 +3372,7 @@ void DrawDungeonPillars() {
         
         if (CurrentLevelIs("Shop")){
             Vector3 offset = {0.0f, 25.0f, 0.0f};
-            DrawModelEx(R.GetModel("candelabraLit"), pillar.position + offset, Vector3{0, 1, 0}, pillar.rotation, Vector3{100, 100, 100}, LIGHTGRAY);
+            DrawModelEx(R.GetModel("candelabra"), pillar.position + offset, Vector3{0, 1, 0}, pillar.rotation, Vector3{100, 100, 100}, LIGHTGRAY);
         }else{
             // Draw the pedestal model
             DrawModelEx(R.GetModel("lampModel"), pillar.position, Vector3{0, 1, 0}, pillar.rotation, Vector3{350, 350, 350}, LIGHTGRAY);

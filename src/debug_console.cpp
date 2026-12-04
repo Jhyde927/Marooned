@@ -12,6 +12,7 @@
 #include "dungeon_props.h"
 #include <iostream>
 #include "saveGame.h"
+#include "boat.h"
 
 namespace DebugConsole
 {
@@ -368,6 +369,10 @@ namespace DebugConsole
         {
             CommandCeiling();
         }
+        else if (command == "boat")
+        {
+            CommandSpawnBoat();
+        }
         else if (command == "weapons")
         {
             CommandWeapons();
@@ -717,6 +722,17 @@ namespace DebugConsole
         Log("Unlocking all doors");
         UnlockAllDoors();
 
+    }
+
+    void CommandSpawnBoat(){
+        if (isDungeon){
+            Log("Dungeon Map, No Boats Allowed!");
+            return;
+        } 
+
+        Log("Spawning Boat");
+        Vector3 boatPos = {player.position.x, -0.75f, player.position.z};
+        InitBoat(player_boat, boatPos);
     }
 
     void CommandEnemies(){

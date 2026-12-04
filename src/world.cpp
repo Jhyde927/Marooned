@@ -177,7 +177,7 @@ void InitMenuLevel(LevelData& level){
     VegetationInstanced::InitShader();
     //generateVegetation(); //vegetation checks entrance positions. generate after assinging entrances.
     UpdateLoadingScreen(.10, "Initializing Boat");
-    InitBoat(player_boat,Vector3{0.0, -25, 0.0});
+    //InitBoat(player_boat,Vector3{0.0, -25, 0.0});
     UpdateLoadingScreen(.10, "Setting Shader Values");
     R.SetShaderValues();
 
@@ -375,7 +375,7 @@ static void ApplyLevelSetup(LevelData& level){
         JournalData::Progress::DiscoverJournalEntry(JournalData::JournalEntryID::Resurface);
         raft.hasBody = true;
 
-        InitBoat(player_boat,Vector3{0.0, -75, 0.0});
+        //InitBoat(player_boat,Vector3{0.0, -75, 0.0}); //remove boat from middle island. 
     }
 
     if (level.name == "MiddleIsland" || level.name == "River"){
@@ -512,6 +512,9 @@ void InitLevel(LevelData& level, Camera& camera) {
         GenerateShopKeeper();
         UpdateLoadingScreen(.85, "Generating Props");
         GenerateProps(floorHeight + 20);
+
+
+        
 
         if (level.name != "Shop" && level.name != "Dungeon3"){ //Shop level and dungeon3 shop portal is added later. 
             PortalSystem::AddExitPortal(level.name); //add shop exits. 

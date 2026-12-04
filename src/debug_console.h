@@ -55,6 +55,7 @@ namespace DebugConsole
     void CommandCeiling();
     void CommandWeapons();
     void CommandFreezeAI();
+    void CommandSpawnBoat();
     void CommandUnlockRaft();
     void CommandClearCollected();
     void CommandClearSave();

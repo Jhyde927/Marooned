@@ -28,6 +28,16 @@ void CycleDiscoveredLevel(int& levelIndex, int direction, int levelsCount)
         availableLevels.push_back(0);
     }
 
+    constexpr int shopLevelIndex = 18;
+
+    const auto shop = std::find(
+        availableLevels.begin(), availableLevels.end(), shopLevelIndex);
+
+    if (shop != availableLevels.end())
+    {
+        std::rotate(shop, shop + 1, availableLevels.end()); //Force Shop to the end of the list. 
+    }
+
     auto it = std::find(
         availableLevels.begin(),
         availableLevels.end(),
