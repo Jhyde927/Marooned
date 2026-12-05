@@ -1,6 +1,6 @@
 version=1
-levelIndex=11
-healthPotions=15
+levelIndex=6
+healthPotions=16
 manaPotions=11
 gold=0
 swordUnlocked=1
@@ -12,7 +12,7 @@ doubleShotUnlocked=1
 iceMagicUnlocked=0
 magicMissileUnlocked=0
 currentPowerUp=0
-raftBodyUnlocked=1
+raftBodyUnlocked=0
 raftMastUnlocked=0
 raftSailUnlocked=0
 entrancesUnlocked=1

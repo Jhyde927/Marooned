@@ -2,17 +2,13 @@
 #include "resourceManager.h"
 #include "world.h"
 #include "lighting.h"
-#include "level.h"
-#include "vegetation.h"
 #include "terrainChunking.h"
 #include "rlgl.h"
 #include "utilities.h"
 #include "camera_system.h"
 #include "shaderSetup.h"
 #include "game_settings.h"
-
-
-
+#include <filesystem>
 
 ResourceManager* ResourceManager::_instance = nullptr;
 
@@ -29,8 +25,6 @@ void ResourceManager::ensureFallback_() const {
     }
     _fallbackReady = (_fallbackTex.id != 0);
 }
-
-
 
 ResourceManager& ResourceManager::Get() {
     if (!_instance) _instance = new ResourceManager();
@@ -50,7 +44,7 @@ Texture2D& ResourceManager::LoadTexture(const std::string& name, const std::stri
 
     Texture2D tex = ::LoadTexture(path.c_str());
 
-    if (tex.id == 0) {
+    if (!IsTextureValid(tex)) {
         TraceLog(LOG_ERROR, "❌ LoadTexture failed for '%s' at path '%s'", name.c_str(), path.c_str());
         ensureFallback_();
         return _fallbackTex;
@@ -59,7 +53,6 @@ Texture2D& ResourceManager::LoadTexture(const std::string& name, const std::stri
     _textures.emplace(name, tex);
     return _textures[name];
 }
-
 
 Texture2D& ResourceManager::GetTexture(const std::string& name) {
     auto it = _textures.find(name);
@@ -81,7 +74,7 @@ Model& ResourceManager::LoadModel(const std::string& name,
 
     Model m = ::LoadModel(path.c_str());
 
-    if (m.meshCount == 0 || m.meshes == nullptr) {
+    if (!IsModelValid(m)) {
         TraceLog(LOG_ERROR,
                  "LoadModel failed for '%s' at path '%s'; using fallback cube",
                  name.c_str(), path.c_str());
@@ -147,18 +140,6 @@ const Model& ResourceManager::GetModel(const std::string& name) const
     return _fallbackModel;
 }
 
-// Model& ResourceManager::GetModel(const std::string& name) {
-//     auto it = _models.find(name);
-//     if (it == _models.end()) throw std::runtime_error("Model not found: " + name);
-//     return it->second;
-// }
-
-// const Model& ResourceManager::GetModel(const std::string& name) const {
-//     auto it = _models.find(name);
-//     if (it == _models.end()) throw std::runtime_error("Model not found: " + name);
-//     return it->second;
-// }
-
 // Shader
 Shader& ResourceManager::LoadShader(const std::string& name,
                                     const std::string& vsPath,
@@ -186,7 +167,7 @@ Shader& ResourceManager::LoadShader(const std::string& name,
             fsPath.empty() ? nullptr : fsPath.c_str()
         );
 
-        if (s.id == rlGetShaderIdDefault() || s.id == 0) {
+        if (!IsShaderValid(s)) {
             TraceLog(LOG_ERROR,
                      "Shader '%s' failed to load; using default",
                      name.c_str());
@@ -217,21 +198,6 @@ Shader& ResourceManager::GetShader(const std::string& name) const
 
     return _fallbackShader;
 }
-// Shader& ResourceManager::LoadShader(const std::string& name, const std::string& vsPath, const std::string& fsPath) {
-//     auto it = _shaders.find(name);
-//     if (it != _shaders.end()) return it->second;
-//     Shader s = ::LoadShader(vsPath.c_str(), fsPath.c_str());
-//     _shaders.emplace(name, s);
-//     return _shaders[name];
-// }
-
-// Shader& ResourceManager::GetShader(const std::string& name) const {
-//     auto it = _shaders.find(name);
-//     if (it == _shaders.end()) throw std::runtime_error("Shader not found: " + name);
-//     return const_cast<Shader&>(it->second);
-// }
-
-
 
 // RenderTexture
 RenderTexture2D& ResourceManager::LoadRenderTexture(const std::string& name, int w, int h)
@@ -303,236 +269,77 @@ Font& ResourceManager::GetFont(const std::string& name)
 
 void ResourceManager::UnloadAllFonts()
 {
-    for (auto& kv : _fonts) {
-        // Don't unload default font (raylib manages it)
-        if (kv.second.texture.id != GetFontDefault().texture.id) {
-            UnloadFont(kv.second);
-        }
+    for (auto& [_, font] : _fonts) {
+        UnloadFont(font);
     }
     _fonts.clear();
 }
 
-// ResourceManager.cpp (example)
-//static int gLastW = -1, gLastH = -1;
-
-
-
-
+// Loads all resources automatically from set directories and automatically assigns
+// identifiers to the stem of the file (assets/sprites/mysprite.png -> mysprite).
+// - Fonts from assets/fonts/
+// - Sprites from assets/sprites/
+// - Models from assets/Models/
+// - Shaders from assets/shaders/
+// It automatically groups vertex and fragment shaders together.
 void ResourceManager::LoadAllResources() {
-    Vector2 screenResolution = (Vector2){ (float)GetScreenWidth(), (float)GetScreenHeight() };
-
-    // ResourceManager init once
-
     //render textures
-    RenderTexture& scene = R.LoadRenderTexture("sceneTexture", screenResolution.x, screenResolution.y);
+    RenderTexture& scene = R.LoadRenderTexture("sceneTexture", GetScreenWidth(), GetScreenHeight());
     SetTextureFilter(scene.texture, TEXTURE_FILTER_BILINEAR);
     SetTextureWrap(scene.texture, TEXTURE_WRAP_CLAMP);
-
-    SetTextureWrap(R.GetRenderTexture("sceneTexture").texture, TEXTURE_WRAP_CLAMP);
+    SetTextureWrap(scene.texture, TEXTURE_WRAP_CLAMP);
     //SetTextureWrap(R.GetRenderTexture("postProcessTexture").texture, TEXTURE_WRAP_CLAMP);
 
-    R.LoadFont("Pieces", "assets/fonts/PiecesOfEight.ttf", 128, 1);
-    R.LoadFont("Kingthings", "assets/fonts/KingthingsPetrock.ttf", 128, 1);
-    R.LoadFont("jetBrains", "assets/fonts/JetBrainsMono-Bold.ttf");
-    R.LoadFont("terminal", "assets/fonts/VT323-Regular.ttf");
+    // All fonts are passed base 128 and TEXTURE_FILTER_BILINEAR by default, but if ever
+    // needed then create a set with the stems and assign variable arguments that way.
+    // For some reason this approach throws some warnings. Weird, nothing should have changed.
+    for (const auto &file: std::filesystem::recursive_directory_iterator("assets/fonts/")) {
+        if (file.is_regular_file()) {
+            LoadFont(file.path().stem().string(), file.path().string());
+        }
+    }
 
-    //Resources are saved to unordered maps, with a string key. Get a resource by calling R.GetModel("blunderbuss") for example. 
-    R.LoadTexture("raptorTexture",      "assets/sprites/bigRaptorSheet.png");
-    R.LoadTexture("skeletonSheet",      "assets/sprites/skeletonSheet.png");
-    R.LoadTexture("muzzleFlash",        "assets/sprites/muzzleFlash.png");
-    R.LoadTexture("backDrop",           "assets/screenshots/dungeon1.png");
-    R.LoadTexture("smokeSheet",         "assets/sprites/smokeSheet.png");
-    R.LoadTexture("bloodSheet",         "assets/sprites/bloodDecalSheet.png");
-    R.LoadTexture("doorTexture",        "assets/sprites/Door.png");
-    R.LoadTexture("healthPotTexture",   "assets/sprites/Healthpot.png");
-    R.LoadTexture("keyTexture",         "assets/sprites/key.png");
-    R.LoadTexture("swordBloody",        "assets/textures/swordBloody2.png");
-    R.LoadTexture("swordClean",         "assets/textures/swordClean.png");
-    R.LoadTexture("fireSheet",          "assets/sprites/fireSheet.png");
-    R.LoadTexture("pirateSheet",        "assets/sprites/pirateSheet.png");
-    R.LoadTexture("coinTexture",        "assets/sprites/coin.png");
-    R.LoadTexture("spiderSheet",        "assets/sprites/spiderSheet.png");
-    R.LoadTexture("spiderWebTexture",   "assets/sprites/spiderWeb.png");
-    R.LoadTexture("brokeWebTexture",    "assets/sprites/brokeWeb.png");
-    R.LoadTexture("explosionSheet",     "assets/sprites/explosionSheet.png");
-    R.LoadTexture("manaPotion",         "assets/sprites/manaPotion.png");
-    R.LoadTexture("fireIcon",           "assets/sprites/fireIcon.png");
-    R.LoadTexture("iceIcon",            "assets/sprites/iceIcon.png");
-    R.LoadTexture("shadowTex",          "assets/textures/shadow_decal.png");
-    R.LoadTexture("ghostSheet",         "assets/sprites/ghostSheet.png");
-    R.LoadTexture("magicAttackSheet",   "assets/sprites/magicAttackSheet.png");
-    R.LoadTexture("treeShadow",         "assets/textures/treeShadow.png");
-    R.LoadTexture("grassTexture",       "assets/textures/grass2.png");
-    R.LoadTexture("sandTexture",        "assets/textures/sand.png");
-    R.LoadTexture("trexSheet",          "assets/sprites/trexSheet.png");
-    R.LoadTexture("blockSheet",         "assets/sprites/blockSheet2.png");
-    R.LoadTexture("playerSlashSheet",   "assets/sprites/playerSlashSheet.png");
-    R.LoadTexture("slashSheet",         "assets/sprites/slashSheet.png");
-    R.LoadTexture("slashSheetLeft",     "assets/sprites/slashSheetLeft.png");
-    R.LoadTexture("biteSheet",          "assets/sprites/biteSheet.png");
-    R.LoadTexture("bulletHoleSheet",    "assets/sprites/bulletHoleSheet.png");
-    R.LoadTexture("GiantSpiderSheet",   "assets/sprites/giantSpiderSheet.png");
-    R.LoadTexture("spiderEggSheet",     "assets/sprites/spiderEggSheet.png");
-    R.LoadTexture("blank",              "assets/textures/blank.png");
-    R.LoadTexture("silverKey",          "assets/sprites/silverKey.png");
-    R.LoadTexture("harpoon",            "assets/sprites/harpoon.png");
-    R.LoadTexture("grapplePoint",       "assets/sprites/grapplePoint.png");
-    R.LoadTexture("swordIcon",          "assets/sprites/cutlassIcon.png");
-    R.LoadTexture("crossbowIcon",       "assets/sprites/crossbowIcon2.png");
-    R.LoadTexture("blunderbussIcon",    "assets/sprites/blunderbussIcon2.png");
-    R.LoadTexture("staffIcon",          "assets/sprites/staffIcon2.png");
-    R.LoadTexture("shotgunReticle",     "assets/sprites/shotgunReticle.png");
-    R.LoadTexture("dactylSheet",        "assets/sprites/dactylSheet.png");
-    R.LoadTexture("ceilingTexture",     "assets/textures/ceilingTilesTexture.png");
-    R.LoadTexture("wizardSheet",        "assets/sprites/wizardSheet.png");
-    R.LoadTexture("IceWizardSheet",     "assets/sprites/IceWizardSheet.png");
-    R.LoadTexture("arcaneWizardSheet",  "assets/sprites/arcaneWizardSheet.png");
-    R.LoadTexture("lightningWizardSheet", "assets/sprites/lightningWizardSheet.png");
-    R.LoadTexture("skeletonKey",        "assets/sprites/skeletonKey.png");
-    R.LoadTexture("batSheet",           "assets/sprites/batSheet.png");
-    R.LoadTexture("hermitSheet",        "assets/sprites/hermitSheet.png");
-    R.LoadTexture("whiteGradient",      "assets/textures/whiteGradient.png");
-    R.LoadTexture("gradientCircle",     "assets/textures/gradientCircle.png");
-    R.LoadTexture("gradientBar",        "assets/textures/gradientBar.png");
-    R.LoadTexture("zombieSheet",        "assets/sprites/zombieSheet.png");
-    R.LoadTexture("zombieSheetArmless", "assets/sprites/zombieSheetArmless.png");
-    R.LoadTexture("zombieSheetHeadless","assets/sprites/zombieSheetHeadless.png");
-    R.LoadTexture("headSpin",           "assets/sprites/headSpin.png");
-    R.LoadTexture("armSpin",            "assets/sprites/armSpin.png");
-    R.LoadTexture("zombieGib",          "assets/sprites/zombieGib.png");
-    R.LoadTexture("boneSpin",           "assets/sprites/boneSpin.png");
-    R.LoadTexture("quadDamage",         "assets/sprites/quadDamage.png");
-    R.LoadTexture("haste",              "assets/sprites/haste.png");
-    R.LoadTexture("overHealth",         "assets/sprites/overHealth.png");
-    R.LoadTexture("grassCard",          "assets/textures/grassCard1.png");
-    R.LoadTexture("grassCard2",          "assets/textures/grassCard2.png");
-    R.LoadTexture("grassCard3",          "assets/textures/grassCard3.png");
-    R.LoadTexture("grassCard4",          "assets/textures/grassCard4.png");
-    R.LoadTexture("cratePile",           "assets/textures/cratePile.png");
-    R.LoadTexture("wallBanner",          "assets/sprites/wallBanner.png");
-    R.LoadTexture("paper",               "assets/textures/paper.png");
-    R.LoadTexture("borderLeft",          "assets/textures/borderUILeft.png");
-    R.LoadTexture("borderRight",         "assets/textures/borderUIRight.png");
-    R.LoadTexture("bloatBatSheet",       "assets/sprites/bloatBatSheet.png");
-    R.LoadTexture("krakenShot",          "assets/sprites/krakenShot.png");
-    R.LoadTexture("EmptyFrame",          "assets/sprites/EmptyFrame.png");
-    R.LoadTexture("waspSheet",           "assets/sprites/waspSheet.png");
+    // Load all sprites
+    for (const auto &file: std::filesystem::recursive_directory_iterator("assets/sprites/")) {
+        if (file.is_regular_file()) {
+            LoadTexture(file.path().stem().string(), file.path().string());
+        }
+    }
 
-    R.LoadTexture("shopHarpoon",         "assets/sprites/shopHarpoon.png");
-    R.LoadTexture("shopBlunderbuss",     "assets/sprites/shopBlunderbuss.png");
-    R.LoadTexture("shopFireball",        "assets/sprites/shopFireball.png");
-    R.LoadTexture("shopIceball",        "assets/sprites/shopIceball.png");
-    R.LoadTexture("shopMissile",        "assets/sprites/shopMissile.png");
-    R.LoadTexture("shopLightning",      "assets/sprites/shopLightning.png");
-
-    R.LoadTexture("shopKeeperSheet",     "assets/sprites/shopKeeperSheet.png");
-
-    R.LoadTexture("raftMast", "assets/sprites/raftMast.png");
-    R.LoadTexture("raftBody", "assets/sprites/raftBody.png");
-    R.LoadTexture("raftSail", "assets/sprites/raftSail.png");
-
-    // Models (registering with string keys)
-    R.LoadModel("palmTree",               "assets/Models/bigPalmTree.glb");
-
-    R.LoadModel("palmTreeInstanced", "assets/Models/bigPalmTree.glb");
-     R.LoadModel("bushInstanced",    "assets/Models/grass(stripped).glb");
-
-    R.LoadModel("palm2",                  "assets/Models/smallPalmTree.glb");
-    R.LoadModel("bush",                   "assets/Models/grass(stripped).glb");
-    R.LoadModel("boatModel",              "assets/Models/boat.glb");
-    R.LoadModel("blunderbuss",            "assets/Models/blunderbus.glb");
-    R.LoadModel("floorTileGray",          "assets/Models/floorTileGray.glb");
-    R.LoadModel("doorWayGray",            "assets/Models/doorWayGray.glb");
-    R.LoadModel("wallSegment",            "assets/Models/wallSegment.glb");
-    R.LoadModel("barrelModel",            "assets/Models/barrel.glb");
-    R.LoadModel("swordModel",             "assets/Models/sword2.glb");
-    R.LoadModel("lampModel",              "assets/Models/lamp2.glb");
-    R.LoadModel("brokeBarrel",            "assets/Models/brokeBarrel.glb");
-    R.LoadModel("chestModel",             "assets/Models/chest.glb");
-    R.LoadModel("staffModel",             "assets/Models/staff.glb");
-    R.LoadModel("fireballModel",          "assets/Models/fireball.glb");
-    R.LoadModel("iceballModel",           "assets/Models/iceBall.glb");
-    R.LoadModel("campFire",               "assets/Models/campFire.glb");
-    R.LoadModel("stonePillar",            "assets/Models/stonePillar.glb");
-    R.LoadModel("lavaTile",               "assets/Models/lavaTileSquare.glb");
-    R.LoadModel("crossbow",               "assets/Models/crossbow.glb");
-    R.LoadModel("crossbowRest",           "assets/Models/crossbowRest.glb");
-    R.LoadModel("bolt",                   "assets/Models/bolt.glb");
-    R.LoadModel("windowedWall",           "assets/Models/windowedWall.glb");
-    R.LoadModel("windowWay",              "assets/Models/windowHoleSquare.glb");
-    R.LoadModel("box",                    "assets/Models/box.glb");
-    R.LoadModel("healthPotion",           "assets/Models/healthPotion.glb");
-    R.LoadModel("raft",                   "assets/Models/raft.glb");
-
-    R.LoadModel("magicMissile",           "assets/Models/missileModel.glb");
-
-    //Still needed for building raft piece by piece. Remember their offsets are baked into the model. 
-    R.LoadModel("raftBody",               "assets/Models/raftBody.glb");
-    R.LoadModel("raftMast",               "assets/Models/raftMast.glb");
-    R.LoadModel("raftBoom",               "assets/Models/raftBoom.glb");
-    R.LoadModel("raftSail",               "assets/Models/raftSail.glb");
-
-    // remove from assets folder 
-    // R.LoadModel("collectableMast",        "assets/Models/collectableMast.glb");
-    // R.LoadModel("collectableBoom",        "assets/Models/collectableBoom.glb");
-    // R.LoadModel("collectableSail",        "assets/Models/collectableSail.glb");
-
-    R.LoadModel("woodWall",               "assets/Models/woodWall.glb");
-    R.LoadModel("woodDoorWay",            "assets/Models/woodDoorWay.glb");
-    R.LoadModel("woodWallHalf",           "assets/Models/woodWallHalf.glb");
-    R.LoadModel("woodFloor",              "assets/Models/floorTileWood.glb");
-    R.LoadModel("shipMast",               "assets/Models/cartoonMast.glb");
-    R.LoadModel("squidHead",              "assets/Models/squidHead2.glb");
-    R.LoadModel("cannon",                 "assets/Models/cannon.glb");
-    R.LoadModel("cannonBall",             "assets/Models/cannonBall.glb");
-    R.LoadModel("cannonBalls",            "assets/Models/cannonBalls.glb");
-
-    R.LoadModel("grassCardInstanced",     "assets/Models/grassCard1.glb");
-    R.LoadModel("grassCardInstanced2",    "assets/Models/grassCard2.glb");
-    R.LoadModel("grassCardInstanced3",    "assets/Models/grassCard3.glb");
-    R.LoadModel("grassCardInstanced4",    "assets/Models/grassCard4.glb");
-
-    R.LoadModel("TableSet",               "assets/Models/TableSet.glb");
-    R.LoadModel("cratePile",              "assets/Models/cratePile.glb");
-    R.LoadModel("stool",                  "assets/Models/stool.glb");
-    R.LoadModel("bonePile",               "assets/Models/bonePile.glb");
-    R.LoadModel("candelabra",             "assets/Models/candelabra.glb");
-    R.LoadModel("candelabraLit",          "assets/Models/candelabraLit.glb");
-    R.LoadModel("shopWall",               "assets/Models/shopWall.glb");
-    R.LoadModel("shopDoorWay",            "assets/Models/shopDoorWay.glb");
-    R.LoadModel("BarTop",                 "assets/Models/BarTop.glb");
-
-    //generated models
-
+    // Load all models
+    for (const auto &file: std::filesystem::recursive_directory_iterator("assets/Models/")) {
+        if (file.is_regular_file()) {
+            LoadModel(file.path().stem().string(), file.path().string());
+        }
+    }
+    R.LoadModel("palmTreeInstanced", "assets/Models/palmTree.glb");
     R.AddModelFromMesh("squareBolt", GenMeshCube(2.0f, 2.0f, 20.0f));
     R.AddModelFromMesh("skyModel", GenMeshCube(1.0f, 1.0f, 1.0f));
-    // R.AddModelFromMesh("waterModel",GenMeshPlane(50000, 50000, 1, 1));
     R.AddModelFromMesh("waterModel", GenMeshCylinder(16000.0f, 1.0f, 128));
     R.AddModelFromMesh("ceilingPlane", GenMeshPlane(1.0f, 1.0f, 1, 1)); //we can scale it later. 
     R.AddModelFromMesh("shadowQuad",GenMeshPlane(1.0f, 1.0f, 1, 1)); //still used for enemy shadows
-    
-    //shaders
-    R.LoadShader("terrainShader",  "assets/shaders/height_color.vs",       "assets/shaders/height_color.fs");
-    R.LoadShader("shadowShader",   "assets/shaders/shadow_decal.vs",       "assets/shaders/shadow_decal.fs");
-    R.LoadShader("skyShader",      "assets/shaders/skybox.vs",             "assets/shaders/skybox.fs");
-    R.LoadShader("waterShader",    "assets/shaders/water.vs",              "assets/shaders/water.fs");
-    R.LoadShader("bloomShader",    /*vsPath=*/"",                          "assets/shaders/bloom.fs");
-    R.LoadShader("cutoutShader",   /*vsPath=*/"",                          "assets/shaders/leaf_cutout.fs");
-    R.LoadShader("lightingShader", "assets/shaders/lighting_baked_xz.vs",  "assets/shaders/lighting_baked_xz.fs");
-    R.LoadShader("lavaShader",     "assets/shaders/lava_world.vs",         "assets/shaders/lava_world.fs");
-    R.LoadShader("treeShader",     "assets/shaders/treeShader.vs",         "assets/shaders/treeShader.fs");
-    R.LoadShader("portalShader",   "assets/shaders/portal.vs",             "assets/shaders/portal.fs");
-    R.LoadShader("ceilingShader",  "assets/shaders/ceiling.vs",            "assets/shaders/ceiling.fs");
-    R.LoadShader("ghostShader",    "assets/shaders/ghost_raft.vs",         "assets/shaders/ghost_raft.fs");
-    R.LoadShader("floorInstancedLightingShader", "assets/shaders/floor_instanced_lighting.vs", "assets/shaders/floor_instanced_lighting.fs");
-    R.LoadShader("tree_instanced", "assets/shaders/tree_instanced.vs",     "assets/shaders/tree_instanced.fs");
-    R.LoadShader("weapon_outline", "assets/shaders/weapon_outline.vs",     "assets/shaders/weapon_outline.fs");
-    R.LoadShader("grayscale",      "",                                     "assets/shaders/grayscale.fs");
-    R.LoadShader("journalShader",  "",                                     "assets/shaders/journal_page.fs");
 
+    // Load all shaders
+    for (const auto &file: std::filesystem::recursive_directory_iterator("assets/shaders/")) {
+        if (!file.is_regular_file()) {
+            continue;
+        }
+
+        std::string filename = file.path().stem().string();
+        if (_shaders.find(filename) != _shaders.end()) {
+            continue;
+        }
+
+        if (file.path().extension().string() == ".fs") {
+            std::filesystem::path vertex = file.path().parent_path() / (filename + ".vs");
+            LoadShader(filename, (std::filesystem::exists(vertex) ? vertex.string() : ""), file.path().string());
+        }
+        else if (file.path().extension().string() == ".vs") {
+            std::filesystem::path frag = file.path().parent_path() / (filename + ".fs");
+            LoadShader(filename, file.path().string(), (std::filesystem::exists(frag) ? frag.string() : ""));
+        }
+    }
 }
-
-
 
 void ResourceManager::SetShaderValues(){
 

@@ -59,7 +59,7 @@ void InitPlayer(Player& player, Vector3 startPosition) {
 
 const char* WeaponTypeToString(WeaponType weapon) {
     switch (weapon) {
-        case WeaponType::Blunderbuss: return "Blunderbuss";
+        case WeaponType::Blunderbuss: return "blunderbus";
         case WeaponType::Sword:       return "Sword";
         case WeaponType::MagicStaff:  return "Magic Staff";
         case WeaponType::Crossbow:    return "Crossbow";
@@ -1203,7 +1203,7 @@ void InitSword(MeleeWeapon& meleeWeapon){
 
 void InitBlunderbuss(Weapon& weapon){
     //init blunderbuss
-    weapon.model = R.GetModel("blunderbuss");
+    weapon.model = R.GetModel("blunderbus");
     weapon.scale = { 2.0f, 2.0f, 2.0f };
     weapon.muzzleFlashTexture = R.GetTexture("muzzleFlash");
     weapon.fireCooldown = 2.0f;

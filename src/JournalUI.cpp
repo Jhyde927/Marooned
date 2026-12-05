@@ -1,7 +1,7 @@
-#include "journalUI.h"
+#include "JournalUI.h"
 #include "resourceManager.h"
 #include <iostream>
-#include "journalData.h"
+#include "JournalData.h"
 #include <string>
 #include "game_settings.h"
 #include "shaderSetup.h"

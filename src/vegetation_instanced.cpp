@@ -4,19 +4,13 @@
 #include "resourceManager.h"
 #include "world.h"
 #include "game_settings.h"
-#include "shadows.h"
-#include "utilities.h"
 #include "shaderSetup.h"
 #include "viewCone.h"
 #include "grass.h"
 
-#include <algorithm>
-
 // These are the CPU-side instance batches.
 // Each batch = one model drawn with DrawMeshInstanced().
 static VegetationInstanceBatch gPalmTreeBatch;
-static VegetationInstanceBatch gBushBatch;
-
 static VegetationInstanceBatch gGrassBatches[4]; //4 different types of grass card. 
 
 // ------------------------------------------------------------
@@ -115,7 +109,6 @@ namespace VegetationInstanced
     void Clear()
     {
         gPalmTreeBatch.Clear();
-        gBushBatch.Clear();
         for (int i = 0; i < 4; i++)
         {
             gGrassBatches[i].Clear();
@@ -127,14 +120,12 @@ namespace VegetationInstanced
         Clear();
 
         gPalmTreeBatch.modelName = "palmTreeInstanced";
-        gBushBatch.modelName = "bushInstanced";
-
         const char* grassModelNames[4] =
         {
-            "grassCardInstanced",
-            "grassCardInstanced2",
-            "grassCardInstanced3",
-            "grassCardInstanced4"
+            "grassCard1",
+            "grassCard2",
+            "grassCard3",
+            "grassCard4"
         };
 
         for (int i = 0; i < 4; i++)
@@ -206,9 +197,7 @@ namespace VegetationInstanced
 
     int GetTotalInstanceCount()
     {
-        int total =
-            (int)gPalmTreeBatch.transforms.size() +
-            (int)gBushBatch.transforms.size();
+        int total = gPalmTreeBatch.transforms.size();
 
         for (int i = 0; i < 4; i++)
         {
@@ -220,9 +209,7 @@ namespace VegetationInstanced
 
     int GetVisibleInstanceCount()
     {
-        int total =
-            (int)gPalmTreeBatch.visibleTransforms.size() +
-            (int)gBushBatch.visibleTransforms.size();
+        int total = gPalmTreeBatch.visibleTransforms.size();
 
         for (int i = 0; i < 4; i++)
         {
@@ -304,10 +291,10 @@ namespace VegetationInstanced
         ApplyInstancedShaderToModel(R.GetModel("palmTreeInstanced"), gShader);
         //ApplyInstancedShaderToModel(R.GetModel("bushInstanced"), gShader);
 
-        ApplyInstancedShaderToModel(R.GetModel("grassCardInstanced"), gShader);
-        ApplyInstancedShaderToModel(R.GetModel("grassCardInstanced2"), gShader);
-        ApplyInstancedShaderToModel(R.GetModel("grassCardInstanced3"), gShader);
-        ApplyInstancedShaderToModel(R.GetModel("grassCardInstanced4"), gShader);
+        ApplyInstancedShaderToModel(R.GetModel("grassCard1"), gShader);
+        ApplyInstancedShaderToModel(R.GetModel("grassCard2"), gShader);
+        ApplyInstancedShaderToModel(R.GetModel("grassCard3"), gShader);
+        ApplyInstancedShaderToModel(R.GetModel("grassCard4"), gShader);
 
        
     }
