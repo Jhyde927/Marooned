@@ -1,4 +1,4 @@
-#include "journalData.h"
+#include "JournalData.h"
 #include <unordered_set>
 #include <optional>
 
@@ -168,7 +168,7 @@ namespace JournalData
             {
                 CreatureEntryID::Zombie,
                 "Zombie",
-                "The animated corps of some poor soul. Zombies may reanimate after death. Unless they are missing a head.",
+                "The animated corpse of some poor soul. Zombies may reanimate after death. Unless they are missing a head.",
                 "",
                 "zombieSheet",
                 200, 

@@ -428,7 +428,7 @@ void SoundManager::LoadSounds() {
     SoundManager::GetInstance().LoadSound("phit2", "assets/sounds/PlayerHit2.ogg");
 
     SoundManager::GetInstance().LoadSound("doorOpen", "assets/sounds/doorOpen.ogg");
-    SoundManager::GetInstance().LoadSound("doorClose", "assets/sounds/doorCLose.ogg");
+    SoundManager::GetInstance().LoadSound("doorClose", "assets/sounds/doorClose.ogg");
     SoundManager::GetInstance().LoadSound("swipe1", "assets/sounds/swipe1.ogg");
     SoundManager::GetInstance().LoadSound("swipe2", "assets/sounds/swipe2.ogg");
     SoundManager::GetInstance().LoadSound("swipe3", "assets/sounds/swipe3.ogg");
@@ -487,7 +487,7 @@ void SoundManager::LoadSounds() {
     SoundManager::GetInstance().LoadSound("zombieHit1", "assets/sounds/ZombieHit1.ogg");
     SoundManager::GetInstance().LoadSound("zombieHit2", "assets/sounds/ZombieHit2.ogg");
     SoundManager::GetInstance().LoadSound("zombieDeath", "assets/sounds/zombieDeath.ogg");
-    SoundManager::GetInstance().LoadSound("zombieStab", "assets/sounds/stab.ogg");
+    SoundManager::GetInstance().LoadSound("zombieStab", "assets/sounds/stab.wav");
 
 
     SoundManager::GetInstance().LoadSound("swim1", "assets/sounds/swim1.ogg");

@@ -14,6 +14,7 @@
 
 int main() { 
     if (GameSettings::useVsync) SetConfigFlags(FLAG_VSYNC_HINT); //disable for uncapped frame rate
+    SetTraceLogLevel(LOG_WARNING); // comment when debugging
     
     int screenWidth = GameSettings::squareRes ? 1024 : 1600; //square resolution for youtube shorts...
     int screenHeight = GameSettings::squareRes ? 1024 : 900;
