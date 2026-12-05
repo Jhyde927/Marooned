@@ -415,7 +415,6 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("borderRight",         "assets/textures/borderUIRight.png");
     R.LoadTexture("bloatBatSheet",       "assets/sprites/bloatBatSheet.png");
     R.LoadTexture("krakenShot",          "assets/sprites/krakenShot.png");
-    R.LoadTexture("EmptyFrame",          "assets/sprites/EmptyFrame.png");
     R.LoadTexture("waspSheet",           "assets/sprites/waspSheet.png");
 
     R.LoadTexture("shopHarpoon",         "assets/sprites/shopHarpoon.png");
@@ -435,10 +434,10 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("palmTree",               "assets/Models/bigPalmTree.glb");
 
     R.LoadModel("palmTreeInstanced", "assets/Models/bigPalmTree.glb");
-     R.LoadModel("bushInstanced",    "assets/Models/grass(stripped).glb");
+     R.LoadModel("bushInstanced",    "assets/Models/grass.glb");
 
     R.LoadModel("palm2",                  "assets/Models/smallPalmTree.glb");
-    R.LoadModel("bush",                   "assets/Models/grass(stripped).glb");
+    R.LoadModel("bush",                   "assets/Models/grass.glb");
     R.LoadModel("boatModel",              "assets/Models/boat.glb");
     R.LoadModel("blunderbuss",            "assets/Models/blunderbus.glb");
     R.LoadModel("floorTileGray",          "assets/Models/floorTileGray.glb");

@@ -1869,11 +1869,11 @@ void GenerateChests(float baseY) {
 
                 // load a _separate_ model for this chest
                 // (this reads the same GLB but gives you independent skeleton data)
-                R.LoadModel(key, "assets/models/chest.glb");
+                R.LoadModel(key, "assets/Models/chest.glb");
                 Model& model = R.GetModel(key);
 
                 int animCount = 0;
-                ModelAnimation *anims = LoadModelAnimations("assets/models/chest.glb", &animCount);
+                ModelAnimation *anims = LoadModelAnimations("assets/Models/chest.glb", &animCount);
 
                 ChestInstance chest = {
                     model,
