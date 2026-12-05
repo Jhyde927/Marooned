@@ -438,7 +438,7 @@ namespace DebugConsole
 
     void Init()
     {
-        gConsoleFont = R.GetFont("terminal");
+        gConsoleFont = R.GetFont("VT323");
         SetTextureFilter(gConsoleFont.texture, TEXTURE_FILTER_POINT);
 
         gIsOpen = false;

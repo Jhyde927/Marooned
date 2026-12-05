@@ -73,7 +73,7 @@ static void DrawDebugLine(
 
 void DrawDebugOverlay(const DebugOverlayInfo& info) {
 
-    Font terminal = R.GetFont("terminal");
+    Font terminal = R.GetFont("VT323");
 
     const int screenW = GetScreenWidth();
     //const int screenH = GetScreenHeight();

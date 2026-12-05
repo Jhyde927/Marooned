@@ -152,7 +152,8 @@ void EnterMenu() {
 
 void InitBootScreen(float screenWidth, float screenHeight){
     // Force the first visible frame to be black
-    Font titleFont = LoadFont("assets/fonts/PiecesOfEight.ttf");
+    Font titleFont = LoadFontEx("assets/fonts/Pieces.ttf", 128, nullptr, 0);
+    SetTextureFilter(titleFont.texture, TEXTURE_FILTER_BILINEAR);
     BeginDrawing();
     ClearBackground(BLACK);
     float textSize = MeasureTextEx(titleFont, "Loading...", 64, 4).x/2;

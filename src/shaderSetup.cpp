@@ -1046,7 +1046,7 @@ namespace ShaderSetup
 namespace WeaponModelSetup
 {
     static const char* weaponModelKeys[] = {
-        "blunderbuss",
+        "blunderbus",
         "crossbow",
         "crossbowRest",
         "swordModel",

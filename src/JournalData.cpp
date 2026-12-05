@@ -198,7 +198,7 @@ namespace JournalData
                 "Giant Spider",
                 "An extremely large spider. Giant spider can lay eggs, and retreats when in trouble.",
                 "",
-                "GiantSpiderSheet",
+                "giantSpiderSheet",
                 300, 
                 300
             },

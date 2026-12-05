@@ -278,7 +278,7 @@ void GenerateWeapons(float Height){
 
             if (EqualsRGB(current, ColorOf(Code::Blunderbuss))) {
                 Vector3 pos = GetDungeonWorldPos(x, y, tileSize, Height);
-                worldWeapons.push_back(CollectableWeapon(WeaponType::Blunderbuss, pos, R.GetModel("blunderbuss")));
+                worldWeapons.push_back(CollectableWeapon(WeaponType::Blunderbuss, pos, R.GetModel("blunderbus")));
             }
         }
     }
@@ -2187,7 +2187,7 @@ void GenerateGiantSpiderFromImage(float baseY) {
 
                 Character giantSpider(
                     spawnPos,
-                    R.GetTexture("GiantSpiderSheet"), 
+                    R.GetTexture("giantSpiderSheet"), 
                     300, 300,         // frame width, height //any bigger he would clip walls on 1x1 hallways
                     1,                // max frames
                     1.0f, 0.5f,       // speed, scale //scalling to anything other than 0.5 makes the animation not line up for mysterious reasons. 
