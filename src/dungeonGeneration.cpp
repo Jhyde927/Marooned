@@ -1737,6 +1737,11 @@ ChestTreasure GetChestTreasure(int levelIndex, int chestIndex)
             return ChestTreasure::Gold; // level 7 give 16 more gold. 
         }
 
+        case 9:
+        {
+            return ChestTreasure::Gold; // gold chest at the end of Dungeon8 (index 9)
+        }
+
 
         case 10:
         {

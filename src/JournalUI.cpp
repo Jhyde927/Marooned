@@ -1,7 +1,7 @@
 #include "journalUI.h"
 #include "resourceManager.h"
 #include <iostream>
-#include "journalData.h"
+#include "JournalData.h"
 #include <string>
 #include "game_settings.h"
 #include "shaderSetup.h"
@@ -14,12 +14,6 @@ void JournalUI::Init()
     if (initialized)
         return;
 
-    // bookTexture = &ResourceManager::Get().LoadRenderTexture(
-    //     "journalBook",
-    //     GetScreenWidth(),
-    //     GetScreenHeight()
-    // );
-
     InitJournalBook();
 
     //unlock washed ashore immediately.
@@ -28,8 +22,6 @@ void JournalUI::Init()
     );
 
     currentJournalPage = 1;
-
-    //ShowCreatureEntry(JournalData::CreatureEntryID::Raptor);
     currentCreaturePage = 0;
 
     grayShader = R.GetShader("grayscale");

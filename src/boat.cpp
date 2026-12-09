@@ -7,7 +7,7 @@
 
 Boat player_boat{};
 
-void InitBoat(Boat& boat, Vector3 startPos) {
+void InitBoat(Boat& boat, Vector3 startPos) { //called when spawning a new boat, destroying the old one. 
     boat = {}; // clears old state
 
     boat.position = startPos;
@@ -16,22 +16,12 @@ void InitBoat(Boat& boat, Vector3 startPos) {
     boat.acceleration = 300.0f;
     boat.turnSpeed = 20.0f;
     boat.showMessage = true;
-    boat.active = false;
+    boat.active = true;
 
     if (isDungeon) {
         return;
     }
 
-    for (const auto& p : levels[levelIndex].overworldProps) {
-        if (p.type == PropType::Boat) {
-            boat.position.x = p.position.x;
-            boat.position.y = p.position.y;
-            boat.position.z = p.position.z;
-            boat.previousBoatPosition = boat.position;
-            boat.active = true;
-            break;
-        }
-    }
 }
 
 void UpdateBoat(Boat& boat, float deltaTime) {

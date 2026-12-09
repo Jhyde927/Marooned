@@ -730,8 +730,8 @@ namespace DebugConsole
             return;
         } 
 
-        Log("Spawning Boat");
-        Vector3 boatPos = {player.position.x, -0.75f, player.position.z};
+        Log("Spawning Boat at player position");
+        Vector3 boatPos = {player.position.x, -20.0f, player.position.z};
         InitBoat(player_boat, boatPos);
     }
 

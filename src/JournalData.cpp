@@ -1,4 +1,4 @@
-#include "journalData.h"
+#include "JournalData.h"
 #include <unordered_set>
 #include <optional>
 
