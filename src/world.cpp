@@ -152,13 +152,16 @@ void EnterMenu() {
 
 void InitBootScreen(float screenWidth, float screenHeight){
     // Force the first visible frame to be black
-    Font titleFont = LoadFont("assets/fonts/PiecesOfEight.ttf");
+    Font titleFont = LoadFontEx("assets/fonts/PiecesOfEight.ttf", 1280, nullptr, 0);
+    SetTextureFilter(titleFont.texture, TEXTURE_FILTER_BILINEAR);
+
     BeginDrawing();
     ClearBackground(BLACK);
     float textSize = MeasureTextEx(titleFont, "Loading...", 64, 4).x/2;
     Vector2 textPos = Vector2{(float)screenWidth/2 - textSize, (float)screenHeight/2};
     DrawTextEx(titleFont, "Loading...", textPos, 64, 4, WHITE);
     EndDrawing();
+    UnloadFont(titleFont);
 }
 
 void InitMenuLevel(LevelData& level){

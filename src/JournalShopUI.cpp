@@ -100,7 +100,11 @@ bool JournalShopUI::IsOpen() const
 
 void JournalShopUI::PurchaseSelectedWare()
 {
+<<<<<<< HEAD
     if (selectedIndex >= wares.size())
+=======
+    if (selectedIndex < 0 || selectedIndex >= wares.size())
+>>>>>>> f56314665eac5277e7155ae439640abf40c490e5
     {
         return;
     }
