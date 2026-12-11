@@ -411,7 +411,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("cratePile",           "assets/textures/cratePile.png");
     R.LoadTexture("wallBanner",          "assets/sprites/wallBanner.png");
     R.LoadTexture("paper",               "assets/textures/paper.png");
-    R.LoadTexture("borderLeft",          "assets/textures/borderUILeft.png");
+    R.LoadTexture("borderLeft",          "assets/textures/BorderUILeft.png");
     R.LoadTexture("borderRight",         "assets/textures/borderUIRight.png");
     R.LoadTexture("bloatBatSheet",       "assets/sprites/bloatBatSheet.png");
     R.LoadTexture("krakenShot",          "assets/sprites/krakenShot.png");
@@ -500,7 +500,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("candelabraLit",          "assets/Models/candelabraLit.glb");
     R.LoadModel("shopWall",               "assets/Models/shopWall.glb");
     R.LoadModel("shopDoorWay",            "assets/Models/shopDoorWay.glb");
-    R.LoadModel("BarTop",                 "assets/Models/BarTop.glb");
+    R.LoadModel("BarTop",                 "assets/Models/barTop.glb");
 
     //generated models
 

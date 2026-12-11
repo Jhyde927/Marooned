@@ -1,4 +1,4 @@
-#include "journalUI.h"
+#include "JournalUI.h"
 #include "resourceManager.h"
 #include <iostream>
 #include "JournalData.h"
