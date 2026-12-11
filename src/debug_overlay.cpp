@@ -88,7 +88,7 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     const float titleFontSize = 20.0f * scale;
 
     const int columns = 2;
-    const int rowsPerColumn = 11;
+    const int rowsPerColumn = 12;
 
     const int panelW = static_cast<int>(575 * scale); // was 720
     const int panelX = screenW - panelW - static_cast<int>(20 * scale) + static_cast<int>(1 * scale);
@@ -157,7 +157,10 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     int rowIndex = 0;
     char buffer[128];
 
-    auto DrawRow = [&](const char* label, const char* value)
+    //auto DrawRow = [&](const char* label, const char* value)
+
+    auto DrawRow = [&](const char* label, const char* value,
+                    int customLabelWidth = -1)
     {
         int col = rowIndex / rowsPerColumn;
         int row = rowIndex % rowsPerColumn;
@@ -171,7 +174,7 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
             value,
             drawX,
             drawY,
-            labelWidth,
+            customLabelWidth >= 0 ? customLabelWidth : labelWidth,
             fontSize,
             spacing,
             textColor
@@ -236,4 +239,17 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
 
     DrawRow("Weapon", info.currentWeapon);
 
+    std::snprintf(
+        buffer,
+        sizeof(buffer),
+        "%5.2f %5.2f %5.2f",
+        info.lookForward.x,
+        info.lookForward.y,
+        info.lookForward.z
+    );
+
+    //DrawRow("Look Fwd", buffer);
+    DrawRow("Look Fwd", buffer, labelWidth - 40);
+
+    DrawRow("Yaw", TextFormat("%.2f", info.rotationY));
 }

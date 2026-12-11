@@ -33,8 +33,24 @@ void InitPlayer(Player& player, Vector3 startPosition) {
 
     player.startRotationY = levels[levelIndex].startingRotationY; //save facing direction as well. 
     player.rotation.y = player.startRotationY;
+
     player.rotation.x = 0.0f;
-    if (levelIndex == 0 && unlockEntrances) player.rotation.y = 90.0f; //face opposite direction when leaving dungeon 3. 
+
+    float yaw = player.rotation.y * DEG2RAD;
+    float pitch = player.rotation.x * DEG2RAD;
+
+    player.lookForward = Vector3Normalize({
+        cosf(pitch) * sinf(yaw),
+        sinf(pitch),
+        cosf(pitch) * cosf(yaw)
+    });
+
+    player.forward = Vector3Normalize({
+        sinf(yaw),
+        0.0f,
+        cosf(yaw)
+    });
+
     player.velocity = {0, 0, 0};
     player.grounded = false;
     player.groundY = 0.0;
@@ -1427,7 +1443,8 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
     }
 
     float goldLerpSpeed = 5.0f;
-    player.displayedGold += (player.gold - player.displayedGold) * goldLerpSpeed * deltaTime;
+    player.displayedGold += (player.gold - player.displayedGold)
+                        * goldLerpSpeed * deltaTime;
 
     if (player.running && player.isMoving && player.stamina > 0.0f) {
         if (!player.infiniteStam) player.stamina -= deltaTime * 15.0f; //20.0f drain rate

@@ -58,6 +58,9 @@ public:
     float stopDist    = 80.0f;     // when close enough, let pickup happen
     unsigned int   lastHarpoonBulletId = -1;
 
+    float collectCooldown = 0.5f;
+    float collectTimer = 0.0f;
+
     // Billboard collectable
     Collectable(
         CollectableType type,

@@ -80,6 +80,7 @@ void Collectable::StartDrop(const Vector3& landingPos)
 
 void Collectable::Update(float dt, const Vector3& playerPos) {
     bobTimer += dt;
+    collectTimer += dt;
 
     if (isSpawning)
     {
@@ -151,5 +152,12 @@ void Collectable::Update(float dt, const Vector3& playerPos) {
 
 
 bool Collectable::CheckPickup(const Vector3& playerPos, float pickupRadius) const {
-    return Vector3Distance(playerPos, position) < pickupRadius;
+
+    if (type == CollectableType::Gold){
+        return (Vector3Distance(playerPos, position) < pickupRadius && collectTimer > collectCooldown);
+    }else{
+        return Vector3Distance(playerPos, position) < pickupRadius;
+    }
+
+
 }

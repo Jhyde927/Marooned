@@ -43,7 +43,7 @@ static bool IsWithinAimConeXZ(const Vector3& hermitPos,
 }
 
 
-void NPC::Init(Texture2D sheet, int frameW, int frameH, float sc, float /*rotationYParam*/)
+void NPC::Init(Texture2D sheet, int frameW, int frameH, float sc, float rotY)
 {
     texture = sheet;
     frameWidth  = frameW;
@@ -52,6 +52,8 @@ void NPC::Init(Texture2D sheet, int frameW, int frameH, float sc, float /*rotati
     homePos = position;
     patrolLastPos = position;
     scale = sc;
+
+    rotationY = rotY;
 
     visionRadiusSq = visionRadius * visionRadius;
     // fireRadiusSq is already stored as sq in your code; keep as-is
@@ -176,8 +178,11 @@ void NPC::UpdateHermitBrain(float dt, const std::vector<Character*>& enemyPtrs)
     }
 }
 
-
-static Facing3 GetFacing3Way(const Vector3& npcPos, float npcYawDeg, const Vector3& viewerPos)
+static Facing3 GetFacing3Way(
+    const Vector3& npcPos,
+    float npcYawDeg,
+    const Vector3& viewerPos,
+    bool& showFront)
 {
     float yaw = npcYawDeg * DEG2RAD;
     Vector3 forward = { sinf(yaw), 0.0f, cosf(yaw) };
@@ -186,17 +191,51 @@ static Facing3 GetFacing3Way(const Vector3& npcPos, float npcYawDeg, const Vecto
     toViewer.y = 0.0f;
 
     float lenSq = Vector3DotProduct(toViewer, toViewer);
+
     if (lenSq < 0.0001f)
-        return Facing3::Front; // arbitrary when on top of NPC
+    {
+        showFront = true;
+        return Facing3::Front;
+    }
 
     toViewer = Vector3Scale(toViewer, 1.0f / sqrtf(lenSq));
 
-    float d = Vector3DotProduct(forward, toViewer); // [-1..1]
+    float d = Vector3DotProduct(forward, toViewer);
 
-    const float SIDE_THRESH = 0.35f;  // tune: bigger = more "side" time
-    if (fabsf(d) <= SIDE_THRESH) return Facing3::Side;
-    return (d > 0.0f) ? Facing3::Front : Facing3::Back;
+    showFront = (d > 0.0f);
+
+    const float SIDE_THRESH = 0.35f;
+
+    if (fabsf(d) <= SIDE_THRESH)
+    {
+        return Facing3::Side;
+    }
+
+    return showFront ? Facing3::Front : Facing3::Back;
 }
+
+// static Facing3 GetFacing3Way(const Vector3& npcPos, float npcYawDeg, const Vector3& viewerPos)
+// {
+//     float yaw = npcYawDeg * DEG2RAD;
+//     Vector3 forward = { sinf(yaw), 0.0f, cosf(yaw) };
+
+//     Vector3 toViewer = Vector3Subtract(viewerPos, npcPos);
+//     toViewer.y = 0.0f;
+
+//     float lenSq = Vector3DotProduct(toViewer, toViewer);
+//     if (lenSq < 0.0001f)
+//         return Facing3::Front; // arbitrary when on top of NPC
+
+//     toViewer = Vector3Scale(toViewer, 1.0f / sqrtf(lenSq));
+
+//     float d = Vector3DotProduct(forward, toViewer); // [-1..1]
+
+//     bool showFront = (d > 0.0f);
+
+//     const float SIDE_THRESH = 0.35f;  // tune: bigger = more "side" time
+//     if (fabsf(d) <= SIDE_THRESH) return Facing3::Side;
+//     return (d > 0.0f) ? Facing3::Front : Facing3::Back;
+// }
 
 void NPC::UpdateShopKeeperPatrol(float dt)
 {
@@ -277,10 +316,14 @@ void NPC::UpdateHermitAnimationFromIntent()
 
     const int SIDE_ROW_AIM   = 7; // your side aim row (also used for fire)
 
-    Facing3 facing = GetFacing3Way(position, rotationY, player.position);
+    bool showFront = false;
 
-    // Base rows = front/back like before
-    bool showFront = (facing == Facing3::Front);
+    Facing3 facing = GetFacing3Way(
+        position,
+        rotationY,
+        player.position,
+        showFront
+    );
 
     int rowIdle = showFront ? FRONT_ROW_IDLE : REAR_ROW_IDLE;
     int rowWalk = showFront ? FRONT_ROW_WALK : REAR_ROW_WALK;

@@ -157,7 +157,8 @@ class CameraSystem {
 public:
     static CameraSystem& Get();
 
-    void Init(const Vector3& startPos);
+    //void Init(const Vector3& startPos);
+    void Init(const Vector3& startPos, const Vector3& lookForward);
     void SyncFromPlayer(const PlayerView& view);
     void Update(float dt);
 

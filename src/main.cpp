@@ -43,7 +43,7 @@ int main() {
     float fovy   = (aspect < (16.0f/9.0f)) ? 50.0f : 45.0f; //bump up FOV if it's narrower than 16x9
     Vector3 camPos = {startPosition.x, startPosition.y + 1000, startPosition.z};
 
-    CameraSystem::Get().Init(camPos); 
+    CameraSystem::Get().Init(camPos, player.lookForward); 
     CameraSystem::Get().SetFOV(fovy);
 
     MainMenu::gLevelPreviews = BuildLevelPreviews(true);

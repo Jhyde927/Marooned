@@ -133,11 +133,6 @@ void GatherEnemies(Camera& camera)
             }
         }
 
-        // if (enemy->hitTimer > 0.0f)
-        // {
-        //     flipX = false;
-        // }
-
         if (enemy->isDead || enemy->hitTimer > 0.0f) //fixes enemies showing first frame on death? 
         {
             flipX = false;
@@ -185,7 +180,7 @@ void GatherEnemies(Camera& camera)
 
         Color finalTint = WHITE;
 
-        if (enemy->hitTimer > 0.0f)
+        if (enemy->hitTimer > 0.0f && enemy->type != CharacterType::Bug) //tint enemies red when hit timers is positive. Except bugs.
         {
             finalTint = {255, 50, 50, 255};
         }

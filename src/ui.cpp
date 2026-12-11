@@ -999,7 +999,7 @@ void DrawUI(){
     gWeaponBar.Draw(player.activeWeapon);
     if (player.activeWeapon == WeaponType::MagicStaff) DrawMagicIcon();
     auto& pieces = R.GetFont("Pieces"); 
-    std::string goldText = TextFormat("GOLD: %d", (int)player.displayedGold);
+    std::string goldText = TextFormat("GOLD: %d", (int)std::round(player.displayedGold));
     DrawTextEx(pieces, goldText.c_str(), { 22.0f, 100.f }, 30.0f, 1.0f, GOLD);
     player.inventory.DrawInventoryUIWithIcons(itemTextures, slotOrder, 20, GetScreenHeight() - 80, 64, 
         player.hasGoldKey, player.hasSilverKey, player.hasSkeletonKey); //this is pretty dumb

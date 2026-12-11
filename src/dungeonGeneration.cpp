@@ -1722,6 +1722,7 @@ void GenerateBarrels(float baseY) {
 
 ChestTreasure GetChestTreasure(int levelIndex, int chestIndex)
 {
+    (void) chestIndex; //for later use. 
     //Chest Index depends on the scan order we iterate the png. Right to left, Top to bottom. This way we can,
     //set different parameters for specific chests. Like rotation or treasure. 
     switch (levelIndex)

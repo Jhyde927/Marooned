@@ -115,81 +115,6 @@ float GetThirdPersonCameraDistance(
     return fmaxf(nearestDistance, minCameraDistance);
 }
 
-// float GetThirdPersonCameraDistance(
-//     Vector3 cameraAnchor,
-//     Vector3 desiredCameraPos,
-//     const std::vector<BoundingBox>& collisionBoxes,
-//     float cameraRadius)
-// {
-//     Vector3 offset = Vector3Subtract(
-//         desiredCameraPos,
-//         cameraAnchor
-//     );
-
-//     float desiredDistance = Vector3Length(offset);
-
-//     if (collisionBoxes.empty()){
-//         return desiredDistance;
-//     }
-
-//     if (desiredDistance < 0.001f)
-//     {
-//         return 0.0f;
-//     }
-
-//     Vector3 direction = Vector3Scale(
-//         offset,
-//         1.0f / desiredDistance
-//     );
-
-//     Ray ray = {
-//         cameraAnchor,
-//         direction
-//     };
-
-//     float nearestDistance = desiredDistance;
-
-//     for (const BoundingBox& bounds : collisionBoxes)
-//     {
-//         BoundingBox expandedBounds = {
-//             {
-//                 bounds.min.x - cameraRadius,
-//                 bounds.min.y - cameraRadius,
-//                 bounds.min.z - cameraRadius
-//             },
-//             {
-//                 bounds.max.x + cameraRadius,
-//                 bounds.max.y + cameraRadius,
-//                 bounds.max.z + cameraRadius
-//             }
-//         };
-
-//         RayCollision hit = GetRayCollisionBox(
-//             ray,
-//             expandedBounds
-//         );
-
-//         if (hit.hit &&
-//             hit.distance >= 0.0f &&
-//             hit.distance < nearestDistance)
-//         {
-//             nearestDistance = hit.distance;
-//         }
-//     }
-
-//     constexpr float wallPadding = 5.0f;
-
-//     if (nearestDistance < desiredDistance)
-//     {
-//         nearestDistance = fmaxf(
-//             nearestDistance - wallPadding,
-//             0.0f
-//         );
-//     }
-//     std::cout << nearestDistance << "\n";
-//     return nearestDistance;
-// }
-
 CinematicDesc CameraSystem::MakeStartupMenuCinematic()
 {
     CinematicDesc cd{};
@@ -340,15 +265,16 @@ void CameraSystem::SyncFromPlayer(const PlayerView& view) {
     pv = view;
 }
 
-void CameraSystem::Init(const Vector3& startPos) {
+void CameraSystem::Init(const Vector3& startPos, const Vector3& lookForward)
+{
     playerRig.cam.position = startPos;
-    playerRig.cam.target   = Vector3Add(startPos, {0,0,1});
+    playerRig.cam.target   = Vector3Add(startPos, lookForward);
     playerRig.cam.up       = {0,1,0};
     playerRig.cam.fovy     = GameSettings::fovY;
 
     playerRig.cam.projection = CAMERA_PERSPECTIVE;
 
-    freeRig = playerRig; // start free cam matching player
+    freeRig = playerRig;
 }
 
 static inline float YawFromDir(const Vector3& d) {
@@ -548,6 +474,8 @@ void CameraSystem::UpdateCutsceneCam(float dt)
 
 void CameraSystem::GetPlayerCameraPose(Vector3& outPos, Vector3& outTarget) const
 {
+
+    
     
     Vector3 basePos = pv.onBoard
         ? Vector3Add(pv.boatPos, Vector3{0, 200.0f, 0})
@@ -570,6 +498,10 @@ void CameraSystem::GetPlayerCameraPose(Vector3& outPos, Vector3& outTarget) cons
 
     outPos = basePos;
     outTarget = Vector3Add(basePos, Vector3Scale(forward, 1000.0f));
+
+    std::cout << "Camera pose yaw: " << pv.yawDeg
+            << " | Player yaw: " << player.rotation.y
+            << '\n';
 }
 
 

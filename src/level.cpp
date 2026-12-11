@@ -141,7 +141,7 @@ std::vector<LevelData> levels = {
         "assets/heightmaps/MiddleIsland.png", //heightmap
         "",//dungeon path
         {-5404.0f, 318.0f, -6064.0f}, //Entrance 2 position
-        -45.0f, //starting player rotation
+        -49.0f, //starting player rotation
         {0, 0, 0}, //raptor spawn center
         5, //raptor count
         false, //isDungeon
@@ -433,7 +433,7 @@ std::vector<LevelData> levels = {
         "assets/heightmaps/blank.png",
         "assets/maps/Shop.png",
         {5475.0f, 300.0f, -5665.0f}, //original player start position
-        0.0f,
+        -90.0f,
         {0.0f, 0.0f, 0.0f},
         0, 
         true, //isDungeon is true
@@ -442,6 +442,22 @@ std::vector<LevelData> levels = {
         0, //exit to middle island
         {}, 
         false,// ceiling
+    },
+
+        {
+        "DungeonTest", 
+        "assets/heightmaps/blank.png",
+        "assets/maps/dungeonTest.png",
+        {5475.0f, 300.0f, -5665.0f}, //original player start position
+        -90.0f,
+        {0.0f, 0.0f, 0.0f},
+        0, 
+        true, //isDungeon is true
+        {},
+        19, 
+        0, //exit to middle island
+        {}, 
+        true,// ceiling
     },
 
 };

@@ -64,7 +64,7 @@ namespace Cutscenes {
     void StartRiverIntro(){
         CutsceneDesc intro;
 
-        Vector3 playerForward = GetForwardFromYaw(player.startRotationY);
+        Vector3 playerForward = player.lookForward;
 
         Vector3 playerViewTarget = Vector3Add(
             player.position,
@@ -94,12 +94,11 @@ namespace Cutscenes {
 
     void StartIslandIntro(){
         CutsceneDesc intro;
-        //Vector3(13422.7, 1958.22, -10663)
         GameSettings::useFog = false;
         //Vector3 oceanStart = {15422.0f, 2000.0f, -12663.0f};
         Vector3 skyStart = {11038.0f, 10006.0f, -11489.0f};
-        //Vector3 islandStart = { -10845.8, 2000.0, 2969.99 };
-        Vector3 playerForward = GetForwardFromYaw(player.startRotationY);
+
+        Vector3 playerForward = player.lookForward;
 
         Vector3 playerViewTarget = Vector3Add(
             player.position,

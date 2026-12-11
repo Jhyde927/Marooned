@@ -1419,7 +1419,7 @@ void Character::UpdateBugAI(float dt)
     constexpr float steeringRate = 6.0f;
     constexpr float waypointRadius = 25.0f;
 
-    attackChargeTime = 2.5f;
+    attackChargeTime = 2.5f; //maybe longer. 
 
     UpdatePlayerVisibility(player.position, dt, 0.001f);
 
@@ -1431,16 +1431,38 @@ void Character::UpdateBugAI(float dt)
     const bool usePath = hasGoal && (!canSee || distance > pathRange);
     CharacterState nextState = CharacterState::Idle;
 
-    if (usePath)
+    if (isDead)
+    {
+        nextState = CharacterState::Death;
+    }
+    else if (state == CharacterState::Harpooned)
+    {
+        nextState = CharacterState::Harpooned;
+    }
+    else if (state == CharacterState::Stagger)
+    {
+        nextState = CharacterState::Stagger;
+    }
+    else if (state == CharacterState::Freeze)
+    {
+        nextState = CharacterState::Freeze;
+    }
+    else if (usePath)
+    {
         nextState = CharacterState::Chase;
+    }
     else if (hasGoal && distance < minRange)
+    {
         nextState = CharacterState::RunAway;
+    }
     else if (hasGoal && distance > maxRange)
+    {
         nextState = CharacterState::Chase;
+    }
     else if (hasGoal)
+    {
         nextState = CharacterState::Attack;
-
-    if (isDead) nextState = CharacterState::Death;
+    }
 
     ChangeState(nextState);
 
@@ -1522,6 +1544,68 @@ void Character::UpdateBugAI(float dt)
                     stateTimer = 0.0f;
                 }
                 break;
+
+            case CharacterState::Stagger:
+                if (stateTimer >= 1.0f) {
+                    ChangeState(CharacterState::Chase);
+                }
+                break;
+
+
+            case CharacterState::Harpooned: {
+                stateTimer += dt;
+
+                if (currentHealth <= 0) {
+                    ChangeState(CharacterState::Death);
+                    break;
+                }
+
+                // Keep updating target so if player backpedals, it still pulls toward you
+                Vector3 target = player.position;
+
+                // Pull direction XZ only // try it on raptors on a hill. 
+                Vector3 toTarget = Vector3Subtract(target, position);
+                toTarget.y = 0.0f;
+
+                float dist = Vector3Length(toTarget);
+
+                // Stop distance so you don't overlap the player
+                const float stopDist = harpoonMinDist;
+
+                if (dist > stopDist && dist > 1.0f)
+                {
+                    Vector3 dir = Vector3Scale(toTarget, 1.0f / dist);
+
+                    // Pull speed (world units / sec). Tune this.
+                    const float pullSpeed = 3000.0f;
+
+                    float step = pullSpeed * dt;
+
+                    // Don't overshoot past stop distance
+                    float desiredMove = fminf(step, dist - stopDist);
+
+                    position = Vector3Add(position, Vector3Scale(dir, desiredMove));
+
+                }
+
+                // after position update
+                toTarget = Vector3Subtract(target, position);
+                toTarget.y = 0.0f;
+                dist = Vector3Length(toTarget);
+                
+                // End condition: time AND close enough
+                bool timeDone = (stateTimer >= harpoonDuration);
+                bool closeEnough = (dist <= stopDist + 5.0f);
+
+                if (timeDone && closeEnough)
+                {
+                    currentWorldPath.clear();
+                    ChangeState(CharacterState::Stagger);
+                    break;
+                }
+
+                break;
+            }
 
             case CharacterState::Death:
             {
@@ -2717,7 +2801,7 @@ void Character::UpdateWizardAI(float deltaTime, Player& player) {
                 }
                 else if (lightningWizard)
                 {
-                    FireEnemyLightning(position, player.position, 25.0f, this);
+                    FireEnemyLightning(position, player.position, 20.0f, this);
                     attackCooldown = 5.0f;
 
                     SoundManager::GetInstance().PlaySoundAtPosition("lightning", position, player.position, 0.0f, 3000.0f);

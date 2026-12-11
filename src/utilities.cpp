@@ -60,22 +60,20 @@ Color V3ToColor(Vector3 v, float a) {
     };
 }
 
-// darkness in [0..1]: 0 = bright, 1 = very dark
+
 Color TintFromDarkness(float darkness, Color base)
 {
-    // How strong the darkening feels:
-    const float strength = 0.55f; // raise for more darkening
-    float f = 1.0f - strength * darkness; // clamps to [0..1]
-    if (f < 0.0f) f = 0.0f; else if (f > 1.0f) f = 1.0f;
+    const float strength = 0.55f;
 
-    return (Color){
-        (unsigned char)(base.r * f),
-        (unsigned char)(base.g * f),
-        (unsigned char)(base.b * f),
+    float f = Clamp(1.0f - strength * darkness, 0.0f, 1.0f);
+
+    return Color{
+        static_cast<unsigned char>(base.r * f),
+        static_cast<unsigned char>(base.g * f),
+        static_cast<unsigned char>(base.b * f),
         base.a
     };
 }
-
 
 Color ColorLerpFast(Color a, Color b, float t) {
     t = Clamp01(t);
@@ -207,32 +205,6 @@ Vector3 DirFromYawDeg(float yawDeg) {
     return { sinf(r), 0.0f, cosf(r) }; // 0° -> +Z, 90° -> +X
 }
 
-Vector3 GetForwardFromYawPitch(float yawDeg, float pitchDeg)
-{
-    float yawRad   = DEG2RAD * yawDeg;
-    float pitchRad = DEG2RAD * pitchDeg;
-
-    Vector3 forward = {
-        cosf(pitchRad) * sinf(yawRad),
-        sinf(pitchRad),
-        cosf(pitchRad) * cosf(yawRad)
-    };
-
-    return Vector3Normalize(forward);
-}
-
-
-
-Vector3 GetForwardFromYaw(float yawRadians)
-{
-    Vector3 forward = {
-        sinf(yawRadians),
-        0.0f,
-        cosf(yawRadians)
-    };
-
-    return Vector3Normalize(forward);
-}
 
 float DirectionToYawDeg(Vector3 dir)
 {

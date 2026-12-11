@@ -440,9 +440,13 @@ void Character::TakeDamage(int amount) {
         if (type == CharacterType::Skeleton || type == CharacterType::Ghost) {
             particleSystem.EmitBlood(newPos, 30, WHITE);
 
-        } else {
+        }else if (type == CharacterType::Bug){
+            particleSystem.EmitBlood(newPos, 30, SKYBLUE);
+        }
+         else {
             particleSystem.EmitBlood(newPos, 30, RED);
 
+            //draw blood decal for normal enemy hits. 
             Vector3 camDir = Vector3Normalize(Vector3Subtract(position, player.position));
             Vector3 offsetPos = Vector3Add(position, Vector3Scale(camDir, 50.0f));
             offsetPos.y += 10; 
@@ -480,6 +484,8 @@ void Character::TakeDamage(int amount) {
             if (type == CharacterType::Skeleton || type == CharacterType::Ghost) {
 
                 particleSystem.EmitBlood(newPos, 30, WHITE);
+            }else if (type == CharacterType::Bug){
+                particleSystem.EmitBlood(newPos, 30, SKYBLUE);
             } else {
 
                 particleSystem.EmitBlood(newPos, 30, RED);

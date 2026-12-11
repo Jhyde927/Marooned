@@ -891,7 +891,13 @@ void Weapon::DrawFirstPerson(const Camera& camera) {
 
     // === Muzzle position and drawing ===
     muzzlePos = Vector3Add(gunPos, Vector3Scale(camForward, 40.0f));
-    Color tint = TintFromDarkness(weaponDarkness);
+
+    Color tint = WHITE;
+
+    if (!isDungeon){ //when outdoors, tint weapon darker at night. 
+        tint = TintFromDarkness(ShaderSetup::gSky.skyTransition, WHITE);
+    }
+
     if (doubleLoaded){
         DrawModelOutlinePass(
             model,
@@ -1080,7 +1086,12 @@ void MeleeWeapon::Draw(const Camera& camera) {
     swordPos = Vector3Add(swordPos, Vector3Scale(camForward, blendedForward));
     swordPos = Vector3Add(swordPos, Vector3Scale(camRight, blendedSide + bobSide));
     swordPos = Vector3Add(swordPos, Vector3Scale(camUp, blendedVertical));
-    Color tint = TintFromDarkness(weaponDarkness);
+
+    Color tint = WHITE;
+
+    if (!isDungeon){ //when outdoors, tint weapon darker at night. 
+        tint = TintFromDarkness(ShaderSetup::gSky.skyTransition, WHITE);
+    }
 
     Matrix cameraRot = QuaternionToMatrix(q);
 
@@ -1570,10 +1581,13 @@ void MagicStaff::Draw(const Camera& camera) {
     staffPos = Vector3Add(staffPos, Vector3Scale(camRight, finalSide + bobSide));
     staffPos = Vector3Add(staffPos, Vector3Scale(camUp, finalVertical));
 
-
-
     muzzlePos = Vector3Add(staffPos, Vector3Scale(camForward, 40.0f));
-    Color tint = TintFromDarkness(weaponDarkness);
+    Color tint = WHITE;
+
+    if (!isDungeon){ //when outdoors, tint weapon darker at night. 
+        tint = TintFromDarkness(ShaderSetup::gSky.skyTransition, WHITE);
+    }
+    
     DrawModelEx(model, staffPos, axis, angleDeg, scale, tint);
 
 
@@ -1716,8 +1730,12 @@ void Crossbow::Draw(const Camera& camera) {
     // final muzzle position in WORLD space
     muzzlePos = Vector3Add(weaponPos, muzzleOffsetWorld);
 
+    
+    Color tint = WHITE;
 
-    Color tint = TintFromDarkness(weaponDarkness);
+    if (!isDungeon){
+        tint = TintFromDarkness(ShaderSetup::gSky.skyTransition, WHITE);
+    }
 
     Model& m = (state == CrossbowState::Loaded) ? loadedModel : restModel;
     DrawModelEx(m, weaponPos, axis, angleDeg, scale, tint);

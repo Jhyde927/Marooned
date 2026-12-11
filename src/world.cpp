@@ -277,62 +277,7 @@ void ChangeLevel(int idx)
     currentGameState = GameState::LoadingLevel;
 }
 
-int GetMaxParticleCount()
-{
-    int total = 0;
 
-    //for (const Character* enemy : enemyPtrs)
-    // {
-    //     if (!enemy) continue;
-
-    //     total += enemy->bloodEmitter.GetMaxParticleCount();
-    // }
-
-    // for (const Bullet& b : activeBullets)
-    // {
-    //     total += b.fireEmitter.GetMaxParticleCount();
-    //     total += b.sparkEmitter.GetMaxParticleCount();
-    // }
-
-    // for (const Decal& d : decals)
-    // {
-    //     total += d.bloodEmitter.GetMaxParticleCount();
-    // }
-
-    // for (const SpiderEgg& s : eggs)
-    // {
-    //     total += s.gooEmitter.GetMaxParticleCount();
-    // }
-
-    //total += gKraken.bloodEmitter.GetMaxParticleCount();
-
-    return total;
-}
-
-int GetParticleCount(){
-    int total = 0;
-    // for (const Character* enemy : enemyPtrs){
-    //     total += enemy->bloodEmitter.GetActiveParticleCount();
-    // }
-
-    // for (const Bullet& b : activeBullets){
-    //     total += b.fireEmitter.GetActiveParticleCount();
-    //     total += b.sparkEmitter.GetActiveParticleCount();
-    // }
-
-    // for (const Decal& d : decals){
-    //     total += d.bloodEmitter.GetActiveParticleCount();
-    // }
-
-    // for (const SpiderEgg& s : eggs){
-    //     total += s.gooEmitter.GetActiveParticleCount();
-    // }
-
-    //total += gKraken.bloodEmitter.GetActiveParticleCount();
-
-    return total;
-
-}
 
 void EnsureCeilingMaskTexture(int dungeonWidth, int dungeonHeight)
 {
@@ -378,10 +323,7 @@ static void ApplyLevelSetup(LevelData& level){
         //InitBoat(player_boat,Vector3{0.0, -75, 0.0}); //remove boat from middle island. 
     }
 
-    if (level.name == "MiddleIsland" || level.name == "River"){
-        InitNPCs();
 
-    }
 }
 
 
@@ -556,9 +498,15 @@ void InitLevel(LevelData& level, Camera& camera) {
 
     Vector3 resolvedSpawn = ResolveSpawnPoint(level, isDungeon, first, floorHeight);
     InitPlayer(player, resolvedSpawn); //start at green pixel if there is one. otherwise level.startPos or first startPos
+    if (level.name == "MiddleIsland" || level.name == "River"){
+        InitNPCs();
+
+    }
+
     InitWeaponBar();
 
     CameraSystem::Get().InitPlayerView();
+
     
     WeaponModelSetup::ApplyWeaponDungeonLightingIfReady(isDungeon, R.GetShader("lightingShader"));
     hasCrossbow = true;
@@ -1359,7 +1307,7 @@ void FireEnemyLightning(Vector3 origin, Vector3 aimPoint, float damage, Characte
 
     if (reachedPlayer)
     {
-        int damageVsPlayer = 25;
+        int damageVsPlayer = damage;
         player.TakeDamage(damageVsPlayer);
         // Apply damage using the same player-hit code as enemy magic missiles.
     }
@@ -1750,7 +1698,7 @@ void InitNPCs() //spawn hermit on island.
     // hermit.dialogId = CurrentLevelIs("River") ? "hermit_2" : "hermit_intro";
     // if (raft.IsComplete()) hermit.dialogId = "hermit_3";
     
-    hermit.rotationY = unlockEntrances ? 180.0f : 90.0f;
+
     hermit.tint = { 220, 220, 220, 255 }; //darker when not interacting.
     hermit.isInteractable = true;
     hermit.position.y = hermit.GetFeetPosY() + (hermit.frameHeight/2) * hermit.scale;
@@ -1931,10 +1879,12 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.skyTransition = ShaderSetup::gSky.skyTransition;
     overlayInfo.activeEnemies = enemyPtrs.size();
     overlayInfo.activeBullets = activeBullets.size();
-    overlayInfo.maxParticles = GetMaxParticleCount();
-    //overlayInfo.activeParticles = GetParticleCount();
+    overlayInfo.maxParticles = particleSystem.GetMaxParticleCount();
+    overlayInfo.activeParticles = particleSystem.GetActiveParticleCount();
     overlayInfo.currentWeapon = WeaponTypeToString(player.activeWeapon);
     overlayInfo.showFreeCameraHint = true;
+    overlayInfo.lookForward = player.lookForward;
+    overlayInfo.rotationY = player.rotation.y;
 
 
 }

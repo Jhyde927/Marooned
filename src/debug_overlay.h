@@ -49,6 +49,9 @@ struct DebugOverlayInfo {
 
     // Optional text
     bool showFreeCameraHint = true;
+
+    Vector3 lookForward;
+    float rotationY;
 };
 
 void DrawDebugOverlay(const DebugOverlayInfo& info);

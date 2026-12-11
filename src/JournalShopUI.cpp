@@ -100,8 +100,7 @@ bool JournalShopUI::IsOpen() const
 
 void JournalShopUI::PurchaseSelectedWare()
 {
-    if (selectedIndex < 0 ||
-        selectedIndex >= static_cast<int>(wares.size()))
+    if (selectedIndex >= wares.size())
     {
         return;
     }
