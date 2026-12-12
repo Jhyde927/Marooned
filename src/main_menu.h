@@ -19,6 +19,7 @@ namespace MainMenu
         bool showPreview = false;
         bool showOptions = false;
         bool showMenu = true;
+        bool modsSelected = false;
         const PreviewInfo* currentPreview = nullptr;
         float pressFlash[4] = { 0,0,0,0 }; // seconds remaining for “push” effect
 

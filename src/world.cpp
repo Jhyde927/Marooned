@@ -200,11 +200,6 @@ void InitMenuLevel(LevelData& level){
     );
 }
 
-void InitMods() {
-    constructDungeonColorSet();
-    loadModLevels();
-}
-
 void InitShaders(){
 
     ShaderSetup::InitPortalShader(R.GetShader("portalShader"), ShaderSetup::gPortal);

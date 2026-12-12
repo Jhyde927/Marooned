@@ -1,20 +1,15 @@
 #include "dungeonMods.h"
 #include "dungeonColors.h"
+#include "world.h"
 #include <filesystem>
 
-std::unordered_set<Color, ColorHash, ColorEquals> dungeonColorSet;
 std::vector<LevelData> modData;
 std::vector<PreviewInfo> modPreviewInfo;
+int modCount = 0;
 
-void constructDungeonColorSet() {
-   for (int i = 0; i < (int)dungeonColors::Code::count; ++i) {
-      dungeonColorSet.insert(ColorOf((dungeonColors::Code)i));
-   }
-}
-
-void loadModLevels() {
+void LoadModLevels() {
    const Color playerColor = dungeonColors::ColorOf(dungeonColors::Code::PlayerStart);
-   const Color exitColor = dungeonColors::ColorOf(dungeonColors::Code::ExitTeal);
+   const Color exitColor = dungeonColors::ColorOf(dungeonColors::Code::NextLevelOrange);
 
    for (const auto &file: std::filesystem::recursive_directory_iterator("mods/")) {
       // Only allow PNG files as they are lossless
@@ -41,6 +36,7 @@ void loadModLevels() {
 
       const int size = width * height;
       const Color *pixels = (Color*)level.data;
+      Vector3 playerPosition = {0, 0, 0};
       int playerCount = 0;
       int exitCount = 0;
       bool failed = false;
@@ -49,13 +45,11 @@ void loadModLevels() {
       // any of the colors aren't
       for (int i = 0; i < size; ++i) {
          const Color &color = pixels[i];
-         if (dungeonColorSet.find(color) == dungeonColorSet.end()) {
-            TraceLog(LOG_ERROR, "Mod image file '%s' contains invalid color {%d, %d, %d, %d}. For valid colors check the guide in the mods/ folder.", file.path().string().c_str(), color.r, color.g, color.b, color.a);
-            failed = true;
-            break;
-         }
 
-         playerCount += dungeonColors::Equals(color, playerColor);
+         if (dungeonColors::Equals(color, playerColor)) {
+            playerCount += 1;
+            playerPosition = {float(i % width) * tileSize, 300.0f, (float)i / width * tileSize};
+         }
          exitCount += dungeonColors::Equals(color, exitColor);
       }
 
@@ -69,37 +63,36 @@ void loadModLevels() {
          continue;
       }
 
-      if (exitCount) {
+      if (exitCount <= 0) {
          TraceLog(LOG_ERROR, "Mod image file '%s' contains no exits, but must contain at least one.", file.path().string().c_str());
          continue;
       }
 
       // The mod is now safe to load
       std::string name = file.path().stem().string();
-      int index = modData.size();
-      
       modPreviewInfo.push_back({
-         index,
+         modCount,
          name,
          PreviewKind::DungeonMap,
          file.path().string(),
-         "preview_mod" + std::to_string(index),
+         "preview_mod" + std::to_string(modCount),
       });
 
       modData.push_back({
          file.path().stem().string(),
          "",
          file.path().string().c_str(),
-         {0,0,0},
+         playerPosition,
          0.0f,
          {0,0,0},
          0,
          true,
          {},
-         (int)modData.size(),
+         modCount,
          0,
          {},
          true,
       });
+      modCount += 1;
    }
 }
