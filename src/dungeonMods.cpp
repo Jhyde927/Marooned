@@ -4,6 +4,7 @@
 
 std::unordered_set<Color, ColorHash, ColorEquals> dungeonColorSet;
 std::vector<LevelData> modData;
+std::vector<PreviewInfo> modPreviewInfo;
 
 void constructDungeonColorSet() {
    for (int i = 0; i < (int)dungeonColors::Code::count; ++i) {
@@ -74,6 +75,17 @@ void loadModLevels() {
       }
 
       // The mod is now safe to load
+      std::string name = file.path().stem().string();
+      int index = modData.size();
+      
+      modPreviewInfo.push_back({
+         index,
+         name,
+         PreviewKind::DungeonMap,
+         file.path().string(),
+         "preview_mod" + std::to_string(index),
+      });
+
       modData.push_back({
          file.path().stem().string(),
          "",

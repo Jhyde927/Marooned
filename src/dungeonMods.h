@@ -17,6 +17,7 @@ struct ColorEquals {
 
 extern std::unordered_set<Color, ColorHash, ColorEquals> dungeonColorSet;
 extern std::vector<LevelData> modData;
+extern std::vector<PreviewInfo> modPreviewInfo;
 
 void constructDungeonColorSet();
 void loadModLevels();
