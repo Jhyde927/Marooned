@@ -1,4 +1,5 @@
 #include "world.h"
+#include "dungeonMods.h"
 #include "player.h"
 #include "raymath.h"
 #include "resourceManager.h"
@@ -98,6 +99,8 @@ bool hasIslandNav = false;
 int gEnemyCounter = 0;
 float lavaOffsetY = 250.0f;
 bool enteredDungeon1 = false;
+bool modsSelected = false;
+bool gModsSelected = false;
 // bool squareRes = false;
 // bool showTutorial = true;
 
@@ -122,7 +125,6 @@ std::vector<Tentacle> tentacles;
 std::vector<Cannon> cannons;
 std::vector<CannonballPile> cannonballPiles;
 std::vector<DungeonEntrance> dungeonEntrances;
-std::vector<PreviewInfo> levelPreviews;
 
 Raft raft;
 MiniMap miniMap;
@@ -133,6 +135,30 @@ ParticleSystem particleSystem;
 
 
 using namespace dungeonColors;
+
+LevelData &GetLevel(int i) {
+    return (modsSelected ? modData[i] : levels[i]);
+}
+
+LevelData &GetLevel(int i, bool modded) {
+    return (modded ? modData[i] : levels[i]);
+}
+
+PreviewInfo &GetLevelPreview(int i) {
+    return (modsSelected ? modPreviewInfo[i] : levelPreviews[i]);
+}
+
+PreviewInfo &GetLevelPreview(int i, bool modded) {
+    return (modded ? modPreviewInfo[i] : levelPreviews[i]);
+}
+
+std::vector<LevelData> &GetLevelVector() {
+    return (modsSelected ? modData : levels);
+}
+
+std::vector<PreviewInfo> &GetLevelPreviewVector() {
+    return (modsSelected ? modPreviewInfo : levelPreviews);
+}
 
 void EnterMenu() {
     bool isShip = CurrentLevelIs("Ship");
@@ -145,9 +171,8 @@ void EnterMenu() {
 
     ShaderSetup::gBloom.letterboxTarget = 0.0f; //skipping cutscene removes letterbox
     CameraSystem::Get().StartCinematic(cd);
+    modsSelected = gModsSelected;
     MainMenu::SetCurrentPreview(gCurrentLevelIndex);
-
-    
 }
 
 void InitBootScreen(float screenWidth, float screenHeight){
@@ -166,6 +191,7 @@ void InitBootScreen(float screenWidth, float screenHeight){
 
 void InitMenuLevel(LevelData& level){
     UpdateLoadingScreen(.10, "Initializing Menu Level");
+    BuildLevelPreviews(true);
     ClearLevel();
     isDungeon = false;
     InitShaders();
@@ -353,6 +379,7 @@ void InitLevel(LevelData& level, Camera& camera) {
     
     levelIndex = level.levelIndex; //update current level index to new level. 
     gCurrentLevelIndex = levelIndex; //save current level globally so we can tell if we are changing levels or resuming. 
+    gModsSelected = modsSelected;
 
     heightmap = LoadImage(level.heightmapPath.c_str());
     ImageFormat(&heightmap, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE);
@@ -476,7 +503,7 @@ void InitLevel(LevelData& level, Camera& camera) {
         OpenSecrets();   // set wallRuns[idx] enabled = false, player doesn't collide with disabled wallruns. 
 
         
-        if (levelIndex == 4) levels[0].startPosition = {-5484.34, 180, -5910.67}; //exit dungeon 3 to dungeon enterance 2 position.
+        if (!modsSelected && levelIndex == 4) levels[0].startPosition = {-5484.34, 180, -5910.67}; //exit dungeon 3 to dungeon enterance 2 position.
         
         //XZ dynamic lightmap + shader lighting with occlusion
         UpdateLoadingScreen(.95, "Init Dungeon Lights");
@@ -700,8 +727,7 @@ bool HasLoadedLevel()
 
 bool CurrentLevelIs(const std::string& name)
 {
-    return HasLoadedLevel() &&
-           levels[gCurrentLevelIndex].name == name;
+    return HasLoadedLevel() && GetLevel(gCurrentLevelIndex, gModsSelected).name == name;
 }
 
 void DrawDungeonWaterPlane(){
@@ -1609,7 +1635,7 @@ void EventLockAllDoors(bool lock){
 void DrawOverworldProps() {
 
 
-    for (const auto& p : levels[levelIndex].overworldProps) {
+    for (const auto& p : GetLevel(levelIndex).overworldProps) {
         
         const char* modelKey =
             (p.type == PropType::Barrel) ? "barrelModel" :
@@ -1659,7 +1685,7 @@ void InitNPCs() //spawn hermit on island.
     //Vector3 hermitFarIsland = {-5815.0f, 304.0f, 6359.0f};
 
     Vector3 newHermitPos = hermitStart;
-    if (levels[levelIndex].name == "River"){
+    if (!modsSelected && GetLevel(levelIndex).name == "River"){
         newHermitPos = Vector3{5531.0f, 320.0f, -4990.0f};
     }
 
@@ -1862,7 +1888,7 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.showCeiling = drawCeiling;
     overlayInfo.fps = GetFPS();
     overlayInfo.maxFrameTimeMs = GetMaxFrameTimeMs();
-    overlayInfo.levelName = levels[gCurrentLevelIndex].name.c_str();
+    overlayInfo.levelName = GetLevel(gCurrentLevelIndex, gModsSelected).name.c_str();
     overlayInfo.levelIndex = gCurrentLevelIndex;
     overlayInfo.drawDistance = GameSettings::maxDrawDist;
     overlayInfo.fovY = CameraSystem::Get().Active().fovy;

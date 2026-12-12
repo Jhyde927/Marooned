@@ -1,3 +1,4 @@
+#include "dungeonMods.h"
 #include "raylib.h"
 #include "world.h"
 #include "sound_manager.h"
@@ -12,7 +13,8 @@
 
 //As above, so below.
 
-int main() { 
+int main() {
+    SetTraceLogLevel(LOG_WARNING); // comment when debugging messages
     if (GameSettings::useVsync) SetConfigFlags(FLAG_VSYNC_HINT); //disable for uncapped frame rate
     
     int screenWidth = GameSettings::squareRes ? 1024 : 1600; //square resolution for youtube shorts...
@@ -46,8 +48,8 @@ int main() {
     CameraSystem::Get().Init(camPos, player.lookForward); 
     CameraSystem::Get().SetFOV(fovy);
 
-    MainMenu::gLevelPreviews = BuildLevelPreviews(true);
     InitMenuLevel(levels[0]);
+    LoadModLevels();
     //levelIndex = LoadLastLevel();
 
     save = SaveGame::Load();
@@ -100,6 +102,7 @@ int main() {
 
     //last level that was actually loaded.
     save.levelIndex = gCurrentLevelIndex;
+    save.modsSelected = gModsSelected;
     // Cleanup
     ClearLevel();
     ResourceManager::Get().UnloadAll();

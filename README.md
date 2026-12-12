@@ -10,17 +10,16 @@
 - - [CMake](#cmake)
 - - [Make](#make)
 - - [Distribution](#for-distribution)
-- [Contributing](#contributing)
 - [License](#license)
 
 ## Features
 - Fully 3D environments.
 - 2D "billboard" enemies with unique AI.
 - Over world island maps generated from 4k grayscale images. 
-- Dungeons generated from PNG image pixel by pixel.
 - Combat with a blunderbuss, sword and a magic staff.
 - Collectible weapons, potions and gold.
 - Multiple boss fights. 
+- Custom map support (see more [here](mods/README.md)).
 
 ![Gameplay demo](assets/screenshots/demo.gif)
 ## Installation
@@ -69,20 +68,5 @@ You might have to run this command beforehand if you get permission errors or an
 chmod +x linux_build.sh
 ```
 
-## Contributing
-Feel free to create PRs or issues. To create a PR:
-
-1. Fork the repository.
-2. Create a new branch:
-```bash
-git checkout -b feature-name
-```
-3. Make your changes.
-4. Push your branch:
-```bash
-git push origin feature-name
-```
-5. Create a pull request and describe made changes.
-
 ## License
-This project is licensed under the [MIT License](LICENSE.txt). Feel free to use, copy, modify, distribute and sell this project.
+This project is licensed under the [MIT License](LICENSE.txt). Feel free to use, copy, modify and distribute this project.

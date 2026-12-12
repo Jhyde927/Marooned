@@ -70,6 +70,10 @@ Texture2D& ResourceManager::GetTexture(const std::string& name) {
     return _fallbackTex; // safe: owned member, not a temporary
 }
 
+void ResourceManager::SetTexture(const std::string &name, Texture texture) {
+    _textures[name] = texture;
+}
+
 // Model
 Model& ResourceManager::LoadModel(const std::string& name,
                                  const std::string& path)

@@ -430,7 +430,7 @@ void Character::TakeDamage(int amount) {
         isDead = true;
         deathTimer = 0.0f;
 
-        if (type == CharacterType::GiantSpider && levelIndex == 7) OpenEventLockedDoors(); //open boss door when spider dies. abstract this 
+        if (type == CharacterType::GiantSpider && !modsSelected && levelIndex == 7) OpenEventLockedDoors(); //open boss door when spider dies. abstract this 
 
         if (type == CharacterType::Ghost) SetAnimation(1, 7, 0.2);
 
@@ -443,7 +443,7 @@ void Character::TakeDamage(int amount) {
         }else if (type == CharacterType::Bug){
             particleSystem.EmitBlood(newPos, 30, SKYBLUE);
         }
-         else {
+        else {
             particleSystem.EmitBlood(newPos, 30, RED);
 
             //draw blood decal for normal enemy hits. 

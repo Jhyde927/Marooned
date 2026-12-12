@@ -72,6 +72,7 @@ extern int selectedOption; // 0 = Start, 1 = Quit
 extern int levelIndex;
 extern int previousLevelIndex;
 extern int pendingLevelIndex;
+extern bool modsSelected;
 
 extern float boatSpeed;
 extern float waterHeightY;
@@ -105,6 +106,7 @@ extern bool isFullscreen;
 extern bool hasIslandNav;
 extern int gEnemyCounter;
 extern int gCurrentLevelIndex; //for resuming game
+extern bool gModsSelected; // for correct resume behavior
 extern bool quitQued;
 extern float lavaOffsetY;
 extern bool enteredDungeon1;
@@ -124,7 +126,6 @@ extern std::vector<Decal> decals;
 extern std::vector<Collectable> collectables;
 extern std::vector<PowerUpPickup> g_powerUps;
 extern std::vector<MuzzleFlash> activeMuzzleFlashes;
-extern std::vector<PreviewInfo> levelPreviews;
 extern std::vector<CollectableWeapon> worldWeapons;
 extern std::vector<Portal> portals;
 extern std::vector<Character> enemies;  
@@ -133,6 +134,13 @@ extern std::vector<NPC> gNPCs;
 extern std::vector<Tentacle> tentacles;
 extern std::vector<Cannon> cannons;
 extern std::vector<CannonballPile> cannonballPiles;
+
+LevelData &GetLevel(int i);
+LevelData &GetLevel(int i, bool modded);
+PreviewInfo &GetLevelPreview(int i);
+PreviewInfo &GetLevelPreview(int i, bool modded);
+std::vector<LevelData> &GetLevelVector();
+std::vector<PreviewInfo> &GetLevelPreviewVector();
 
 Character* FindEnemyById(int id);
 void ClearLevel();
