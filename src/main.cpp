@@ -48,7 +48,6 @@ int main() {
     CameraSystem::Get().Init(camPos, player.lookForward); 
     CameraSystem::Get().SetFOV(fovy);
 
-    MainMenu::gLevelPreviews = BuildLevelPreviews(true);
     InitMenuLevel(levels[0]);
     LoadModLevels();
     //levelIndex = LoadLastLevel();

@@ -124,7 +124,6 @@ std::vector<Tentacle> tentacles;
 std::vector<Cannon> cannons;
 std::vector<CannonballPile> cannonballPiles;
 std::vector<DungeonEntrance> dungeonEntrances;
-std::vector<PreviewInfo> levelPreviews;
 
 Raft raft;
 MiniMap miniMap;
@@ -142,6 +141,14 @@ LevelData &GetLevel(int i) {
 
 PreviewInfo &GetLevelPreview(int i) {
     return (modsSelected ? modPreviewInfo[i] : levelPreviews[i]);
+}
+
+std::vector<LevelData> &GetLevelVector() {
+    return (modsSelected ? modData : levels);
+}
+
+std::vector<PreviewInfo> &GetLevelPreviewVector() {
+    return (modsSelected ? modPreviewInfo : levelPreviews);
 }
 
 void EnterMenu() {
@@ -176,6 +183,7 @@ void InitBootScreen(float screenWidth, float screenHeight){
 
 void InitMenuLevel(LevelData& level){
     UpdateLoadingScreen(.10, "Initializing Menu Level");
+    BuildLevelPreviews(true);
     ClearLevel();
     isDungeon = false;
     InitShaders();

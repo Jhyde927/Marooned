@@ -1,8 +1,8 @@
 version=1
 levelIndex=0
-healthPotions=30
-manaPotions=17
-gold=80
+healthPotions=32
+manaPotions=18
+gold=96
 swordUnlocked=1
 crossbowUnlocked=1
 blunderbussUnlocked=1

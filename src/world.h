@@ -125,7 +125,6 @@ extern std::vector<Decal> decals;
 extern std::vector<Collectable> collectables;
 extern std::vector<PowerUpPickup> g_powerUps;
 extern std::vector<MuzzleFlash> activeMuzzleFlashes;
-extern std::vector<PreviewInfo> levelPreviews;
 extern std::vector<CollectableWeapon> worldWeapons;
 extern std::vector<Portal> portals;
 extern std::vector<Character> enemies;  
@@ -137,6 +136,8 @@ extern std::vector<CannonballPile> cannonballPiles;
 
 LevelData &GetLevel(int i);
 PreviewInfo &GetLevelPreview(int i);
+std::vector<LevelData> &GetLevelVector();
+std::vector<PreviewInfo> &GetLevelPreviewVector();
 
 Character* FindEnemyById(int id);
 void ClearLevel();

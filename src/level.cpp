@@ -6,6 +6,7 @@
 #include <fstream>
 
 std::vector<PropSpawn> overworldProps;
+std::vector<PreviewInfo> levelPreviews;
 
 
 
@@ -65,10 +66,9 @@ PreviewInfo MakePreviewInfoFromLevel(const LevelData& level)
     return p;
 }
 
-std::vector<PreviewInfo> BuildLevelPreviews(bool preloadTextures)
+void BuildLevelPreviews(bool preloadTextures)
 {
-    std::vector<PreviewInfo> previews;
-    previews.reserve(levels.size());
+    levelPreviews.reserve(levels.size());
 
     for (const LevelData& level : levels)
     {
@@ -88,10 +88,8 @@ std::vector<PreviewInfo> BuildLevelPreviews(bool preloadTextures)
             }
         }
 
-        previews.push_back(preview);
+        levelPreviews.push_back(preview);
     }
-
-    return previews;
 }
 
 

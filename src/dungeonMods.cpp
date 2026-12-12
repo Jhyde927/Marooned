@@ -70,12 +70,15 @@ void LoadModLevels() {
 
       // The mod is now safe to load
       std::string name = file.path().stem().string();
+      std::string textureId = "preview_mod_" + std::to_string(modCount);
+      R.LoadTexture(textureId, file.path().string());
+
       modPreviewInfo.push_back({
          modCount,
          name,
          PreviewKind::DungeonMap,
          file.path().string(),
-         "preview_mod_" + std::to_string(modCount),
+         textureId,
       });
 
       modData.push_back({

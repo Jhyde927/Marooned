@@ -11,6 +11,18 @@
 
 void CycleDiscoveredLevel(int& levelIndex, int direction, int levelsCount)
 {
+    if (modsSelected) {
+        levelIndex += direction;
+        if (levelIndex < 0) {
+            levelIndex = levelsCount - 1;
+        }
+        
+        if (levelIndex >= levelsCount) {
+            levelIndex = 0;
+        }
+        return;
+    }
+
     // Remove invalid saved indices, or simply ignore them here.
     std::vector<int> availableLevels;
 
@@ -158,10 +170,10 @@ static inline void DrawControlsText(Font font, Rectangle r)
 
 static const PreviewInfo* GetPreviewForSelectionIndex(int selectionIndex)
 {
-    if (selectionIndex < 0 || selectionIndex >= (int)MainMenu::gLevelPreviews.size())
+    if (selectionIndex < 0 || selectionIndex >= (int)GetLevelPreviewVector().size())
         return nullptr;
 
-    const PreviewInfo& p = MainMenu::gLevelPreviews[selectionIndex];
+    const PreviewInfo& p = GetLevelPreview(selectionIndex);
     return p.IsValid() ? &p : nullptr;
 }
 
@@ -206,11 +218,6 @@ Rectangle ComputeOptionsPanelRect(Rectangle rTopButton, Rectangle rBottomButton)
     return r;
 }
 
-
-
-
-
-
 static inline Color WithAlpha(Color c, float alphaMul)
 {
     c.a = (unsigned char)(c.a * alphaMul);
@@ -222,7 +229,6 @@ static inline Rectangle MakeButtonRect(float cx, float cy, float w, float h)
     return Rectangle{ cx - w*0.5f, cy - h*0.5f, w, h };
 }
 
-
 MainMenu::Layout MainMenu::ComputeLayout(float menuX, float baseY, float gapY, float btnW, float btnH)
 {
     float cx = menuX + btnW * 0.5f;
@@ -233,8 +239,6 @@ MainMenu::Layout MainMenu::ComputeLayout(float menuX, float baseY, float gapY, f
     L.selectable[2] = MakeButtonRect(cx, baseY + gapY*2.0f, btnW, btnH); //Controls
     L.selectable[3] = MakeButtonRect(cx, baseY + gapY*3.0f, btnW, btnH); // Fullscreen
     L.selectable[4] = MakeButtonRect(cx, baseY + gapY*4.0f, btnW, btnH); // Quit
-
-   
 
     return L;
 }
@@ -653,9 +657,7 @@ static void DrawSlider(Font font, Rectangle r, const char* label, float value, f
 namespace MainMenu
 {
 
-    std::vector<PreviewInfo> gLevelPreviews;
-
-    MainMenu::Action Update(State& s, float dt, int optionsCount, int& levelIndex, int levelsCount, const Layout& L)
+    MainMenu::Action Update(State& s, float dt, int optionsCount, int& levelIndex, const Layout& L)
     {
 
         if (optionsInputLockTimer > 0.0f)
@@ -833,6 +835,7 @@ namespace MainMenu
 
         if (hovered != -1 && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && s.showMenu)
         {
+            int levelsCount = GetLevelVector().size();
             // Special handling for the Level row: split into (-) [center] (+)
             if (hovered == 1 && levelsCount > 0)
             {
@@ -861,6 +864,8 @@ namespace MainMenu
                 {
                     if (!s.showPreview) s.showPreview = true;
                     modsSelected = !modsSelected;
+                    levelIndex = 0;
+                    gMenu.currentPreview = GetPreviewForSelectionIndex(levelIndex);
                     TriggerPress();
                     return Action::None;
                 }
@@ -991,7 +996,7 @@ namespace MainMenu
             return;
 
         // Make sure preview list exists before this function is called
-        if (savedIndex >= (int)MainMenu::gLevelPreviews.size())
+        if (savedIndex >= (int)GetLevelPreviewVector().size())
             return;
 
         const PreviewInfo* preview = GetPreviewForSelectionIndex(savedIndex);

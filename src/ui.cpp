@@ -604,7 +604,7 @@ void UpdateMenu(Camera& camera, float dt)
     MainMenu::Layout layout = gMenu.showOptions ? MainMenu::ComputeOptionsLayout(menuX, baseY, gapY, btnW, btnH) : 
     MainMenu::ComputeLayout(menuX, baseY, gapY, btnW, btnH);
     int oCount = gMenu.showOptions ? 6 : 5;
-    MainMenu::Action a = MainMenu::Update(gMenu, dt, oCount, levelIndex, (int)levels.size(), layout);
+    MainMenu::Action a = MainMenu::Update(gMenu, dt, oCount, levelIndex, layout);
     
 
     if (a == MainMenu::Action::StartGame)
