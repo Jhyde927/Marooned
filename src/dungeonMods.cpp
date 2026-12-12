@@ -98,4 +98,10 @@ void LoadModLevels() {
       });
       modCount += 1;
    }
+
+   // setup mods so on win you go to the next one.
+   // the last one will loop back to the first one
+   for (int i = 0; i < modCount - 1; ++i) {
+      modData[i].nextLevel = i + 1;
+   }
 }
