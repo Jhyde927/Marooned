@@ -1,7 +1,7 @@
 # Mod support
 Modding is done by creating PNG files where certain colors are tied to certain game elements. To be able to play your own map in the game, simply put it in the `mods/` folder and restart the game.
 
-To create a new map, use some other map as a template or create a new 32x32, 48x48 or 64x64 PNG image (other formats will not work!).
+To create a new map, use some other map as a template or create a new 32x32, 48x48 or 64x64 PNG image (other formats will not work!). You can quickly test your mod by pressing `F7` while in the main menu. All mods will be reloaded.
 
 ## Common issues
 If there's an issue with the map, it simply won't load. There are multiple issues that could occur when creating a map:

@@ -14,8 +14,8 @@ public:
     
     // Texture
     Texture2D& LoadTexture(const std::string& name, const std::string& path);
-    //Texture2D& GetTexture(const std::string& name) const;
     Texture2D&  GetTexture(const std::string& name);     
+    void SetTexture(const std::string &name, Texture texture);
     // Model
     Model&      LoadModel(const std::string& name, const std::string& path);
     //Model&      LoadModelFromMesh(const std::string& name, const Mesh& mesh);

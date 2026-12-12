@@ -71,7 +71,8 @@ void LoadModLevels() {
       // The mod is now safe to load
       std::string name = file.path().stem().string();
       std::string textureId = "preview_mod_" + std::to_string(modCount);
-      R.LoadTexture(textureId, file.path().string());
+      Texture texture = LoadTextureFromImage(level);
+      R.SetTexture(textureId, texture);
 
       modPreviewInfo.push_back({
          modCount,
@@ -97,6 +98,7 @@ void LoadModLevels() {
          true,
       });
       modCount += 1;
+      UnloadImage(level);
    }
 
    // setup mods so on win you go to the next one.

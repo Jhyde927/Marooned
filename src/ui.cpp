@@ -1,6 +1,7 @@
 // ui.cpp
 #include "ui.h"
 #include <cmath>
+#include "dungeonMods.h"
 #include "raymath.h"
 #include "level.h"
 #include "resourceManager.h"
@@ -584,6 +585,21 @@ void UpdateMenu(Camera& camera, float dt)
         CameraSystem::Get().StopCinematic();
         player.canMove = true;
         return;
+    }
+
+    // hot mod reloading shortcut
+    if (IsKeyPressed(KEY_F7)) {
+        printf("Reloading mods...\n");
+        modData.clear();
+        modPreviewInfo.clear();
+        modCount = 0;
+        LoadModLevels();
+
+        if (currentGameState == GameState::Menu) {
+            levelIndex = 0;
+            modsSelected = true;
+            MainMenu::SetCurrentPreview(0);
+        }
     }
 
     if (IsKeyPressed(KEY_F8))

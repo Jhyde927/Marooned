@@ -1,5 +1,5 @@
 version=1
-levelIndex=4
+levelIndex=0
 healthPotions=38
 manaPotions=22
 gold=138
@@ -19,4 +19,4 @@ entrancesUnlocked=1
 discoveredJournal=0,1,2,3,4,6,7,8,9
 discoveredCreatures=0,1,2,3,4,6,7,8
 discoveredLevels=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
-modsSelected=0
+modsSelected=1
