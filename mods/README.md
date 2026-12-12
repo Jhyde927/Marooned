@@ -1,0 +1,155 @@
+# Mod support
+Modding is done by creating PNG files where certain colors are tied to certain game elements. To be able to play your own map in the game, simply put it in the `mods/` folder and restart the game.
+
+To create a new map, use some other map as a template or create a new 32x32, 48x48 or 64x64 PNG image (other formats will not work!).
+
+## Common issues
+If there's an issue with the map, it simply won't load. There are multiple issues that could occur when creating a map:
+
+### Image is not PNG
+All maps should be PNGs.
+
+### Image could not load
+There's a small chance that the image failed to load. This shouldn't normally happen. Maybe you don't have permission to load the file.
+
+### Image is not the right size
+All maps should be either 32x32, 48x48 or 64x64 pixels in size. No other sizes are allowed.
+
+### Image contains multiple or no players or no exits
+A map should contain a single player and at least a single exit.
+
+### Map is missing elements
+Probably a color mismatch. Colors must match perfectly. If the color is not recognized, it's defaulted to a floor and that could explain some missing elements. See full color map [here](#color-map).
+
+## Color Map
+There are two palettes ([marooned.gpl](marooned.gpl) and [marooned.aseprite](marooned.aseprite)) ready for usage. They contain all of the colors used in game.
+
+Use the exact RGB values with full opacity. Only exception is void, which should have 0 alpha. If the color is not in the map, then the tile will be floor by default.
+
+- [Walls and Floors](#walls-and-floors)
+- [Player, doors and portals](#player-doors-and-portals)
+- [Enemies and NPCs](#enemies-and-npcs)
+- [Pickups and containers](#pickups-and-containers)
+- [Lighting](#lighting)
+- [Traps, switches and markers](#traps-switches-and-markers)
+- [Props and ship pieces](#props-and-ship-pieces)
+
+## Walls and Floors
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| void | — | — | Transparent pixel (alpha 0) |
+| wall | `0, 0, 0` | `#000000` | Black |
+| floor | `255, 255, 255` | `#FFFFFF` | White. The dungeon generator fills the floor by default. |
+| lava | `200, 0, 0` | `#C80000` |  |
+| invisible wall | `255, 203, 164` | `#FFCBA4` | Peach |
+| windowed wall | `83, 104, 120` | `#536878` | Payne’s gray |
+| wooden wall | `78, 46, 26` | `#4E2E1A` | Dark brown |
+| wooden wall half | `137, 77, 40` | `#894D28` | Medium brown |
+| shop wall | `13, 1, 1` | `#0D0101` |  |
+| wood floor | `196, 155, 96` | `#C49B60` | Tan |
+
+## Player, doors and portals
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| player | `0, 255, 0` | `#00FF00` | Green |
+| doorway | `128, 0, 128` | `#800080` | Purple |
+| door portal | `200, 0, 200` | `#C800C8` |  |
+| exit | `0, 128, 128` | `#008080` | Teal |
+| next level door | `255, 128, 0` | `#FF8000` | Orange |
+| locked door | `0, 255, 255` | `#00FFFF` | Aqua |
+| event locked | `0, 255, 128` | `#00FF80` | Spring green |
+| monster door | `96, 0, 0` | `#600000` | Oxblood |
+| secret door | `64, 0, 64` | `#400040` | Very dark purple |
+| silver door | `0, 64, 64` | `#004040` | Dark cyan |
+| skeleton door | `230, 225, 200` | `#E6E1C8` | Aged ivory |
+| portal tile | `0, 180, 200` | `#00B4C8` | Deep cyan |
+| portal ID | `220, 140, 40` | `#DC8C28` | Amber |
+
+## Enemies and NPCs
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| skeleton | `255, 0, 0` | `#FF0000` | Red |
+| pirate | `255, 0, 255` | `#FF00FF` | Magenta |
+| spider | `64, 64, 64` | `#404040` | Dark gray |
+| giant spider | `96, 96, 96` | `#606060` | Medium gray |
+| ghost | `200, 200, 200` | `#C8C8C8` | Very light gray |
+| spider egg | `128, 255, 0` | `#80FF00` | |
+| wizard | `148, 0, 211` | `#9400D3` | Dark violet |
+| bat | `75, 0, 130` | `#4B0082` | Deep purple |
+| bloated bat | `110, 0, 110` | `#6E006E` | Bruised purple |
+| hermit | `110, 74, 45` | `#6E4A2D` | Weathered oak |
+| shop keeper | `93, 47, 117` | `#5D2F75` | Grave violet |
+| zombie | `51, 130, 9` | `#338209` | Zombie green |
+| tentacle | `100, 0, 100` | `#640064` | Purple |
+| tentacle (right) | `125, 0, 125` | `#7D007D` | Purple |
+| kraken | `142, 69, 133` | `#8E4585` | Plum |
+| captain | `255, 100, 255` | `#FF64FF` | Light magenta |
+| spawner | `255, 64, 128` | `#FF4080` | Bright orange-pink |
+| ice wizard | `0, 211, 211` | `#00D3D3` | Wizard blue |
+| arcane wizard | `200, 0, 243` | `#C800F3` |  |
+| lighting wizard | `64, 160, 255` | `#40A0FF` | Electric blue |
+| bug | `126, 255, 37` | `#7EFF25` | Electric lime |
+
+## Pickups and containers
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| barrel | `0, 0, 255` | `#0000FF` | Blue |
+| health potion | `255, 105, 180` | `#FF69B4` | Pink |
+| gold key | `255, 200, 0` | `#FFC800` | Gold |
+| chest | `0, 128, 255` | `#0080FF` | Sky blue |
+| magic staff | `128, 0, 0` | `#800000` | Dark red |
+| blunderbus | `204, 204, 255` | `#CCCCFF` | Periwinkle |
+| silver key | `180, 190, 205` | `#B4BECD` | Cool silver |
+| mana potion | `0, 0, 128` | `#000080` | Dark blue |
+| harpoon | `96, 128, 160` | `#6080A0` | Gunmetal blue |
+| skeleton key | `192, 192, 192` | `#C0C0C0` | Steel |
+| quad damage powerup | `50, 100, 255` | `#3264FF` | Light blue |
+| haste powerup | `229, 229, 15` | `#E5E50F` | Yellowish |
+| over-health powerup | `200, 17, 17` | `#C81111` | Reddish |
+| double-shot powerup | `60, 80, 100` | `#3C5064` |  |
+
+## Lighting
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| light | `255, 255, 0` | `#FFFF00` | Yellow |
+| invisible light | `255, 255, 100` | `#FFFF64` | Light yellow |
+| lava glow | `178, 34, 34` | `#B22222` | Firebrick |
+| blue light | `100, 149, 237` | `#6495ED` | Cornflower blue |
+| yellow light | `255, 216, 0` | `#FFD800` | Safety yellow |
+| green light | `80, 200, 120` | `#50C878` | Emerald green |
+
+## Traps, switches and markers
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| launcher trap | `255, 66, 52` | `#FF4234` | Vermilion |
+| ice launcher trap | `173, 216, 230` | `#ADD8E6` | Ice blue |
+| direction trap | `200, 200, 0` | `#C8C800` | Yellowish |
+| timing trap 1 | `200, 50, 0` | `#C83200` |  |
+| timing trap 2 | `200, 100, 0` | `#C86400` |  |
+| timing trap 3 | `200, 150, 0` | `#C89600` |  |
+| timing trap 4 | `200, 175, 0` | `#C8AF00` |  |
+| invisible switch | `159, 226, 191` | `#9FE2BF` | Seafoam green |
+| fire switch | `255, 99, 71` | `#FF6347` | Tomato |
+| switch ID | `0, 102, 85` | `#006655` | Payne’s green |
+| switch | `178, 190, 181` | `#B2BEB5` | Ash gray |
+| grapple point | `70, 100, 130` | `#466482` | Steel blue |
+
+## Props and ship pieces
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| spider web | `128, 128, 128` | `#808080` | Light gray |
+| box | `139, 69, 19` | `#8B4513` | Saddle brown |
+| ship mast | `49, 28, 15` | `#311C0F` | Very dark brown |
+| raft mast | `49, 30, 20` | `#311E14` | Dark brown |
+| raft sail | `225, 200, 180` | `#E1C8B4` |  |
+| cannon | `80, 40, 20` | `#502814` | Cannon brown |
+| cannonballs | `77, 77, 77` | `#4D4D4D` | Single cannonball |
+| table | `127, 0, 0` | `#7F0000` | Red |
+| bar top | `139, 90, 43` | `#8B5A2B` | Medium wood |
