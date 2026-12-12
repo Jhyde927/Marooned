@@ -771,7 +771,7 @@ namespace MainMenu
             switch (s.selectedOption)
             {
                 case 0:
-                    if (playerInit && levelIndex == gCurrentLevelIndex) return Action::Resume;
+                    if (playerInit && levelIndex == gCurrentLevelIndex && modsSelected == gModsSelected) return Action::Resume;
 
                     return Action::StartGame;
                 case 1:
@@ -1101,7 +1101,7 @@ namespace MainMenu
 
         // Button labels
         const char* lblStart = "Start";
-        if (playerInit && levelIndex == gCurrentLevelIndex) lblStart = "Resume"; //only resume if the current level = selected level. 
+        if (playerInit && levelIndex == gCurrentLevelIndex && modsSelected == gModsSelected) lblStart = "Resume"; //only resume if the current level = selected level. 
 
         const char* lblLevel = (modsSelected ? "Mods" : "Level");
         const char* lblControls = "Options";

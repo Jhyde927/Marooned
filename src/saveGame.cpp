@@ -115,6 +115,7 @@ namespace SaveGame
         save.raftBodyUnlocked = raft.hasBody;
         save.raftMastUnlocked = raft.hasMast;
         save.raftSailUnlocked = raft.hasSail;
+        save.modsSelected = modsSelected;
     }
 
     void LoadPlayerData(){
@@ -148,6 +149,7 @@ namespace SaveGame
         }
 
         unlockEntrances = save.entrancesUnlocked;
+        modsSelected = save.modsSelected;
     }
 
     void DiscoverLevel(int levelIndex)
@@ -239,7 +241,8 @@ SaveData SaveGame::Load()
                 data.discoveredCreatures = ParseIntList(value);
             else if (key == "discoveredLevels")
                 data.discoveredLevels = ParseIntList(value);
-
+            else if (key == "modsSelected")
+                data.modsSelected = StringToBool(value);
             
 
         }
@@ -295,4 +298,6 @@ void SaveGame::Save(const SaveData& data)
     WriteIntList(file, "discoveredCreatures", data.discoveredCreatures);
 
     WriteIntList(file, "discoveredLevels", data.discoveredLevels);
+
+    file << "modsSelected=" << data.modsSelected << '\n';
 }

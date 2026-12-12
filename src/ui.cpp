@@ -615,7 +615,7 @@ void UpdateMenu(Camera& camera, float dt)
     }
     else if (a == MainMenu::Action::Resume){
         DisableCursor();
-        drawCeiling = GetLevel(gCurrentLevelIndex).hasCeiling; //turn ceiling back on if there is one. 
+        drawCeiling = GetLevel(gCurrentLevelIndex, gModsSelected).hasCeiling; //turn ceiling back on if there is one. 
         currentGameState = GameState::Playing;
         CameraSystem::Get().StopCinematic();
         return;

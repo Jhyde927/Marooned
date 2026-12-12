@@ -37,6 +37,7 @@ struct SaveData
     std::vector<int> discoveredCreatures;
 
     std::vector<int> discoveredLevels = { 0 };
+    bool modsSelected = false;
 };
 
 extern SaveData save;

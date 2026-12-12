@@ -100,6 +100,7 @@ int gEnemyCounter = 0;
 float lavaOffsetY = 250.0f;
 bool enteredDungeon1 = false;
 bool modsSelected = false;
+bool gModsSelected = false;
 // bool squareRes = false;
 // bool showTutorial = true;
 
@@ -139,8 +140,16 @@ LevelData &GetLevel(int i) {
     return (modsSelected ? modData[i] : levels[i]);
 }
 
+LevelData &GetLevel(int i, bool modded) {
+    return (modded ? modData[i] : levels[i]);
+}
+
 PreviewInfo &GetLevelPreview(int i) {
     return (modsSelected ? modPreviewInfo[i] : levelPreviews[i]);
+}
+
+PreviewInfo &GetLevelPreview(int i, bool modded) {
+    return (modded ? modPreviewInfo[i] : levelPreviews[i]);
 }
 
 std::vector<LevelData> &GetLevelVector() {
@@ -162,9 +171,8 @@ void EnterMenu() {
 
     ShaderSetup::gBloom.letterboxTarget = 0.0f; //skipping cutscene removes letterbox
     CameraSystem::Get().StartCinematic(cd);
+    modsSelected = gModsSelected;
     MainMenu::SetCurrentPreview(gCurrentLevelIndex);
-
-    
 }
 
 void InitBootScreen(float screenWidth, float screenHeight){
@@ -371,6 +379,7 @@ void InitLevel(LevelData& level, Camera& camera) {
     
     levelIndex = level.levelIndex; //update current level index to new level. 
     gCurrentLevelIndex = levelIndex; //save current level globally so we can tell if we are changing levels or resuming. 
+    gModsSelected = modsSelected;
 
     heightmap = LoadImage(level.heightmapPath.c_str());
     ImageFormat(&heightmap, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE);
@@ -718,7 +727,7 @@ bool HasLoadedLevel()
 
 bool CurrentLevelIs(const std::string& name)
 {
-    return HasLoadedLevel() && GetLevel(gCurrentLevelIndex).name == name;
+    return HasLoadedLevel() && GetLevel(gCurrentLevelIndex, gModsSelected).name == name;
 }
 
 void DrawDungeonWaterPlane(){
@@ -1879,7 +1888,7 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.showCeiling = drawCeiling;
     overlayInfo.fps = GetFPS();
     overlayInfo.maxFrameTimeMs = GetMaxFrameTimeMs();
-    overlayInfo.levelName = GetLevel(gCurrentLevelIndex).name.c_str();
+    overlayInfo.levelName = GetLevel(gCurrentLevelIndex, gModsSelected).name.c_str();
     overlayInfo.levelIndex = gCurrentLevelIndex;
     overlayInfo.drawDistance = GameSettings::maxDrawDist;
     overlayInfo.fovY = CameraSystem::Get().Active().fovy;

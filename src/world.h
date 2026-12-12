@@ -106,6 +106,7 @@ extern bool isFullscreen;
 extern bool hasIslandNav;
 extern int gEnemyCounter;
 extern int gCurrentLevelIndex; //for resuming game
+extern bool gModsSelected; // for correct resume behavior
 extern bool quitQued;
 extern float lavaOffsetY;
 extern bool enteredDungeon1;
@@ -135,7 +136,9 @@ extern std::vector<Cannon> cannons;
 extern std::vector<CannonballPile> cannonballPiles;
 
 LevelData &GetLevel(int i);
+LevelData &GetLevel(int i, bool modded);
 PreviewInfo &GetLevelPreview(int i);
+PreviewInfo &GetLevelPreview(int i, bool modded);
 std::vector<LevelData> &GetLevelVector();
 std::vector<PreviewInfo> &GetLevelPreviewVector();
 

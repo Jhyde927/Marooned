@@ -102,6 +102,7 @@ int main() {
 
     //last level that was actually loaded.
     save.levelIndex = gCurrentLevelIndex;
+    save.modsSelected = gModsSelected;
     // Cleanup
     ClearLevel();
     ResourceManager::Get().UnloadAll();

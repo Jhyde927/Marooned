@@ -460,7 +460,7 @@ void CameraSystem::UpdateWaypointCutsceneCam(float dt)
 
     if (nextIndex >= (int)waypointCutscene.points.size()) {
         waypointActive = false;
-        drawCeiling = GetLevel(gCurrentLevelIndex).hasCeiling;
+        drawCeiling = GetLevel(gCurrentLevelIndex, gModsSelected).hasCeiling;
         ShaderSetup::gBloom.letterboxTarget = 0.0f;
         GameSettings::drawMinimap = true; //turn minimap back on after waypoint cutscene.
         GameSettings::useFog = true;
