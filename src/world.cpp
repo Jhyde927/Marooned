@@ -1,4 +1,5 @@
 #include "world.h"
+#include "dungeonMods.h"
 #include "player.h"
 #include "raymath.h"
 #include "resourceManager.h"
@@ -197,6 +198,11 @@ void InitMenuLevel(LevelData& level){
         30.0f,  // transition
         0.97f    // outdoor night/twilight amount
     );
+}
+
+void InitMods() {
+    constructDungeonColorSet();
+    loadModLevels();
 }
 
 void InitShaders(){

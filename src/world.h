@@ -176,6 +176,7 @@ void OpenEventLockedDoors();
 void InitOverworldWeapons();
 void InitRaftCollectables();
 void InitMenuLevel(LevelData& level);
+void InitMods();
 void MovePlayerToFreeCam();
 void InitShaders();
 void EnterMenu();

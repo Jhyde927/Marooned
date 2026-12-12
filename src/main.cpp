@@ -48,6 +48,7 @@ int main() {
 
     MainMenu::gLevelPreviews = BuildLevelPreviews(true);
     InitMenuLevel(levels[0]);
+    InitMods();
     //levelIndex = LoadLastLevel();
 
     save = SaveGame::Load();
