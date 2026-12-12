@@ -1003,7 +1003,7 @@ void GenerateDoorways(float baseY, int currentLevelIndex) {
             if (isExit) { //teal
                 archway.linkedLevelIndex = previousLevelIndex; //go back outside. 
             }else if (nextLevel){ //orange
-                archway.linkedLevelIndex = levels[currentLevelIndex].nextLevel; //door to next level
+                archway.linkedLevelIndex = GetLevel(currentLevelIndex).nextLevel; //door to next level
             }else if (lockedDoor){ //GoldKey door = default locked door
                 archway.isLocked = true;
                 archway.requiredKey = KeyType::Gold; 
@@ -1103,7 +1103,7 @@ void GenerateDoorsFromArchways() {
 
         if (dw.linkedLevelIndex == previousLevelIndex) {
             door.doorType = DoorType::ExitToPrevious;
-        } else if (dw.linkedLevelIndex == levels[levelIndex].nextLevel) {
+        } else if (dw.linkedLevelIndex == GetLevel(levelIndex).nextLevel) {
             door.doorType = DoorType::GoToNext;
             
         }else if (dw.monster){
@@ -1841,6 +1841,7 @@ void DropChestTreasure(const ChestInstance& chest)
 
 
 void GenerateChests(float baseY) {
+    if (modsSelected) return; // don't generate for modded levels
     chestInstances.clear();
     int chestID = 0;
     for (int y = 0; y < dungeonHeight; y++) {

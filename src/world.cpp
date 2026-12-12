@@ -99,6 +99,7 @@ bool hasIslandNav = false;
 int gEnemyCounter = 0;
 float lavaOffsetY = 250.0f;
 bool enteredDungeon1 = false;
+bool modsSelected = false;
 // bool squareRes = false;
 // bool showTutorial = true;
 
@@ -134,6 +135,14 @@ ParticleSystem particleSystem;
 
 
 using namespace dungeonColors;
+
+LevelData &GetLevel(int i) {
+    return (modsSelected ? modData[i] : levels[i]);
+}
+
+PreviewInfo &GetLevelPreview(int i) {
+    return (modsSelected ? modPreviewInfo[i] : levelPreviews[i]);
+}
 
 void EnterMenu() {
     bool isShip = CurrentLevelIs("Ship");
@@ -477,7 +486,7 @@ void InitLevel(LevelData& level, Camera& camera) {
         OpenSecrets();   // set wallRuns[idx] enabled = false, player doesn't collide with disabled wallruns. 
 
         
-        if (levelIndex == 4) levels[0].startPosition = {-5484.34, 180, -5910.67}; //exit dungeon 3 to dungeon enterance 2 position.
+        if (!modsSelected && levelIndex == 4) levels[0].startPosition = {-5484.34, 180, -5910.67}; //exit dungeon 3 to dungeon enterance 2 position.
         
         //XZ dynamic lightmap + shader lighting with occlusion
         UpdateLoadingScreen(.95, "Init Dungeon Lights");
@@ -701,8 +710,7 @@ bool HasLoadedLevel()
 
 bool CurrentLevelIs(const std::string& name)
 {
-    return HasLoadedLevel() &&
-           levels[gCurrentLevelIndex].name == name;
+    return HasLoadedLevel() && GetLevel(gCurrentLevelIndex).name == name;
 }
 
 void DrawDungeonWaterPlane(){
@@ -1610,7 +1618,7 @@ void EventLockAllDoors(bool lock){
 void DrawOverworldProps() {
 
 
-    for (const auto& p : levels[levelIndex].overworldProps) {
+    for (const auto& p : GetLevel(levelIndex).overworldProps) {
         
         const char* modelKey =
             (p.type == PropType::Barrel) ? "barrelModel" :
@@ -1660,7 +1668,7 @@ void InitNPCs() //spawn hermit on island.
     //Vector3 hermitFarIsland = {-5815.0f, 304.0f, 6359.0f};
 
     Vector3 newHermitPos = hermitStart;
-    if (levels[levelIndex].name == "River"){
+    if (!modsSelected && GetLevel(levelIndex).name == "River"){
         newHermitPos = Vector3{5531.0f, 320.0f, -4990.0f};
     }
 
@@ -1863,7 +1871,7 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.showCeiling = drawCeiling;
     overlayInfo.fps = GetFPS();
     overlayInfo.maxFrameTimeMs = GetMaxFrameTimeMs();
-    overlayInfo.levelName = levels[gCurrentLevelIndex].name.c_str();
+    overlayInfo.levelName = GetLevel(gCurrentLevelIndex).name.c_str();
     overlayInfo.levelIndex = gCurrentLevelIndex;
     overlayInfo.drawDistance = GameSettings::maxDrawDist;
     overlayInfo.fovY = CameraSystem::Get().Active().fovy;

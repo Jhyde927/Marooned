@@ -580,7 +580,7 @@ void UpdateMenu(Camera& camera, float dt)
     {
         DisableCursor();
         currentGameState = GameState::Playing;
-        drawCeiling = levels[levelIndex].hasCeiling; //turn the ceiling back on if there is one. 
+        drawCeiling = GetLevel(levelIndex).hasCeiling; //turn the ceiling back on if there is one. 
         CameraSystem::Get().StopCinematic();
         player.canMove = true;
         return;
@@ -615,7 +615,7 @@ void UpdateMenu(Camera& camera, float dt)
     }
     else if (a == MainMenu::Action::Resume){
         DisableCursor();
-        drawCeiling = levels[gCurrentLevelIndex].hasCeiling; //turn ceiling back on if there is one. 
+        drawCeiling = GetLevel(gCurrentLevelIndex).hasCeiling; //turn ceiling back on if there is one. 
         currentGameState = GameState::Playing;
         CameraSystem::Get().StopCinematic();
         return;

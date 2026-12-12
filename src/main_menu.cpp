@@ -860,7 +860,7 @@ namespace MainMenu
                 else if (CheckCollisionPointRec(m, rCenter))
                 {
                     if (!s.showPreview) s.showPreview = true;
-                    s.modsSelected = !s.modsSelected;
+                    modsSelected = !modsSelected;
                     TriggerPress();
                     return Action::None;
                 }
@@ -1045,7 +1045,7 @@ namespace MainMenu
         // --- Floating outlined title ---
         DrawStoneOutlinedText(pieces, title, rTitle, titleFontSize, titleSpacing);
 
-        const char* levelName = (levels && levelsCount > 0) ? levels[levelIndex].name.c_str() : "None";
+        const char* levelName = (levels && levelsCount > 0) ? GetLevel(levelIndex).name.c_str() : "None";
         float subtitleFontSize = 80.0f;
         float subtitleSpacing = 4.0f;
 
@@ -1098,7 +1098,7 @@ namespace MainMenu
         const char* lblStart = "Start";
         if (playerInit && levelIndex == gCurrentLevelIndex) lblStart = "Resume"; //only resume if the current level = selected level. 
 
-        const char* lblLevel = (s.modsSelected ? "Mods" : "Level");
+        const char* lblLevel = (modsSelected ? "Mods" : "Level");
         const char* lblControls = "Options";
         const char* lblFull  = "Fullscreen";
         const char* lblQuit  = "Quit";

@@ -75,12 +75,12 @@ void LoadModLevels() {
          name,
          PreviewKind::DungeonMap,
          file.path().string(),
-         "preview_mod" + std::to_string(modCount),
+         "preview_mod_" + std::to_string(modCount),
       });
 
       modData.push_back({
          file.path().stem().string(),
-         "",
+         "assets/heightmaps/blank.png",
          file.path().string().c_str(),
          playerPosition,
          0.0f,

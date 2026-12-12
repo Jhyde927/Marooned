@@ -72,6 +72,7 @@ extern int selectedOption; // 0 = Start, 1 = Quit
 extern int levelIndex;
 extern int previousLevelIndex;
 extern int pendingLevelIndex;
+extern bool modsSelected;
 
 extern float boatSpeed;
 extern float waterHeightY;
@@ -133,6 +134,9 @@ extern std::vector<NPC> gNPCs;
 extern std::vector<Tentacle> tentacles;
 extern std::vector<Cannon> cannons;
 extern std::vector<CannonballPile> cannonballPiles;
+
+LevelData &GetLevel(int i);
+PreviewInfo &GetLevelPreview(int i);
 
 Character* FindEnemyById(int id);
 void ClearLevel();

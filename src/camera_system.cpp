@@ -461,7 +461,7 @@ void CameraSystem::UpdateCutsceneCam(float dt)
 
     if (t >= 1.0f) {
         cutsceneActive = false;
-        drawCeiling = levels[gCurrentLevelIndex].hasCeiling; //turn ceilings back on
+        drawCeiling = GetLevel(gCurrentLevelIndex).hasCeiling; //turn ceilings back on
         ShaderSetup::gBloom.letterboxTarget = 0.0f;
         GameSettings::drawMinimap = true; //turn minimap back on after waypoint cutscene.
         GameSettings::useFog = true;

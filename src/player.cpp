@@ -31,7 +31,7 @@ void InitPlayer(Player& player, Vector3 startPosition) {
     player.position = startPosition;
     player.startPosition = startPosition;
 
-    player.startRotationY = levels[levelIndex].startingRotationY; //save facing direction as well. 
+    player.startRotationY = GetLevel(levelIndex).startingRotationY; //save facing direction as well. 
     player.rotation.y = player.startRotationY;
 
     player.rotation.x = 0.0f;
