@@ -56,4 +56,6 @@ namespace GameSettings
     //randomized boss mobs. 1 percent chance for a large version of the enemy. 
     inline int BossPercentage = 1;
 
+    // are mods in use
+    inline bool useMods = false;
 }

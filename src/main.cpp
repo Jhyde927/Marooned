@@ -1,3 +1,4 @@
+#include "dungeonMods.h"
 #include "raylib.h"
 #include "world.h"
 #include "sound_manager.h"
@@ -47,12 +48,21 @@ int main() {
     CameraSystem::Get().Init(camPos, player.lookForward); 
     CameraSystem::Get().SetFOV(fovy);
 
+    save = SaveGame::Load();
+
+    if (GameSettings::useMods) {
+        std::vector<LevelData> data = LoadModLevels();
+
+        // do not load mods if there are none, continue to regular levels
+        if (!data.empty()) {
+            levels = data;
+        }
+    }
+
+    levelIndex = std::min(save.levelIndex, (int)levels.size() - 1);
     MainMenu::gLevelPreviews = BuildLevelPreviews(true);
     InitMenuLevel(levels[0]);
-    //levelIndex = LoadLastLevel();
 
-    save = SaveGame::Load();
-    levelIndex = save.levelIndex;
     SaveGame::LoadPlayerData();
     SaveGame::LoadJournalData();
 
@@ -101,6 +111,7 @@ int main() {
 
     //last level that was actually loaded.
     save.levelIndex = gCurrentLevelIndex;
+    SaveGame::Save(save);
     // Cleanup
     ClearLevel();
     ResourceManager::Get().UnloadAll();

@@ -67,19 +67,6 @@ std::vector<LevelData> LoadModLevels() {
       }
 
       // The mod is now safe to load
-      std::string name = file.path().stem().string();
-      std::string textureId = "preview_mod_" + std::to_string(modData.size());
-      Texture texture = LoadTextureFromImage(level);
-      R.SetTexture(textureId, texture);
-
-      // modPreviewInfo.push_back({
-      //    modData.size(),
-      //    name,
-      //    PreviewKind::DungeonMap,
-      //    file.path().string(),
-      //    textureId,
-      // });
-
       modData.push_back({
          file.path().stem().string(),
          "assets/heightmaps/blank.png",

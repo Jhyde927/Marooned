@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include "game_settings.h"
 #include "player.h"
 #include "world.h"
 #include "JournalData.h"
@@ -239,6 +240,8 @@ SaveData SaveGame::Load()
                 data.discoveredCreatures = ParseIntList(value);
             else if (key == "discoveredLevels")
                 data.discoveredLevels = ParseIntList(value);
+            else if (key == "useMods")
+                GameSettings::useMods = StringToBool(value);
 
             
 
@@ -295,4 +298,6 @@ void SaveGame::Save(const SaveData& data)
     WriteIntList(file, "discoveredCreatures", data.discoveredCreatures);
 
     WriteIntList(file, "discoveredLevels", data.discoveredLevels);
+
+    file << "useMods=" << GameSettings::useMods << '\n';
 }
