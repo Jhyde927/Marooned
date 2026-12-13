@@ -1,7 +1,6 @@
 // ui.cpp
 #include "ui.h"
 #include <cmath>
-#include "dungeonMods.h"
 #include "raymath.h"
 #include "level.h"
 #include "resourceManager.h"
@@ -581,25 +580,10 @@ void UpdateMenu(Camera& camera, float dt)
     {
         DisableCursor();
         currentGameState = GameState::Playing;
-        drawCeiling = GetLevel(levelIndex).hasCeiling; //turn the ceiling back on if there is one. 
+        drawCeiling = levels[levelIndex].hasCeiling; //turn the ceiling back on if there is one. 
         CameraSystem::Get().StopCinematic();
         player.canMove = true;
         return;
-    }
-
-    // hot mod reloading shortcut
-    if (IsKeyPressed(KEY_F7)) {
-        printf("Reloading mods...\n");
-        modData.clear();
-        modPreviewInfo.clear();
-        modCount = 0;
-        LoadModLevels();
-
-        if (currentGameState == GameState::Menu) {
-            levelIndex = 0;
-            modsSelected = true;
-            MainMenu::SetCurrentPreview(0);
-        }
     }
 
     if (IsKeyPressed(KEY_F8))
@@ -620,7 +604,7 @@ void UpdateMenu(Camera& camera, float dt)
     MainMenu::Layout layout = gMenu.showOptions ? MainMenu::ComputeOptionsLayout(menuX, baseY, gapY, btnW, btnH) : 
     MainMenu::ComputeLayout(menuX, baseY, gapY, btnW, btnH);
     int oCount = gMenu.showOptions ? 6 : 5;
-    MainMenu::Action a = MainMenu::Update(gMenu, dt, oCount, levelIndex, layout);
+    MainMenu::Action a = MainMenu::Update(gMenu, dt, oCount, levelIndex, (int)levels.size(), layout);
     
 
     if (a == MainMenu::Action::StartGame)
@@ -631,7 +615,7 @@ void UpdateMenu(Camera& camera, float dt)
     }
     else if (a == MainMenu::Action::Resume){
         DisableCursor();
-        drawCeiling = GetLevel(gCurrentLevelIndex, gModsSelected).hasCeiling; //turn ceiling back on if there is one. 
+        drawCeiling = levels[gCurrentLevelIndex].hasCeiling; //turn ceiling back on if there is one. 
         currentGameState = GameState::Playing;
         CameraSystem::Get().StopCinematic();
         return;

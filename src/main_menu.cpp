@@ -11,18 +11,6 @@
 
 void CycleDiscoveredLevel(int& levelIndex, int direction, int levelsCount)
 {
-    if (modsSelected) {
-        levelIndex += direction;
-        if (levelIndex < 0) {
-            levelIndex = levelsCount - 1;
-        }
-        
-        if (levelIndex >= levelsCount) {
-            levelIndex = 0;
-        }
-        return;
-    }
-
     // Remove invalid saved indices, or simply ignore them here.
     std::vector<int> availableLevels;
 
@@ -170,12 +158,34 @@ static inline void DrawControlsText(Font font, Rectangle r)
 
 static const PreviewInfo* GetPreviewForSelectionIndex(int selectionIndex)
 {
-    if (selectionIndex < 0 || selectionIndex >= (int)GetLevelPreviewVector().size())
+    if (selectionIndex < 0 || selectionIndex >= (int)MainMenu::gLevelPreviews.size())
         return nullptr;
 
-    const PreviewInfo& p = GetLevelPreview(selectionIndex);
+    const PreviewInfo& p = MainMenu::gLevelPreviews[selectionIndex];
     return p.IsValid() ? &p : nullptr;
 }
+
+
+
+// static Rectangle ComputePreviewPanelRect(const Rectangle& rStart, const Rectangle& rQuit)
+// {
+//     float panelX = rStart.x + rStart.width + 30.0f;
+//     float panelY = rStart.y;
+//     float panelW = 420.0f;
+//     float panelH = (rQuit.y + rQuit.height) - rStart.y;
+
+//     Rectangle r = { panelX, panelY, panelW, panelH };
+
+//     // Keep it on-screen (important for small windows)
+//     float rightEdge = r.x + r.width;
+//     float maxRight  = (float)GetScreenWidth() - 20.0f;
+//     if (rightEdge > maxRight) r.x -= (rightEdge - maxRight);
+
+//     return r;
+// }
+
+
+
 
 Rectangle ComputeControlsPanelRect(Rectangle rTopButton, Rectangle rBottomButton)
 {
@@ -201,7 +211,7 @@ Rectangle ComputeOptionsPanelRect(Rectangle rTopButton, Rectangle rBottomButton)
 {
     //float gap = 24.0f;
 
-    float x = GetScreenWidth()/2.0f - 185.0f;//rTopButton.x - rTopButton.width/2 + gap;
+    float x = GetScreenWidth()/2 - 185.0f;//rTopButton.x - rTopButton.width/2 + gap;
     float y = rTopButton.y;
 
     float h = (rBottomButton.y + rBottomButton.height) - rTopButton.y + 120.0f;
@@ -218,6 +228,11 @@ Rectangle ComputeOptionsPanelRect(Rectangle rTopButton, Rectangle rBottomButton)
     return r;
 }
 
+
+
+
+
+
 static inline Color WithAlpha(Color c, float alphaMul)
 {
     c.a = (unsigned char)(c.a * alphaMul);
@@ -229,6 +244,7 @@ static inline Rectangle MakeButtonRect(float cx, float cy, float w, float h)
     return Rectangle{ cx - w*0.5f, cy - h*0.5f, w, h };
 }
 
+
 MainMenu::Layout MainMenu::ComputeLayout(float menuX, float baseY, float gapY, float btnW, float btnH)
 {
     float cx = menuX + btnW * 0.5f;
@@ -239,6 +255,8 @@ MainMenu::Layout MainMenu::ComputeLayout(float menuX, float baseY, float gapY, f
     L.selectable[2] = MakeButtonRect(cx, baseY + gapY*2.0f, btnW, btnH); //Controls
     L.selectable[3] = MakeButtonRect(cx, baseY + gapY*3.0f, btnW, btnH); // Fullscreen
     L.selectable[4] = MakeButtonRect(cx, baseY + gapY*4.0f, btnW, btnH); // Quit
+
+   
 
     return L;
 }
@@ -346,6 +364,66 @@ static inline void DrawMenuButtonRounded(Rectangle r, bool selected, float alpha
     DrawRectangleRounded(hi, 0.9f, 8, topHi);
 }
 
+static inline void DrawVerticalFade(Rectangle r, Color bottom, Color top)
+{
+    DrawRectangleGradientV(
+        (int)r.x, (int)r.y,
+        (int)r.width, (int)r.height,
+        top, bottom
+    );
+}
+
+
+static inline Rectangle InsetRect(Rectangle r, float inset)
+{
+    return { r.x + inset, r.y + inset, r.width - inset*2.0f, r.height - inset*2.0f };
+}
+
+static inline void DrawStoneSlab(Rectangle r, bool selected, float alphaMul = 1.0f)
+{
+    // Cool gray stone palette
+    Color base      = WithAlpha({ 240, 240, 240, 0 }, alphaMul);
+    Color baseHot   = WithAlpha({ 255, 255, 255, 0 }, alphaMul); // selected slightly brighter
+    Color border    = WithAlpha({  45,  50,  58, 0 }, alphaMul);
+    Color bevelHi   = WithAlpha({ 255, 255, 255,  0 }, alphaMul); // top-left rim
+    Color bevelLo   = WithAlpha({   0,   0,   0,  0 }, alphaMul); // bottom-right rim
+    Color face      = WithAlpha({ 0, 0, 0, 0}, alphaMul); // inner face
+    Color faceEdge  = WithAlpha({ 255, 255, 255,  0 }, alphaMul);
+
+    float roundness = 0.1f;
+    int   segments  = 12;
+
+    // Slab fill
+    DrawRectangleRounded(r, roundness, segments, selected ? baseHot : base);
+
+    // Outer dark edge
+    DrawRectangleRoundedLines(r, roundness, segments, border);
+
+    // Bevel rim: draw multiple inset outlines (gives "cut stone" thickness)
+    // We fake lighting: highlight near top-left, shadow near bottom-right
+    for (int i = 0; i < 7; ++i)
+    {
+        float inset = (float)i;
+        Rectangle ri = InsetRect(r, inset);
+
+        // Top-left highlight
+        DrawRectangleRoundedLines(ri, roundness, segments, bevelHi);
+
+        // Bottom-right shadow (same stroke, but stronger as it goes inward)
+        Color lo = bevelLo;
+        lo.a = (unsigned char)std::min(255, (int)lo.a + i*4);
+        DrawRectangleRoundedLines(ri, roundness, segments, lo);
+    }
+
+    // Inner face (slightly inset, slightly tighter corners)
+    float faceInset = 8.0f;
+    Rectangle rf = InsetRect(r, faceInset);
+    float faceRound = roundness * 0.85f;
+    DrawRectangleRounded(rf, faceRound, segments, face);
+    DrawRectangleRoundedLines(rf, faceRound, segments, faceEdge);
+
+}
+
 static inline void DrawStoneOutlinedText(Font font, const char* text,
                                          Rectangle r, float fontSize, float spacing)
 {
@@ -419,6 +497,31 @@ static inline void DrawCarvedText(Font font, const char* text, Rectangle r, floa
     DrawTextEx(font, text, p, fontSize, spacing, (selected ? inkSelected : ink));
 }
 
+
+
+static inline void DrawCenteredShadowedText(Font font, const char* text,
+                                            Rectangle r, float fontSize, float spacing,
+                                            Color col, int shadowPx, Color shadowCol)
+{
+    Vector2 sz = MeasureTextEx(font, text, fontSize, spacing);
+    Vector2 pos = {
+        r.x + (r.width  - sz.x) * 0.5f,
+        r.y + (r.height - sz.y) * 0.5f
+    };
+    DrawTextEx(font, text, {pos.x + (float)shadowPx, pos.y + (float)shadowPx}, fontSize, spacing, shadowCol);
+    DrawTextEx(font, text, pos, fontSize, spacing, col);
+}
+
+
+static inline Rectangle PadRect(Rectangle r, float px, float py)
+{
+    r.x -= px; r.y -= py;
+    r.width  += px*2.0f;
+    r.height += py*2.0f;
+    return r;
+}
+
+
 static void DrawLevelPreviewPanel(const Rectangle& panelRect, const PreviewInfo* preview)
 {
     // Background uses your existing menu/button style
@@ -477,6 +580,38 @@ static void DrawLevelPreviewPanel(const Rectangle& panelRect, const PreviewInfo*
     Font& pieces = R.GetFont("Pieces");
     DrawTextEx(pieces, kindStr, footerPos, 36.0f, 1.0f, BLACK);
 }
+
+
+
+
+static inline void DrawTextExShadowed(Font font,
+                                      const char* text,
+                                      Vector2 pos,
+                                      float fontSize,
+                                      float spacing,
+                                      Color color,
+                                      int shadowPx = -1,
+                                      Color shadowCol = {0,0,0,190})
+{
+    if (shadowPx < 0) shadowPx = std::max(1, (int)std::round(fontSize/18.0f));
+    Vector2 sh = { (float)shadowPx, (float)shadowPx };
+    DrawTextEx(font, text, {pos.x + sh.x, pos.y + sh.y}, fontSize, spacing, shadowCol);
+    DrawTextEx(font, text, pos,                           fontSize, spacing, color);
+}
+
+static inline void DrawTextExShadowed(Font font,
+                                      const std::string& s,
+                                      Vector2 pos,
+                                      float fontSize,
+                                      float spacing,
+                                      Color color,
+                                      int shadowPx = -1,
+                                      Color shadowCol = {0,0,0,190})
+{
+    DrawTextExShadowed(font, s.c_str(), pos, fontSize, spacing, color, shadowPx, shadowCol);
+}
+
+
 
 static int WrapIndex(int i, int count)
 {
@@ -657,7 +792,9 @@ static void DrawSlider(Font font, Rectangle r, const char* label, float value, f
 namespace MainMenu
 {
 
-    MainMenu::Action Update(State& s, float dt, int optionsCount, int& levelIndex, const Layout& L)
+    std::vector<PreviewInfo> gLevelPreviews;
+
+    MainMenu::Action Update(State& s, float dt, int optionsCount, int& levelIndex, int levelsCount, const Layout& L)
     {
 
         if (optionsInputLockTimer > 0.0f)
@@ -771,7 +908,7 @@ namespace MainMenu
             switch (s.selectedOption)
             {
                 case 0:
-                    if (playerInit && levelIndex == gCurrentLevelIndex && modsSelected == gModsSelected) return Action::Resume;
+                    if (playerInit && levelIndex == gCurrentLevelIndex) return Action::Resume;
 
                     return Action::StartGame;
                 case 1:
@@ -835,7 +972,6 @@ namespace MainMenu
 
         if (hovered != -1 && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && s.showMenu)
         {
-            int levelsCount = GetLevelVector().size();
             // Special handling for the Level row: split into (-) [center] (+)
             if (hovered == 1 && levelsCount > 0)
             {
@@ -862,10 +998,7 @@ namespace MainMenu
                 }
                 else if (CheckCollisionPointRec(m, rCenter))
                 {
-                    if (!s.showPreview) s.showPreview = true;
-                    modsSelected = !modsSelected;
-                    levelIndex = 0;
-                    gMenu.currentPreview = GetPreviewForSelectionIndex(levelIndex);
+                    s.showPreview = !s.showPreview;
                     TriggerPress();
                     return Action::None;
                 }
@@ -950,7 +1083,7 @@ namespace MainMenu
                     float step = 1000.0f;
 
                     if (leftPressed)
-                        GameSettings::maxDrawDist -= step;
+                    GameSettings::maxDrawDist -= step;
 
                     if (rightPressed)
                         GameSettings::maxDrawDist += step;
@@ -996,7 +1129,7 @@ namespace MainMenu
             return;
 
         // Make sure preview list exists before this function is called
-        if (savedIndex >= (int)GetLevelPreviewVector().size())
+        if (savedIndex >= (int)MainMenu::gLevelPreviews.size())
             return;
 
         const PreviewInfo* preview = GetPreviewForSelectionIndex(savedIndex);
@@ -1050,7 +1183,7 @@ namespace MainMenu
         // --- Floating outlined title ---
         DrawStoneOutlinedText(pieces, title, rTitle, titleFontSize, titleSpacing);
 
-        const char* levelName = (levels && levelsCount > 0) ? GetLevel(levelIndex).name.c_str() : "None";
+        const char* levelName = (levels && levelsCount > 0) ? levels[levelIndex].name.c_str() : "None";
         float subtitleFontSize = 80.0f;
         float subtitleSpacing = 4.0f;
 
@@ -1101,9 +1234,9 @@ namespace MainMenu
 
         // Button labels
         const char* lblStart = "Start";
-        if (playerInit && levelIndex == gCurrentLevelIndex && modsSelected == gModsSelected) lblStart = "Resume"; //only resume if the current level = selected level. 
+        if (playerInit && levelIndex == gCurrentLevelIndex) lblStart = "Resume"; //only resume if the current level = selected level. 
 
-        const char* lblLevel = (modsSelected ? "Mods" : "Level");
+        const char* lblLevel = "Level";
         const char* lblControls = "Options";
         const char* lblFull  = "Fullscreen";
         const char* lblQuit  = "Quit";

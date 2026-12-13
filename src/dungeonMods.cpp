@@ -3,11 +3,9 @@
 #include "world.h"
 #include <filesystem>
 
-std::vector<LevelData> modData;
-std::vector<PreviewInfo> modPreviewInfo;
-int modCount = 0;
-
-void LoadModLevels() {
+std::vector<LevelData> LoadModLevels() {
+   std::vector<LevelData> modData;
+   
    const Color playerColor = dungeonColors::ColorOf(dungeonColors::Code::PlayerStart);
    const Color exitColor = dungeonColors::ColorOf(dungeonColors::Code::NextLevelOrange);
 
@@ -70,17 +68,17 @@ void LoadModLevels() {
 
       // The mod is now safe to load
       std::string name = file.path().stem().string();
-      std::string textureId = "preview_mod_" + std::to_string(modCount);
+      std::string textureId = "preview_mod_" + std::to_string(modData.size());
       Texture texture = LoadTextureFromImage(level);
       R.SetTexture(textureId, texture);
 
-      modPreviewInfo.push_back({
-         modCount,
-         name,
-         PreviewKind::DungeonMap,
-         file.path().string(),
-         textureId,
-      });
+      // modPreviewInfo.push_back({
+      //    modData.size(),
+      //    name,
+      //    PreviewKind::DungeonMap,
+      //    file.path().string(),
+      //    textureId,
+      // });
 
       modData.push_back({
          file.path().stem().string(),
@@ -92,18 +90,18 @@ void LoadModLevels() {
          0,
          true,
          {},
-         modCount,
+         (int)modData.size(),
          0,
          {},
          true,
       });
-      modCount += 1;
       UnloadImage(level);
    }
 
    // setup mods so on win you go to the next one.
    // the last one will loop back to the first one
-   for (int i = 0; i < modCount - 1; ++i) {
+   for (size_t i = 0; i < modData.size() - 1; ++i) {
       modData[i].nextLevel = i + 1;
    }
+   return modData;
 }

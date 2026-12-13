@@ -6,6 +6,9 @@
 
 namespace MainMenu
 {
+
+    extern std::vector<PreviewInfo> gLevelPreviews;
+
     struct State
     {
         int selectedOption = 0;   // persistent focus (keyboard/gamepad)
@@ -64,6 +67,7 @@ namespace MainMenu
     Action Update(State& s, float dt,
                   int optionsCount,
                   int& levelIndex,
+                  int levelsCount,
                   const Layout& layout);
     
 

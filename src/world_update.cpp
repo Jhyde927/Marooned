@@ -81,7 +81,7 @@ bool HandleFadeLevelSwap(Camera3D& camera)
     save.levelIndex = pendingLevelIndex;
     SaveGame::Save(save);
 
-    InitLevel(GetLevel(pendingLevelIndex), camera);
+    InitLevel(levels[pendingLevelIndex], camera);
     pendingLevelIndex = -1;
 
     currentGameState = GameState::Playing;
