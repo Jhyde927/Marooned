@@ -2,10 +2,11 @@
 #include "dungeonColors.h"
 #include "world.h"
 #include <filesystem>
+#include <fstream>
 
 std::vector<LevelData> LoadModLevels() {
-   std::vector<LevelData> modData;
-   
+   std::unordered_map<std::string, LevelData> modData;
+
    const Color playerColor = dungeonColors::ColorOf(dungeonColors::Code::PlayerStart);
    const Color exitColor = dungeonColors::ColorOf(dungeonColors::Code::NextLevelOrange);
 
@@ -67,7 +68,8 @@ std::vector<LevelData> LoadModLevels() {
       }
 
       // The mod is now safe to load
-      modData.push_back({
+      std::string name = file.path().stem().string();
+      modData[name] = LevelData{
          file.path().stem().string(),
          "assets/heightmaps/blank.png",
          file.path().string().c_str(),
@@ -81,14 +83,50 @@ std::vector<LevelData> LoadModLevels() {
          0,
          {},
          true,
-      });
+      };
       UnloadImage(level);
    }
 
-   // setup mods so on win you go to the next one.
-   // the last one will loop back to the first one
-   for (size_t i = 0; i < modData.size() - 1; ++i) {
-      modData[i].nextLevel = i + 1;
+   // Handle mod ordering based on order.txt
+   std::vector<LevelData> mods;
+   auto push = [&](LevelData &&data) {
+      mods.push_back(data);
+      mods.back().levelIndex = mods.size() - 1;
+      mods.back().nextLevel = mods.size();
+   };
+
+   std::ifstream order ("mods/order.txt");
+   if (!order) {
+      TraceLog(LOG_ERROR, "File 'mods/order.txt' does not exist, but is vital for defined level order. Without it the levels might be ordered randomly. See 'mods/README.md' for more info.");
+      for (auto &[_, data]: modData) {
+         push(std::move(data));
+      }
+      if (!mods.empty()) mods.back().nextLevel = 0;
+      modData.clear(); // mod data is garbage at this point due to moves. just don't use it
+      return mods;
    }
-   return modData;
+
+   std::string line;
+   while (std::getline(order, line)) {
+      if (auto it = modData.find(line); it != modData.end()) {
+         push(std::move(it->second));
+         modData.erase(it);
+      }
+      else {
+         TraceLog(LOG_ERROR, "File 'mods/order.txt' contains line '%s', but no such mod exists.", line.c_str());
+      }
+   }
+
+   // just randomly throw all of the leftovers in there
+   if (!modData.empty()) {
+      TraceLog(LOG_ERROR, "File 'mods/order.txt' did not define all mods. There are %zu leftovers.", modData.size());
+   }
+   
+   for (auto &[_, data]: modData) {
+      push(std::move(data));
+   }
+
+   if (!mods.empty()) mods.back().nextLevel = 0;
+   modData.clear(); // mod data is garbage at this point due to moves. just don't use it
+   return mods;
 }

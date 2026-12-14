@@ -21,6 +21,21 @@ A map should contain a single player and at least a single exit.
 ### Map is missing elements
 Probably a color mismatch. Colors must match perfectly. If the color is not recognized, it's defaulted to a floor and that could explain some missing elements. See full color map [here](#color-map).
 
+## order.txt
+Defines in what order are mods displayed. Mod names must match perfectly and be separated by new lines. The order of mods goes top to bottom. Here's an example:
+> mods/
+```
+mod1.png
+mod2.png
+order.txt
+```
+
+> order.txt
+```
+mod2
+mod1
+```
+
 ## Color Map
 There are two palettes ([marooned.gpl](marooned.gpl) and [marooned.aseprite](marooned.aseprite)) ready for usage. They contain all of the colors used in game.
 
