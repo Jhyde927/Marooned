@@ -333,6 +333,7 @@ static void ApplyLevelSetup(LevelData& level){
 
 void InitLevel(LevelData& level, Camera& camera) {
     (void)camera; //we may need this later. 
+    auto& levels = GetActiveLevels();
     //Make sure we end texture mode, was causing problems with terrain.
     EndTextureMode();
     DisableCursor();
@@ -694,12 +695,14 @@ void DrawCannons(){
 
 bool HasLoadedLevel()
 {
+    auto& levels = GetActiveLevels();
     return gCurrentLevelIndex >= 0 &&
            gCurrentLevelIndex < (int)levels.size();
 }
 
 bool CurrentLevelIs(const std::string& name)
 {
+    auto& levels = GetActiveLevels();
     return HasLoadedLevel() &&
            levels[gCurrentLevelIndex].name == name;
 }
@@ -1612,7 +1615,7 @@ void EventLockAllDoors(bool lock){
 
 
 void DrawOverworldProps() {
-
+    auto& levels = GetActiveLevels();
 
     for (const auto& p : levels[levelIndex].overworldProps) {
         
@@ -1656,7 +1659,7 @@ Vector3 ResolveSpawnPoint(const LevelData& level, bool isDungeon, bool first, fl
 void InitNPCs() //spawn hermit on island. 
 {
     gNPCs.clear();
-    
+    auto& levels = GetActiveLevels();
     NPC hermit;
     hermit.type = NPCType::Hermit;
     //(1304.0f, 316.0f, -1141.0f)
@@ -1860,7 +1863,7 @@ void InitTextureSettings(){
 void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     CamMode mode = CameraSystem::Get().GetMode(); 
     int freeCam = (mode == CamMode::Free) ? true : false;
-    
+    auto& levels = GetActiveLevels();
     overlayInfo.elapsedTime = ElapsedTime;
     overlayInfo.freeCam = freeCam;
     overlayInfo.useVsync = GameSettings::useVsync;

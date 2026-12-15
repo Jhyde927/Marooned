@@ -416,6 +416,7 @@ void CameraSystem::StartCutscene(const CutsceneDesc& desc)
 void CameraSystem::UpdateCutsceneCam(float dt)
 {
     if (!cutsceneActive) return;
+    auto& levels = GetActiveLevels();
     player.canMove = false;
     cutsceneT += dt;
 

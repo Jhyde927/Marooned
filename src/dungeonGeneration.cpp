@@ -936,6 +936,7 @@ void GenerateSideColliders(Vector3 pos, float rotationY, DoorwayInstance& archwa
 
 void GenerateDoorways(float baseY, int currentLevelIndex) {
     doorways.clear();
+    auto& levels = GetActiveLevels();
 
     for (int y = 1; y < dungeonHeight - 1; y++) {
         for (int x = 1; x < dungeonWidth - 1; x++) {
@@ -1063,6 +1064,7 @@ void UpdateMonsterDoors(float deltaTime){
 
 void GenerateDoorsFromArchways() {
     doors.clear();
+    auto& levels = GetActiveLevels();
 
     float halfWidth = 200.0f;   // Half of the 400-unit wide doorway
     float height = 365.0f;

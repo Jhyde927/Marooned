@@ -55,7 +55,12 @@ struct LevelData {
 };
 
 // All available levels
-extern std::vector<LevelData> levels;
+//extern std::vector<LevelData> levels;
+
+extern std::vector<LevelData> campaignLevels;
+extern std::vector<LevelData> modLevels;
+
+std::vector<LevelData>& GetActiveLevels();
 
 // -------------------------
 // Menu Preview Layer

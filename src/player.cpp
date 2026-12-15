@@ -28,6 +28,7 @@ Crossbow crossbow;
 
 //Refactor this whole mess at some point. 
 void InitPlayer(Player& player, Vector3 startPosition) {
+    auto& levels = GetActiveLevels();
 
     player.position = startPosition;
     player.startPosition = startPosition;

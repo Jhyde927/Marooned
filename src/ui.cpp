@@ -574,10 +574,11 @@ void UpdateMenu(Camera& camera, float dt)
 {
     (void)camera;
     if (currentGameState != GameState::Menu) return;
-
+    auto& levels = GetActiveLevels();
     // Keep your Escape behavior here (since it touches CameraSystem + game state)
     if (IsKeyPressed(KEY_ESCAPE) && levelLoaded)
     {
+        auto& levels = GetActiveLevels();
         DisableCursor();
         currentGameState = GameState::Playing;
         drawCeiling = levels[levelIndex].hasCeiling; //turn the ceiling back on if there is one. 

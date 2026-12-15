@@ -443,6 +443,7 @@ void CameraSystem::StartWaypointCutscene(const WaypointCutsceneDesc& desc)
 
 void CameraSystem::UpdateWaypointCutsceneCam(float dt)
 {
+    auto& levels = GetActiveLevels();
     if (!waypointActive) {
         return;
     }

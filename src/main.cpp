@@ -50,19 +50,24 @@ int main() {
 
     save = SaveGame::Load();
 
-    if (GameSettings::useMods) {
-        std::vector<LevelData> data = LoadModLevels();
+    if (GameSettings::useMods)
+    {
+        SaveGame::UnlockAllLevels();
+        modLevels = LoadModLevels();
 
-        // do not load mods if there are none, continue to regular levels
-        if (!data.empty()) {
-            levels = data;
-        }
+        if (modLevels.empty())
+            GameSettings::useMods = false;
     }
 
-    levelIndex = std::min(save.levelIndex, (int)levels.size() - 1);
-    MainMenu::gLevelPreviews = BuildLevelPreviews(true);
-    InitMenuLevel(levels[0]);
+    save = SaveGame::Load();
 
+    auto& levels = GetActiveLevels();
+
+    levelIndex = std::min(save.levelIndex, (int)levels.size() - 1);
+
+    MainMenu::gLevelPreviews = BuildLevelPreviews(true);
+    //InitMenuLevel(levels[0]);
+    InitMenuLevel(campaignLevels[0]); //load middle island for menu backdrop, even when useMods
     SaveGame::LoadPlayerData();
     SaveGame::LoadJournalData();
 
@@ -110,8 +115,9 @@ int main() {
 
 
     //last level that was actually loaded.
-    save.levelIndex = gCurrentLevelIndex;
-    SaveGame::Save(save);
+    // save.levelIndex = gCurrentLevelIndex;
+    // SaveGame::Save(save);
+
     // Cleanup
     ClearLevel();
     ResourceManager::Get().UnloadAll();

@@ -45,6 +45,7 @@ static void EnsureRenderTargetsMatchWindow(RenderTexture2D& rt)
 
 
 void RenderMenuFrame(Camera3D& camera) {
+    auto& levels = GetActiveLevels();
     //Render level background for menu
     RenderTexture2D& sceneTexture = R.GetRenderTexture("sceneTexture");
     //RenderTexture2D& postTexture = R.GetRenderTexture("postProcessTexture");

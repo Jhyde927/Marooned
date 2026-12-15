@@ -13,7 +13,12 @@ SaveData save;
 
 namespace SaveGame
 {
-    constexpr const char* SAVE_FILE = "save.txt";
+    //constexpr const char* SAVE_FILE = "save.txt";
+
+    const char* GetSaveFile()
+    {
+        return GameSettings::useMods ? "modSave.txt" : "save.txt";
+    }
 
     bool StringToBool(const std::string& value)
     {
@@ -164,6 +169,7 @@ namespace SaveGame
 
     void UnlockAllLevels()
     {
+        auto& levels = GetActiveLevels();
         save.discoveredLevels.clear();
         save.discoveredLevels.reserve(levels.size());
 
@@ -183,7 +189,7 @@ SaveData SaveGame::Load()
 {
     SaveData data; // Starts with the defaults from saveGame.h
 
-    std::ifstream file(SAVE_FILE);
+    std::ifstream file(GetSaveFile());
 
     if (!file.is_open())
     {
@@ -240,8 +246,8 @@ SaveData SaveGame::Load()
                 data.discoveredCreatures = ParseIntList(value);
             else if (key == "discoveredLevels")
                 data.discoveredLevels = ParseIntList(value);
-            else if (key == "useMods")
-                GameSettings::useMods = StringToBool(value);
+            // else if (key == "useMods")
+            //     GameSettings::useMods = StringToBool(value);
 
             
 
@@ -263,7 +269,7 @@ SaveData SaveGame::Load()
 
 void SaveGame::Save(const SaveData& data)
 {
-    std::ofstream file(SAVE_FILE);
+    std::ofstream file(GetSaveFile());
 
     if (!file.is_open())
     {
@@ -299,5 +305,5 @@ void SaveGame::Save(const SaveData& data)
 
     WriteIntList(file, "discoveredLevels", data.discoveredLevels);
 
-    file << "useMods=" << GameSettings::useMods << '\n';
+    //file << "useMods=" << GameSettings::useMods << '\n';
 }

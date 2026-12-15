@@ -4,8 +4,19 @@
 #include "resourceManager.h"
 #include <iostream>
 #include <fstream>
+#include "game_settings.h"
 
 std::vector<PropSpawn> overworldProps;
+
+std::vector<LevelData> modLevels;
+
+std::vector<LevelData>& GetActiveLevels()
+{
+    if (GameSettings::useMods && !modLevels.empty())
+        return modLevels;
+
+    return campaignLevels;
+}
 
 
 
@@ -67,6 +78,7 @@ PreviewInfo MakePreviewInfoFromLevel(const LevelData& level)
 
 std::vector<PreviewInfo> BuildLevelPreviews(bool preloadTextures)
 {
+    auto& levels = GetActiveLevels();
     std::vector<PreviewInfo> previews;
     previews.reserve(levels.size());
 
@@ -135,7 +147,7 @@ DungeonEntrance entranceToDungeon24 = {
 
 };
 
-std::vector<LevelData> levels = {
+std::vector<LevelData> campaignLevels = {
     {
         "MiddleIsland", //display name
         "assets/heightmaps/MiddleIsland.png", //heightmap
