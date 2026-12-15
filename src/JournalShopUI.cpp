@@ -68,7 +68,8 @@ void JournalShopUI::Init()
         {ShopUpgrade::Fireball, "Fireball", "Launch an explosive ball of fire that scorches enemies caught in the blast.", "shopFireball", 50},
         {ShopUpgrade::Iceball, "Iceball", "Launch a ball of ice that freezes enemies caught in the blast.", "shopIceball", 60},
         {ShopUpgrade::MagicMissile, "Magic Missile", "Release three homing missiles that seek out nearby enemies.", "shopMissile", 100},
-        {ShopUpgrade::ChainLightning, "Chain Lightning", "Unleash a bolt of lightning that leaps between enemies, losing damage with each jump.", "shopLightning", 150}
+        {ShopUpgrade::ChainLightning, "Chain Lightning", "Unleash a bolt of lightning that leaps between enemies, losing damage with each jump.", "shopLightning", 100},
+        {ShopUpgrade::QuadDamage, "Quad Damage", "Multiplies all player damage by 4", "quadDamage", 10}
     });
 }
 
@@ -106,6 +107,23 @@ void JournalShopUI::PurchaseSelectedWare()
     }
 
     const ShopWare& ware = wares[selectedIndex];
+
+    if (ware.upgrade == ShopUpgrade::QuadDamage)
+    {
+        if (player.currentPowerUp != PowerUpType::None)
+            return;
+
+        if (player.gold < ware.price || ware.price < 0)
+            return;
+
+        player.currentPowerUp = PowerUpType::QuadDamage;
+        player.gold -= ware.price;
+
+        SoundManager::GetInstance().Play("cashRegister");
+        return;
+    }
+
+
     bool* unlocked = nullptr;
 
     switch (ware.upgrade)
@@ -133,6 +151,16 @@ void JournalShopUI::PurchaseSelectedWare()
         case ShopUpgrade::ChainLightning:
             unlocked = &hasLightning;
             break;
+
+
+    }
+
+
+    if (ware.upgrade == ShopUpgrade::QuadDamage)
+    {
+        TraceLog(LOG_INFO,
+            "QuadDamage purchase: owned=%d, gold=%d, price=%d",
+            player.quadDamage, player.gold, ware.price);
     }
 
     if (unlocked == nullptr || *unlocked)

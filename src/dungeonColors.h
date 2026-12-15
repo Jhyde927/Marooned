@@ -140,14 +140,14 @@ constexpr Color ColorOf(Code c) {
         case Code::EventLocked:            return Make(0, 255, 128);
         case Code::SlimeGreen:             return Make(128, 255, 0); //spider egg
         case Code::Blunderbuss:            return Make(204, 204, 255);
-        case Code::SecretDoor:             return Make(64, 0, 64);
+        case Code::SecretDoor:             return Make(64, 0, 64); //secret wall
         case Code::SilverDoor:             return Make(0, 64, 64);
         case Code::SilverKey:              return Make(180, 190, 205);
         case Code::ManaPotion:             return Make(0, 0, 128);
         case Code::Harpoon:                return Make(96, 128, 160);
         case Code::LavaTile:               return Make(200, 0, 0);
         case Code::GrapplePoint:           return Make(70, 100, 130);
-        case Code::InvisibleWall:          return Make(255, 203, 164);
+        case Code::InvisibleWall:          return Make(255, 203, 164); //not secret wall, invisible blocker. 
         case Code::WindowedWall:           return Make(83, 104, 120);
         case Code::IceLauncher:            return Make(173, 216, 230);
         case Code::LavaGlow:               return Make(178, 34, 34);

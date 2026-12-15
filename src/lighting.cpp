@@ -70,8 +70,8 @@ TorchColorCombo GetTorchColorComboForLevel(std::string_view levelName)
     }
     else if (levelName == "Dungeon10")
     {
-        combo.edgeColor = Vector3{ 0.70f, 0.10f, 0.05f }; // red falloff
-        combo.coreColor = Vector3{ 1.00f, 0.45f, 0.10f }; // orange fire core
+        // combo.edgeColor = Vector3{ 0.70f, 0.10f, 0.05f }; // red falloff
+        // combo.coreColor = Vector3{ 1.00f, 0.45f, 0.10f }; // orange fire core
     }
     else if (levelName == "Dungeon9")
     {
@@ -525,6 +525,7 @@ static float TileVisibilityWorldRay(const Vector3& lightPos,
         to.y  = tileCenter.y + targetYOffset;
 
         if (HasWorldLineOfSight(from, to, epsilonFrac, LOSMode::AI)) ++visible;  //WARNING set to AI for doors blocking light. 
+        //Doors no longer bleed light. 
     }
     return (float)visible / (float)rays;
 }

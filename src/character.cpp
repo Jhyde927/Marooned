@@ -403,6 +403,9 @@ void Character::UnlockCreature(CharacterType type){
     case CharacterType::Pterodactyl:
         JournalData::Progress::DiscoverCreature(JournalData::CreatureEntryID::Dactyl);
         break;
+    case CharacterType::Bug:
+        JournalData::Progress::DiscoverCreature(JournalData::CreatureEntryID::Bug);
+        break;
     
     default:
         break;

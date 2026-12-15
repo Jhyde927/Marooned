@@ -14,7 +14,8 @@ enum class ShopUpgrade
     Fireball,
     Iceball,
     MagicMissile,
-    ChainLightning
+    ChainLightning,
+    QuadDamage,
 };
 
 struct ShopWare

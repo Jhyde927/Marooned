@@ -922,32 +922,6 @@ void UpdateLoadingScreen(float progress, const char* message)
     const float barY = GetScreenHeight() * 0.65f;
     Font font = R.GetFont("Pieces");
 
-    // --- Large "Loading..." title ---
-    // const char* loadingTitle = "Loading...";
-    // const float titleFontSize = 48.0f;
-    // const float titleSpacing = 2.0f;
-
-    // Vector2 titleSize = MeasureTextEx(
-    //     font,
-    //     loadingTitle,
-    //     titleFontSize,
-    //     titleSpacing
-    // );
-
-    // Vector2 titlePosition = {
-    //     (GetScreenWidth() - titleSize.x) * 0.5f,
-    //     barY - 115.0f
-    // };
-
-    // DrawTextEx(
-    //     font,
-    //     loadingTitle,
-    //     titlePosition,
-    //     titleFontSize,
-    //     titleSpacing,
-    //     RAYWHITE
-    // );
-
     // --- Smaller progress message ---
     const float messageFontSize = 34.0f;
     const float messageSpacing = 2.0f;

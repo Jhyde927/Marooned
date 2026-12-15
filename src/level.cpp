@@ -333,7 +333,7 @@ std::vector<LevelData> levels = {
         11, 
         12, 
         {}, 
-        false,// ceiling
+        true,// ceiling
     },
 
         {
@@ -442,22 +442,6 @@ std::vector<LevelData> levels = {
         0, //exit to middle island
         {}, 
         false,// ceiling
-    },
-
-        {
-        "DungeonTest", 
-        "assets/heightmaps/blank.png",
-        "assets/maps/dungeonTest.png",
-        {5475.0f, 300.0f, -5665.0f}, //original player start position
-        -90.0f,
-        {0.0f, 0.0f, 0.0f},
-        0, 
-        true, //isDungeon is true
-        {},
-        19, 
-        0, //exit to middle island
-        {}, 
-        true,// ceiling
     },
 
 };
