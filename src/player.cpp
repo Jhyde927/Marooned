@@ -18,6 +18,7 @@
 #include "utilities.h"
 #include "debug_console.h"
 #include "shaderSetup.h"
+#include <algorithm>
 
 Weapon weapon;
 MeleeWeapon meleeWeapon;
@@ -656,7 +657,7 @@ void HandleKeyboardInput(Camera& camera) {
     player.runSpeed = player.haste ? 1400.0f : 850.0f;
     player.walkSpeed = player.haste ? 1000.0f : 500.0f;
 
-    if (IsKeyPressed(KEY_ENTER) && player.currentPowerUp != PowerUpType::None && !DebugConsole::IsOpen()){
+    if (IsKeyPressed(KEY_ENTER) && !DebugConsole::IsOpen() && !journalUI.IsOpen()){
         if (player.currentPowerUp != PowerUpType::None){
             ActivatePowerUp();
         }
@@ -821,63 +822,46 @@ void HandleKeyboardInput(Camera& camera) {
         }
     }
 
-
-    // T or Up on the D-pad to switch magic type
+        // T or Up on the D-pad to switch magic type
     if (IsKeyPressed(KEY_T) ||
         IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP))
     {
-        if (magicStaff.magicType == MagicType::Fireball)
+        std::vector<MagicType> availableMagic;
+
+        // Only include spells the player has unlocked
+        if (hasStaff)
+            availableMagic.push_back(MagicType::Fireball);
+
+        if (hasIce)
+            availableMagic.push_back(MagicType::Iceball);
+
+        if (hasMissile)
+            availableMagic.push_back(MagicType::MagicMissile);
+
+        if (hasLightning)
+            availableMagic.push_back(MagicType::ChainLightning);
+
+        if (!availableMagic.empty())
         {
-            if (hasIce)
-                magicStaff.magicType = MagicType::Iceball;
-            else if (hasMissile)
-                magicStaff.magicType = MagicType::MagicMissile;
-            else if (hasLightning)
-                magicStaff.magicType = MagicType::ChainLightning;
-        }
-        else if (magicStaff.magicType == MagicType::Iceball)
-        {
-            if (hasMissile)
-                magicStaff.magicType = MagicType::MagicMissile;
-            else if (hasLightning)
-                magicStaff.magicType = MagicType::ChainLightning;
-            else
-                magicStaff.magicType = MagicType::Fireball;
-        }
-        else if (magicStaff.magicType == MagicType::MagicMissile)
-        {
-            if (hasLightning)
-                magicStaff.magicType = MagicType::ChainLightning;
-            else
-                magicStaff.magicType = MagicType::Fireball;
-        }
-        else if (magicStaff.magicType == MagicType::ChainLightning)
-        {
-            magicStaff.magicType = MagicType::Fireball;
+            auto it = std::find(
+                availableMagic.begin(),
+                availableMagic.end(),
+                magicStaff.magicType
+            );
+
+            int nextIndex = 0;
+
+            if (it != availableMagic.end())
+            {
+                nextIndex = (std::distance(availableMagic.begin(), it) + 1)
+                            % availableMagic.size();
+            }
+
+            magicStaff.magicType = availableMagic[nextIndex];
         }
     }
-    // if (IsKeyPressed(KEY_T) ||
-    //     IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP))
-    // {
-    //     if (magicStaff.magicType == MagicType::Fireball)
-    //     {
-    //         if (hasIce)
-    //             magicStaff.magicType = MagicType::Iceball;
-    //         else if (hasMissile)
-    //             magicStaff.magicType = MagicType::MagicMissile;
-    //     }
-    //     else if (magicStaff.magicType == MagicType::Iceball)
-    //     {
-    //         if (hasMissile)
-    //             magicStaff.magicType = MagicType::MagicMissile;
-    //         else
-    //             magicStaff.magicType = MagicType::Fireball;
-    //     }
-    //     else if (magicStaff.magicType == MagicType::MagicMissile)
-    //     {
-    //         magicStaff.magicType = MagicType::Fireball;
-    //     }
-    // }
+
+
 }
 
 

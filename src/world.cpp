@@ -152,9 +152,8 @@ void EnterMenu() {
 
 void InitBootScreen(float screenWidth, float screenHeight){
     // Force the first visible frame to be black
-    Font titleFont = LoadFontEx("assets/fonts/PiecesOfEight.ttf", 1280, nullptr, 0);
+    Font titleFont = LoadFontEx("assets/fonts/PiecesOfEight.ttf", 128, nullptr, 0);
     SetTextureFilter(titleFont.texture, TEXTURE_FILTER_BILINEAR);
-
     BeginDrawing();
     ClearBackground(BLACK);
     float textSize = MeasureTextEx(titleFont, "Loading...", 64, 4).x/2;
@@ -356,6 +355,7 @@ void InitLevel(LevelData& level, Camera& camera) {
 
     heightmap = LoadImage(level.heightmapPath.c_str());
     ImageFormat(&heightmap, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE);
+
     if (!CurrentLevelIs("Ship")){  
         UpdateLoadingScreen(0.80f, "Building Terrain From Heightmap");
         terrain = BuildTerrainGridFromHeightmap(heightmap, terrainScale, 193, true); //193 bigger chunks less draw calls. 
@@ -798,6 +798,9 @@ void ClearCollected(){
     hasIce = false;
     hasMissile = false;
     hasLightning = false;
+
+    //clear power ups
+    player.quadDamage = false;
     
     player.previousWeapon = WeaponType::Sword;
     player.activeWeapon = WeaponType::Crossbow;
@@ -1554,6 +1557,8 @@ void DrawBullets(Camera& camera) {
 }
 
 void ActivatePowerUp(){
+    if (journalShopUI.IsOpen()) return;
+
     switch (player.currentPowerUp)
     {
     case PowerUpType::QuadDamage:

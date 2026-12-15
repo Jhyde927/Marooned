@@ -38,12 +38,13 @@ namespace JournalData
         Spider      = 6,
         GiantSpider = 7,
         Wizard      = 8,
-        Dactyl      = 9,
-        Trex        = 10,
-        bossMob     = 11,
-        kraken      = 12, 
+        Bug         = 9,
+        Dactyl      = 10,
+        Trex        = 11,
+        bossMob     = 12,
+        kraken      = 13, 
 
-        Count       = 13
+        Count       = 14
     };
 
     struct JournalEntry

@@ -213,6 +213,16 @@ namespace JournalData
             },
 
             {
+                CreatureEntryID::Bug,
+                "Lightning Bug",
+                "Spectral wasps that fire electricity after charging. ",
+                "",
+                "waspJournal",
+                256, 
+                256
+            },
+
+            {
                 CreatureEntryID::Dactyl,
                 "Pterodactyl",
                 "A flying dinosaur. Pterodactyls dive bomb you, then retreat back up to altitude.",
