@@ -13,7 +13,7 @@ All maps should be PNGs.
 There's a small chance that the image failed to load. This shouldn't normally happen. Maybe you don't have permission to load the file.
 
 ### Image is not the right size
-All maps should be either 32x32, 48x48 or 64x64 pixels in size. No other sizes are allowed.
+All maps should be either 16x16, 32x32, 48x48 or 64x64 pixels in size. No other sizes are allowed.
 
 ### Image contains multiple or no players or no exits
 A map should contain a single player and at least a single exit.

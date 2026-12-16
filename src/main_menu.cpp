@@ -472,13 +472,19 @@ static inline void DrawOptionsPanelAsButton(Rectangle r)
 }
 
 
-static inline void DrawCarvedText(Font font, const char* text, Rectangle r, float fontSize, float spacing, bool title = false, bool selected = false)
+static inline void DrawCarvedText(Font font, const char* text, Rectangle r, float fontSize, float spacing, bool title = false, bool selected = false, Color overrideColor = BLANK)
 {
     // dark “burnt” letter color
     Color ink = { 100, 70, 40, 255 };
     Color inkSelected = { 120, 90, 60, 255 };
 
     if (title) ink = {60, 40, 20, 255};
+
+    if (overrideColor.a > 0)
+    {
+        ink = overrideColor;
+        inkSelected = overrideColor;
+    }
 
     // subtle top-left highlight (makes it look carved)
     Color hi  = { 255, 255, 255, 85 };
@@ -680,11 +686,23 @@ static inline void ApplyVSyncSetting()
     }
 }
 
+static Rectangle GetModsCheckboxRect()
+{
+    return {
+        GetScreenWidth() - 250.0f,
+        30.0f,
+        220.0f,
+        50.0f
+    };
+}
+
 static void DrawCheckbox(Font font,
                          Rectangle r,
                          const char* label,
                          bool checked,
-                         bool selected)
+                         bool selected,
+                         Color textColor = BLANK,
+                         bool showBacking = true)
 {
     // Label area on the left, square on the right
     float boxSize = 30.0f;
@@ -704,7 +722,7 @@ static void DrawCheckbox(Font font,
     };
 
     // Optional subtle selected backing, so keyboard/controller focus is visible
-    if (selected)
+    if (selected && showBacking)
     {
         Rectangle backing = {
             r.x - 8.0f,
@@ -718,19 +736,21 @@ static void DrawCheckbox(Font font,
     }
 
     // Text
-    DrawCarvedText(font, label, labelRect, 34.0f, 1.0f, false, selected);
+    DrawCarvedText(font, label, labelRect, 34.0f, 1.0f, false, selected, textColor);
 
-    Color brown = {80, 55, 35, 255};
+    Color boxColor = (textColor.a > 0)
+    ? textColor
+    : Color{80, 55, 35, 255};
 
     if (checked)
     {
         // VSync ON: solid filled brown square, no border
-        DrawRectangleRec(box, brown);
+        DrawRectangleRec(box, boxColor);
     }
     else
     {
         // VSync OFF: empty square outline only
-        DrawRectangleLinesEx(box, 2.0f, brown);
+        DrawRectangleLinesEx(box, 2.0f, boxColor);
     }
 }
 
@@ -943,6 +963,15 @@ namespace MainMenu
 
         // --- Mouse hover support ---
         Vector2 m = GetMousePosition();
+
+        //use mods check box
+        if (s.showMenu && !levelLoaded &&
+            gFadePhase == FadePhase::Idle &&
+            CheckCollisionPointRec(m, GetModsCheckboxRect()) &&
+            IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        {
+            return Action::ToggleMods;
+        }
 
         int hovered = -1;
         for (int i = 0; i < optionsCount; ++i)
@@ -1372,6 +1401,22 @@ namespace MainMenu
 
 
         if (s.showMenu){
+
+            if (!levelLoaded)
+            {
+                Rectangle rMods = GetModsCheckboxRect();
+                bool hovMods = CheckCollisionPointRec(m, rMods);
+
+                DrawCheckbox(
+                    pieces,
+                    rMods,
+                    "Use Mods",
+                    GameSettings::useMods,
+                    hovMods,
+                    BLACK,
+                    false
+                );
+            }
 
             // Draw selectable buttons (highlight only these)
             DrawMenuButtonRounded(rStart, selStart);

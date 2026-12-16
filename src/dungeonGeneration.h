@@ -61,6 +61,14 @@ enum class TrapType {
 
 struct GridCoord { int x; int y; }; // image-space coords used for worldToGrid
 
+struct BridgeTile
+{
+    Vector3 position;
+    float targetY;
+    int instanceIndex;
+    bool activated = false;
+};
+
 struct LightSource {
     Vector3 position;
     Vector3 colorTint;   // unused. I think. 

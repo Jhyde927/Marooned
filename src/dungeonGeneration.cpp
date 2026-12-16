@@ -594,13 +594,26 @@ void UpdateCeilingMaskTextureFromCPU()
 }
 
 
+void GenerateBridgeTiles()
+{
+    for (int y = 0; y < dungeonHeight; y++) {
+        for (int x = 0; x < dungeonWidth; x++) {
+            Color current = dungeonPixels[y * dungeonWidth + x];
+
+            if (EqualsRGB(current, ColorOf(Code::BridgeTile))){
+                
+            }
+
+        }
+    }
+
+
+}
+
 
 void GenerateFloorTiles(float baseY)
 {
-
-    //floorTiles.clear();
     lavaTiles.clear();
-    //gFloorInstanceSources.clear();
 
     voidMask.assign(dungeonWidth * dungeonHeight, 0);
     lavaMask.assign(dungeonWidth * dungeonHeight, 0);
@@ -624,6 +637,13 @@ void GenerateFloorTiles(float baseY)
 
             if (EqualsRGB(pixel, ColorOf(Code::kraken))){
                 //skip kraken tile
+                voidMask[Idx(x,y)] = 255;
+                continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::BridgeTile))){
+
+                // Bridge tiles start as void until activated.
                 voidMask[Idx(x,y)] = 255;
                 continue;
             }

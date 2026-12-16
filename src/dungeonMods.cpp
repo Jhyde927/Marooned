@@ -28,8 +28,15 @@ std::vector<LevelData> LoadModLevels() {
       const int height = level.height;
 
       // The image is not the right size
-      if ((width != 32 || height != 32) && (width != 48 || height != 48) && (width != 64 || height != 64)) {
-         TraceLog(LOG_ERROR, "Mod image file '%s' is not the right size. It is %dx%d but supported formats are 32x32, 48x48 and 64x64.", file.path().string().c_str(), width, height);
+      if (width != height ||
+         (width != 16 && width != 32 && width != 48 && width != 64))
+      {
+         TraceLog(LOG_ERROR,
+            "Invalid mod map size: %dx%d. Supported sizes are "
+            "16x16, 32x32, 48x48 and 64x64.",
+            width, height);
+
+         UnloadImage(level);
          continue;
       }
 

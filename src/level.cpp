@@ -39,8 +39,6 @@ void SaveLastLevel(int levelIndex)
     file << levelIndex;
 }
 
-
-
 PreviewInfo MakePreviewInfoFromLevel(const LevelData& level)
 {
     PreviewInfo p;
@@ -70,7 +68,11 @@ PreviewInfo MakePreviewInfoFromLevel(const LevelData& level)
     {
         // Stable, predictable resource key
         // (avoid using raw paths as keys)
-        p.textureKey = "preview_level_" + std::to_string(level.levelIndex);
+        std::string prefix = GameSettings::useMods
+            ? "preview_mod_"
+            : "preview_level_";
+
+        p.textureKey = prefix + std::to_string(level.levelIndex);
     }
 
     return p;

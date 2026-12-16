@@ -15,6 +15,7 @@
 #include "algorithm"
 #include "shaderSetup.h"
 #include "saveGame.h"
+#include "dungeonMods.h"
 
 WeaponBar gWeaponBar;
 std::vector<SlashEffect> gSlashEffects;
@@ -568,6 +569,43 @@ void DrawHUDBars(const Player& player) {
     DrawTrapezoidBar(leftX(stam.width), yStam, stamDisp, staminaMax,stam);
 }
 
+static void ToggleMods()
+{
+    if (levelLoaded) return;
+
+    // Load custom levels if we haven't already.
+    if (!GameSettings::useMods && modLevels.empty())
+    {
+        modLevels = LoadModLevels();
+
+        if (modLevels.empty())
+        {
+            TraceLog(LOG_WARNING, "No mod levels found.");
+            return;
+        }
+    }
+
+    GameSettings::useMods = !GameSettings::useMods;
+
+    // Load the appropriate save file.
+    save = SaveGame::Load();
+
+    auto& levels = GetActiveLevels();
+
+    levelIndex = std::clamp(
+        save.levelIndex, 0, (int)levels.size() - 1);
+
+    // Reset and rebuild level previews.
+    gMenu.currentPreview = nullptr;
+    gMenu.showPreview = false;
+
+    MainMenu::gLevelPreviews = BuildLevelPreviews(true);
+    MainMenu::SetCurrentPreview(levelIndex);
+
+    TraceLog(LOG_INFO, "Mods %s",
+        GameSettings::useMods ? "enabled" : "disabled");
+}
+
 
 
 void UpdateMenu(Camera& camera, float dt)
@@ -629,7 +667,11 @@ void UpdateMenu(Camera& camera, float dt)
         gMenu.showOptions = false;
         gMenu.showMenu = true;
         
+    }else if (a == MainMenu::Action::ToggleMods){
+        ToggleMods();
+        return;
     }
+    
 }
 
 

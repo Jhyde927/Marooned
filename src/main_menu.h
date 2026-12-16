@@ -35,6 +35,7 @@ namespace MainMenu
         CycleLevel,
         Options,
         ToggleFullscreen,
+        ToggleMods,
         Quit,
         Back
     };

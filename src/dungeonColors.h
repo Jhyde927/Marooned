@@ -95,6 +95,7 @@ enum class Code {
     doubleShot,               // (60,80,100) 
     barTop,                   // (139, 90, 43) medium wood
     bug,                      // (126, 255, 37) electric lime
+    BridgeTile,               // (255, 180, 0) Golden amber 
 };
 
 // Exact RGB constructors (raylib Color channels are unsigned char)
@@ -191,6 +192,7 @@ constexpr Color ColorOf(Code c) {
         case Code::ShopKeeper:             return Make(93, 47, 117);
         case Code::barTop:                 return Make(139, 90, 43);
         case Code::bug:                    return Make(126, 255, 37);
+        case Code::BridgeTile:             return Make(255, 180, 0); //dynamic floor tiles
         
 
 
