@@ -171,9 +171,16 @@ static KeyType KeyTypeFromLockType(LockType lt)
 void DeactivateSwitch(const SwitchTile& st)
 {
     const KeyType key = KeyTypeFromLockType(st.lockType);
+
+    if (st.bridgeIndex >= 0 &&
+        st.bridgeIndex < static_cast<int>(bridges.size()))
+    {
+        SetBridgeActivated(bridges[st.bridgeIndex], false);
+        SoundManager::GetInstance().Play("floorSwitchUnpress");
+        return;
+    }
+
     if (key == KeyType::None) return;
-
-
 
     for (int i = 0; i < (int)doors.size(); ++i)
     {
@@ -189,6 +196,15 @@ void DeactivateSwitch(const SwitchTile& st)
 
 void ActivateSwitch(const SwitchTile& st)
 {
+    if (st.bridgeIndex >= 0 &&
+        st.bridgeIndex < static_cast<int>(bridges.size()))
+    {
+        SetBridgeActivated(bridges[st.bridgeIndex], true);
+        SoundManager::GetInstance().Play("floorSwitch");
+        return;
+    }
+
+
     auto UnlockDoors = [&](KeyType key)
     {
         for (int i = 0; i < (int)doors.size(); ++i)
@@ -201,6 +217,8 @@ void ActivateSwitch(const SwitchTile& st)
 
             ScheduleDoorAction(i, true);
         }
+
+
     };
 
     switch (st.lockType)
@@ -230,12 +248,18 @@ void GenerateSwitches(float baseY)
     const Color cSwitchFire  = ColorOf(Code::SwitchFire); // kind marker
     const Color cSwitchInvis = ColorOf(Code::SwitchInvis);// kind marker
 
+    const Color cBridgeID = ColorOf(Code::BridgeID); //bridge marker
+
     for (int y = 0; y < dungeonHeight; y++)
     {
         for (int x = 0; x < dungeonWidth; x++)
         {
             Color current = dungeonPixels[y * dungeonWidth + x];
             if (!EqualsRGB(current, cSwitch)) continue;
+
+            const int bridgeCount = CountOrthogonalNeighborsWithColor(
+                dungeonPixels, dungeonWidth, dungeonHeight, x, y, cBridgeID
+            );
 
             // ---- decode lock routing ----
             const int idCount = CountOrthogonalNeighborsWithColor(
@@ -251,8 +275,18 @@ void GenerateSwitches(float baseY)
 
             SwitchTile st = {};
             st.position  = GetDungeonWorldPos(x, y, tileSize, baseY);
-            st.lockType  = LockTypeFromSwitchNeighborCount(idCount);
-            st.kind      = kind;
+            //st.lockType  = LockTypeFromSwitchNeighborCount(idCount);
+            if (bridgeCount > 0)
+            {
+                st.bridgeIndex = bridgeCount - 1;
+                st.lockType = LockType::None;
+            }
+            else
+            {
+                st.lockType = LockTypeFromSwitchNeighborCount(idCount);
+            }
+
+            st.kind = kind;
 
             // ---- per-kind defaults ----
             switch (st.kind)

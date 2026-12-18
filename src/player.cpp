@@ -1741,7 +1741,7 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
     {
         player.grounded = false;
 
-        const float killY = -1000.0f;
+        const float killY = -2500.0f;
 
         if (player.position.y <= killY)
         {

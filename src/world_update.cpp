@@ -142,6 +142,7 @@ static void UpdateGameplaySystems(Camera3D& camera, Player& player, float dt)
     UpdateMonsterDoors(dt);
     SpawnManager::Update(dt);
     UpdateDungeonChests();
+    UpdateBridges(dt);
     raft.Update(player, dt);
     UpdateDoorDelayedActions(dt);
     UpdateSpiderEggs(dt, player.position);

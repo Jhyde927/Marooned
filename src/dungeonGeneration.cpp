@@ -27,6 +27,7 @@
 #include "load_timer.h"
 #include "shopPortals.h"
 
+
 Texture2D ceilingVoidMaskTex;
 Texture2D ceilingMaskTex;
 std::vector<uint8_t> voidMask;
@@ -56,6 +57,8 @@ std::vector<GrapplePoint> grapplePoints;
 std::vector<WindowCollider> windowColliders;
 std::vector<Box> boxes;
 std::vector<ShipMast> masts;
+std::vector<BridgeTile> bridgeTiles;
+
 std::vector<Fire> fires;
 static std::vector<DoorDelayedAction> gDoorDelayed;
 static constexpr float kDoorDelay = 0.25f;
@@ -67,6 +70,10 @@ int dungeonHeight = 0;
 
 float lavaTimer = 0.0f;
 float tickDamage = 0.5;
+
+bool  bridgeActivated = false;
+float bridgeTimer = 0.0f;
+
 
 size_t gStaticLightCount = 0; 
 
@@ -593,22 +600,149 @@ void UpdateCeilingMaskTextureFromCPU()
     UpdateTexture(ceilingMaskTex, ceilingMaskRGBA.data());
 }
 
-
-void GenerateBridgeTiles()
+void UpdateBridges(float dt)
 {
-    for (int y = 0; y < dungeonHeight; y++) {
-        for (int x = 0; x < dungeonWidth; x++) {
-            Color current = dungeonPixels[y * dungeonWidth + x];
+    const float riseSpeed = 1500.0f;
+    const float retractDelay = 1.5f;
+  
 
-            if (EqualsRGB(current, ColorOf(Code::BridgeTile))){
-                
+    for (Bridge& bridge : bridges)
+    {
+        bridge.timer += dt;
+
+        for (BridgeTile& tile : bridge.tiles)
+        {
+            float delay = (bridge.activated != bridge.reverse)
+                ? tile.delay
+                : (bridge.tiles.size() - 1) * bridge.tileDelay - tile.delay;
+
+            if (!bridge.activated)
+            {
+                delay += retractDelay;
             }
 
+            if (bridge.timer < delay) continue;
+
+            if (bridge.activated)
+            {
+                if (tile.active) continue;
+
+                tile.position.y += riseSpeed * dt;
+
+                if (tile.position.y >= floorHeight)
+                {
+                    tile.position.y = floorHeight;
+                    tile.active = true;
+
+                    voidMask[Idx(tile.tileX, tile.tileY)] = 0;
+                }
+            }
+            else
+            {
+                if (tile.position.y <= floorHeight - 1000.0f)
+                    continue;
+
+                tile.active = false;
+                voidMask[Idx(tile.tileX, tile.tileY)] = 255;
+
+                tile.position.y -= riseSpeed * dt;
+
+                if (tile.position.y < floorHeight - 1000.0f)
+                {
+                    tile.position.y = floorHeight - 1000.0f;
+                }
+            }
+
+            DungeonInstanceSource& src =
+                gDungeonInstanceSources[tile.instanceIndex];
+
+            src.position = tile.position;
+
+            // Hide bridge tiles lower than 900 units
+            if (tile.position.y < floorHeight - 900.0f)
+            {
+                src.transform = MatrixScale(0.0f, 0.0f, 0.0f);
+            }
+            else
+            {
+                src.transform = MakeFloorTransform(tile.position);
+            }
         }
     }
-
-
 }
+
+void GenerateBridges()
+{
+    bridges.clear();
+
+    std::vector<bool> visited(
+        dungeonWidth * dungeonHeight, false
+    );
+
+    for (int y = 0; y < dungeonHeight; y++)
+    {
+        for (int x = 0; x < dungeonWidth; x++)
+        {
+            int index = y * dungeonWidth + x;
+
+            if (visited[index]) continue;
+
+            Color current = dungeonPixels[index];
+
+            // if (!EqualsRGB(current, ColorOf(Code::BridgeTile)))
+            //     continue;
+
+            if (!EqualsRGB(current, ColorOf(Code::BridgeTile)) &&
+                !EqualsRGB(current, ColorOf(Code::BridgeStart)))
+                continue;
+
+            // Find all connected bridge tiles
+            std::vector<Vector2> connectedTiles =
+                FindConnectedBridgeTiles(
+                    x, y,
+                    dungeonPixels,
+                    dungeonWidth,
+                    dungeonHeight,
+                    ColorOf(Code::BridgeTile),
+                    ColorOf(Code::BridgeStart),
+                    visited
+                );
+
+            Bridge bridge;
+            bridge.tileDelay = 0.25f; //testing
+
+            for (Vector2 coord : connectedTiles)
+            {
+                BridgeTile tile;
+
+                tile.tileX = static_cast<int>(coord.x);
+                tile.tileY = static_cast<int>(coord.y);
+
+                tile.position = GetDungeonWorldPos(
+                    tile.tileX, tile.tileY,
+                    tileSize, floorHeight - 1000.0f
+                );
+
+                tile.delay = bridge.tiles.size() * bridge.tileDelay;
+
+                tile.instanceIndex = gDungeonInstanceSources.size();
+
+                AddFloorInstanceSource(
+                    tile.position, FloorType::Normal
+                );
+
+                // Hide the bridge initially
+                gDungeonInstanceSources[tile.instanceIndex].transform =
+                    MatrixScale(0.0f, 0.0f, 0.0f);
+
+                bridge.tiles.push_back(tile);
+            }
+
+            bridges.push_back(std::move(bridge));
+        }
+    }
+}
+
 
 
 void GenerateFloorTiles(float baseY)
@@ -641,7 +775,7 @@ void GenerateFloorTiles(float baseY)
                 continue;
             }
 
-            if (EqualsRGB(pixel, ColorOf(Code::BridgeTile))){
+            if (EqualsRGB(pixel, ColorOf(Code::BridgeTile)) || EqualsRGB(pixel, ColorOf(Code::BridgeStart))){
 
                 // Bridge tiles start as void until activated.
                 voidMask[Idx(x,y)] = 255;

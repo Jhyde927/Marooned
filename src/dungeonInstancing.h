@@ -61,5 +61,7 @@ void AddFloorInstanceSource(Vector3 position, FloorType floorType);
 void AddWallInstanceSource(const WallInstance& wall);
 void BuildVisibleDungeonInstanceTransforms(Camera& camera, float maxDrawDist);
 
+Matrix MakeFloorTransform(const Vector3& pos);
+
 void DrawDungeonInstancedFloors();
 void DrawDungeonInstancedWalls();

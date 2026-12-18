@@ -133,7 +133,7 @@ static Matrix MakeDungeonInstanceTransform(
     return transform;
 }
 
-static Matrix MakeFloorTransform(const Vector3& pos)
+Matrix MakeFloorTransform(const Vector3& pos)
 {
     return MakeDungeonInstanceTransform(
         pos,

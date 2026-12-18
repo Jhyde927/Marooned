@@ -850,7 +850,9 @@ void CameraSystem::Update(float dt) {
     switch (mode)
     {
         case CamMode::Player:
-            if (!player.dying) UpdatePlayerCam(dt);
+            if (!player.dying || player.isFallingIntoVoid)
+                UpdatePlayerCam(dt);
+
             break;
 
         case CamMode::ThirdPerson:

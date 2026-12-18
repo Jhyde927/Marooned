@@ -427,6 +427,7 @@ void InitLevel(LevelData& level, Camera& camera) {
 
         UpdateLoadingScreen(.10, "Generating Floors");
         GenerateFloorTiles(floorHeight);
+        GenerateBridges();
         //ShaderSetup::InitBloomShader(R.GetShader("bloomShader"), ShaderSetup::gBloom);
 
         UpdateCeilingMaskTextureFromCPU();  // uploads ceilingMask to GPU once
@@ -2185,7 +2186,7 @@ void ClearLevel() {
     activeMagicMissiles.clear();
     activeChainLightnings.clear();
     billboardRequests.clear();
-    
+    bridges.clear();
     dungeonEntrances.clear();
     masts.clear();
     tentacles.clear();

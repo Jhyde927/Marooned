@@ -41,6 +41,8 @@ struct SwitchTile {
     bool isPressed = false;      // for WhileHeld
 
     float delay = 0.0f;
+
+    int bridgeIndex = -1;
 };
 
 extern std::vector<SwitchTile> switches;

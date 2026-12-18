@@ -89,7 +89,7 @@ std::vector<LevelData> LoadModLevels() {
          (int)modData.size(),
          0,
          {},
-         true,
+         false, //NO ceiling for void map testing, Set this back to TRUE <-----
       };
       UnloadImage(level);
    }

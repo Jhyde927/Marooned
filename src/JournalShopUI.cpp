@@ -152,15 +152,10 @@ void JournalShopUI::PurchaseSelectedWare()
             unlocked = &hasLightning;
             break;
 
+        case ShopUpgrade::QuadDamage:
+            return; // Already handled above
 
-    }
 
-
-    if (ware.upgrade == ShopUpgrade::QuadDamage)
-    {
-        TraceLog(LOG_INFO,
-            "QuadDamage purchase: owned=%d, gold=%d, price=%d",
-            player.quadDamage, player.gold, ware.price);
     }
 
     if (unlocked == nullptr || *unlocked)

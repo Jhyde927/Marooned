@@ -53,9 +53,12 @@ float FloorY(Vector3 p)
     const int x = GetDungeonImageX(p.x, tileSize, dungeonWidth);
     const int y = GetDungeonImageY(p.z, tileSize, dungeonWidth);
     const int i = Idx(x, y); // caller validates p before using masks
-    if (voidMask[i] == 1) return -1000.0f;
-    if (lavaMask[i] == 1) return floorHeight - lavaOffsetY;
+
+
+    if (voidMask[i] != 0) return -4000.0f;
+    if (lavaMask[i] != 0) return floorHeight - lavaOffsetY;
     return floorHeight;
+
 }
 
 void AddBox(std::vector<Contact>& hits, Kind kind, std::size_t index,
@@ -273,7 +276,8 @@ void SolidImpact(Bullet& b, Camera& camera, Vector3 normal, bool floor = false)
         {
             const int x = GetDungeonImageX(b.position.x, tileSize, dungeonWidth);
             const int y = GetDungeonImageY(b.position.z, tileSize, dungeonWidth);
-            lava = lavaMask[Idx(x,y)] == 1;
+            lava = lavaMask[Idx(x,y)] != 0;
+            
         }
         const bool water = !isDungeon && FloorY(b.position) <= 60.0f;
         if (lava || water)

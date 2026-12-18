@@ -8,6 +8,7 @@
 #include "player.h"
 #include <cstdint>
 #include "box.h"
+#include "bridge.h"
 
 
 
@@ -61,13 +62,6 @@ enum class TrapType {
 
 struct GridCoord { int x; int y; }; // image-space coords used for worldToGrid
 
-struct BridgeTile
-{
-    Vector3 position;
-    float targetY;
-    int instanceIndex;
-    bool activated = false;
-};
 
 struct LightSource {
     Vector3 position;
@@ -288,6 +282,16 @@ struct WindowCollider
     BoundingBox bounds;
 };
 
+// struct BridgeTile
+// {
+//     Vector3 position;
+//     int tileX;
+//     int tileY;
+//     float delay = 0.0f;
+//     bool active = false;
+//     size_t instanceIndex = 0;
+// };
+
 struct FloorTile {
     Vector3 position;
     Color tint;
@@ -365,6 +369,8 @@ extern std::vector<GrapplePoint> grapplePoints;
 extern std::vector<WindowCollider> windowColliders;
 extern std::vector<Box> boxes;
 extern std::vector<ShipMast> masts;
+extern std::vector<BridgeTile> bridgeTiles;
+
 
 
 
@@ -377,9 +383,15 @@ extern float playerLightIntensity;
 
 extern size_t gStaticLightCount;  // global or dungeon-level
 
+//move this somewhere better...
+extern bool bridgeActivated;
+extern float bridgeTimer;
+
 void UpdateDungeonChests();
+void UpdateBridges(float dt);
 void UpdateBoxes(float deltaTime);
 void LoadDungeonLayout(const std::string& imagePath); // Just loads and caches image
+void GenerateBridges();
 void GenerateFloorTiles(float baseY);
 void GenerateWallTiles(float baseY);
 //void GenerateCeilingTiles(float ceilingOffsetY);

@@ -60,10 +60,23 @@ void debugControls(Camera& camera, float deltaTime){
         ToggleThirdPerson();
     }
 
+    static size_t bridgeIndex = 0;
 
+    if (IsKeyPressed(KEY_B) && !bridges.empty())
+    {
+        bridgeIndex %= bridges.size();
 
+        Bridge& bridge = bridges[bridgeIndex];
 
+        SetBridgeActivated(bridge, !bridge.activated);
 
+        std::cout << "Bridge: " << bridgeIndex
+                << " Activated: " << bridge.activated
+                << " Tiles: " << bridge.tiles.size()
+                << "\n";
+
+        bridgeIndex = (bridgeIndex + 1) % bridges.size();
+    }
 }
 
 void HandleMouseLook()
