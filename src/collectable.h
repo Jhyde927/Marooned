@@ -57,6 +57,7 @@ public:
     float pullSpeed   = 3000.0f;   // tune this
     float stopDist    = 80.0f;     // when close enough, let pickup happen
     unsigned int   lastHarpoonBulletId = -1;
+    bool fallingIntoVoid = false;
 
     float collectCooldown = 0.5f;
     float collectTimer = 0.0f;

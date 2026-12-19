@@ -120,12 +120,15 @@ void ConvertImageToWalkableGrid(const Image& dungeonMap) {
             bool woodWalls = (EqualsRGB(c, ColorOf(Code::woodWall))); //wood walls.
             bool woodWallHalf = (EqualsRGB(c, ColorOf(Code::woodWallHalf))); //wood walls.  
             bool nextLevelDoor = (EqualsRGB(c, ColorOf(Code::NextLevelOrange))); //next level doors
+
+            bool bridge = EqualsRGB(c, ColorOf(Code::BridgeTile));
+            bool bridgeStart = EqualsRGB(c, ColorOf(Code::BridgeStart));
             //secret walls? 
 
             //OMITTING BLUE BARRELS FROM WALKABLE TEST////
 
             walkable[x][y] = !(black || yellow || skyBlue || purple || aqua || lava || window ||
-                 silver || skeleton || eventLocked || boxes || woodWalls || woodWallHalf || nextLevelDoor);
+                 silver || skeleton || eventLocked || boxes || woodWalls || woodWallHalf || nextLevelDoor || bridge || bridgeStart);
 
             walkableBat[x][y] = !(black || purple || aqua || window ||
                  silver || skeleton || eventLocked || yellow || woodWalls || woodWallHalf || nextLevelDoor); //bats cant fly over barrels for reasons

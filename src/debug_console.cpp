@@ -353,6 +353,10 @@ namespace DebugConsole
         {
             CommandFreecam();
         }
+        else if (command == "restart")
+        {
+            CommandRestartCurrentLevel();
+        }
         else if (command == "forceaggro")
         {
             CommandForceAgro();
@@ -423,7 +427,7 @@ namespace DebugConsole
             LogCommandRow("Vegetation", "Position",        "Keys",          "Stamina",             "StopTimer",        "clearCollected");
             LogCommandRow("Enemies",    "Start",           "End",           "Kill",                "ThirdPerson",      "ClearSave");
             LogCommandRow("God",        "Doors",           "Stats",         "Ceiling",             "unlockLevels",     "Clear");
-            LogCommandRow("Weapons",    "Quad",            "Haste",         "Overhealth",          "unlockAll",        "Exit");
+            LogCommandRow("Weapons",    "Quad",            "Haste",         "Restart",             "unlockAll",        "Exit");
 
         }
         else
@@ -722,6 +726,10 @@ namespace DebugConsole
         Log("Unlocking all doors");
         UnlockAllDoors();
 
+    }
+
+    void CommandRestartCurrentLevel(){
+        RestartCurrentLevel();
     }
 
     void CommandSpawnBoat(){

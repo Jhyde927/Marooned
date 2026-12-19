@@ -113,6 +113,16 @@ BoundingBox MakeSwitchBox(const Vector3& pos, SwitchKind kind, float tileSize)
             b.min = { pos.x - halfW, pos.y + 40.0f, pos.z - halfT };
             b.max = { pos.x + halfW, pos.y + 40.0f + 2*halfH, pos.z + halfT };
         } break;
+
+        case SwitchKind::CrystalSwitch:
+        {
+            const float half = 50.0f;
+
+            b.min = { pos.x - half, pos.y, pos.z - half };
+            b.max = { pos.x + half, pos.y + 200.0f, pos.z + half };
+
+            break;
+        }
     }
 
     return b;
@@ -196,6 +206,13 @@ void DeactivateSwitch(const SwitchTile& st)
 
 void ActivateSwitch(const SwitchTile& st)
 {
+
+    std::cout << "ActivateSwitch called. Bridge index: "
+          << st.bridgeIndex
+          << " Bridge count: " << bridges.size()
+          << "\n";
+
+          
     if (st.bridgeIndex >= 0 &&
         st.bridgeIndex < static_cast<int>(bridges.size()))
     {
@@ -248,6 +265,8 @@ void GenerateSwitches(float baseY)
     const Color cSwitchFire  = ColorOf(Code::SwitchFire); // kind marker
     const Color cSwitchInvis = ColorOf(Code::SwitchInvis);// kind marker
 
+    const Color cCrystalSwitch = ColorOf(Code::CrystalSwitch); //Crystal switch marker
+
     const Color cBridgeID = ColorOf(Code::BridgeID); //bridge marker
 
     for (int y = 0; y < dungeonHeight; y++)
@@ -255,7 +274,13 @@ void GenerateSwitches(float baseY)
         for (int x = 0; x < dungeonWidth; x++)
         {
             Color current = dungeonPixels[y * dungeonWidth + x];
-            if (!EqualsRGB(current, cSwitch)) continue;
+            //if (!EqualsRGB(current, cSwitch)) continue;
+            bool isCrystal = EqualsRGB(current, cCrystalSwitch);
+
+            if (!EqualsRGB(current, cSwitch) && !isCrystal){
+                continue;
+            }
+
 
             const int bridgeCount = CountOrthogonalNeighborsWithColor(
                 dungeonPixels, dungeonWidth, dungeonHeight, x, y, cBridgeID
@@ -267,11 +292,24 @@ void GenerateSwitches(float baseY)
             );
 
             // ---- decode kind (default FloorPlate) ----
+
             SwitchKind kind = SwitchKind::FloorPlate;
-            if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchFire))
+
+            if (isCrystal)
+                kind = SwitchKind::CrystalSwitch;
+            else if (HasOrthogonalNeighborWithColor(
+                dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchFire))
                 kind = SwitchKind::FireballTarget;
-            else if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchInvis))
+            else if (HasOrthogonalNeighborWithColor(
+                dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchInvis))
                 kind = SwitchKind::InvisibleTrigger;
+
+
+            // SwitchKind kind = SwitchKind::FloorPlate;
+            // if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchFire))
+            //     kind = SwitchKind::FireballTarget;
+            // else if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchInvis))
+            //     kind = SwitchKind::InvisibleTrigger;
 
             SwitchTile st = {};
             st.position  = GetDungeonWorldPos(x, y, tileSize, baseY);
@@ -308,6 +346,14 @@ void GenerateSwitches(float baseY)
                 case SwitchKind::FireballTarget:
                     st.mode       = TriggerMode::OnEnter; // almost always what you want
                     st.activators = Act_Fireball;
+                    st.triggered  = false;
+                    st.isPressed  = false;
+                    break;
+
+                // Add this one
+                case SwitchKind::CrystalSwitch:
+                    st.mode       = TriggerMode::OnEnter;
+                    st.activators = Act_Lightning;
                     st.triggered  = false;
                     st.isPressed  = false;
                     break;

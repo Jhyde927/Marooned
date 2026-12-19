@@ -38,6 +38,15 @@ enum class GameState {
     Quit
 };
 
+struct LevelSnapshot
+{
+    Inventory inventory;
+    int gold = 0;
+    float health = 100.0f;
+    float mana = 100.0f;
+};
+
+
 // Globals or in a FadeController:
 enum class FadePhase { Idle, FadingOut, Swapping, FadingIn };
 
@@ -134,6 +143,9 @@ extern std::vector<Tentacle> tentacles;
 extern std::vector<Cannon> cannons;
 extern std::vector<CannonballPile> cannonballPiles;
 
+void CaptureLevelSnapshot();
+void RestoreLevelSnapshot();
+
 Character* FindEnemyById(int id);
 void ClearLevel();
 void InitLevel(LevelData& level, Camera& camera);
@@ -212,6 +224,8 @@ void FireMagicMissiles(Vector3 startPosition, Vector3 forwardDirection, Vector3 
 void DrawFrameLightGlows(const Camera3D& camera, const Texture2D& glowTexture);
 void DrawChainLightnings(const Camera3D& camera);
 void ChangeLevel(int idx);
+void RestartCurrentLevel();
+
 void DropGold(Vector3 dropPos, int count, int radius = 1);
 void FireEnemyLightning(Vector3 origin, Vector3 aimPoint, float damage, Character* caster);
 void DebugDrawEnemyHitBox();

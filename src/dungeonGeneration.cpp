@@ -535,14 +535,27 @@ Vector3 FindSpawnPoint(Color* pixels, int width, int height, float tileSize, flo
 }
 
 
-int Idx(int x, int y) { return y * dungeonWidth + x; }
-
-bool IsLava(int gx, int gy) {
-    return lavaMask[Idx(gx,gy)] != 0;
+int Idx(int x, int y)
+{
+    return y * dungeonWidth + x;
 }
 
-bool IsVoid(int gx, int gy) {
-    return voidMask[Idx(gx,gy)] != 0;
+bool IsLava(int gx, int gy)
+{
+    if (gx < 0 || gx >= dungeonWidth ||
+        gy < 0 || gy >= dungeonHeight)
+        return false;
+
+    return lavaMask[Idx(gx, gy)] != 0;
+}
+
+bool IsVoid(int gx, int gy)
+{
+    if (gx < 0 || gx >= dungeonWidth ||
+        gy < 0 || gy >= dungeonHeight)
+        return true;
+
+    return voidMask[Idx(gx, gy)] != 0;
 }
 
 static std::vector<Color> ceilingMaskRGBA;
@@ -635,6 +648,7 @@ void UpdateBridges(float dt)
                     tile.active = true;
 
                     voidMask[Idx(tile.tileX, tile.tileY)] = 0;
+                    SetTileWalkable(tile.tileX, tile.tileY, false);
                 }
             }
             else
@@ -644,6 +658,7 @@ void UpdateBridges(float dt)
 
                 tile.active = false;
                 voidMask[Idx(tile.tileX, tile.tileY)] = 255;
+                SetTileUnwalkable(tile.tileX, tile.tileY, false);
 
                 tile.position.y -= riseSpeed * dt;
 
@@ -3073,16 +3088,30 @@ void UpdateDungeonTileFlags(Player& player, float dt)
 }
 
 
-void ApplyEnemyLavaDPS(){
+void ApplyEnemyLavaDPS()
+{
     GridCoord g;
-    for (Character* enemy : enemyPtrs){
-        if (!WorldToGrid(enemy->position, g, tileSize, dungeonWidth, dungeonHeight)) return;
 
-        if (lavaMask[g.y * dungeonWidth + g.x]){
+    for (Character* enemy : enemyPtrs)
+    {
+        if (!enemy) continue;
+
+        // Flying enemies are unaffected by lava and void
+        if (enemy->type == CharacterType::Bat ||
+            enemy->type == CharacterType::Bug)
+            continue;
+
+        if (!WorldToGrid(enemy->position, g, tileSize,
+                         dungeonWidth, dungeonHeight))
+            continue;
+
+        if (IsLava(g.x, g.y))
+        {
             enemy->overLava = true;
         }
 
-        if (voidMask[g.y * dungeonWidth + g.x]) {
+        if (IsVoid(g.x, g.y))
+        {
             enemy->overVoid = true;
         }
     }
@@ -3344,10 +3373,28 @@ void DrawSwitches(){
             break;
         }
 
+        case SwitchKind::CrystalSwitch:
+        {
+            DrawModelEx(
+                R.GetModel("crystalSwitch"),
+                s.position,
+                Vector3{0, 1, 0},
+                0.0f,
+                Vector3{350, 350, 350}, // Scale
+                WHITE
+            );
+
+            DrawBoundingBox(s.box, GREEN);
+
+            break;
+        }
+
         default:
         
             break;
         }
+
+
 
     }
 }

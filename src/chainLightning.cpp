@@ -6,6 +6,7 @@
 #include "world.h"
 #include "pathfinding.h"
 #include "collisions.h"
+#include "switch_tile.h"
 
 ChainLightning::ChainLightning(Vector3 origin, Vector3 targetPoint, Character* target, float initialDamage, bool hitPlayer,  Character* caster, Color boltColor)
     : damage(initialDamage), casterToIgnore(caster), boltColor(boltColor)
@@ -81,6 +82,35 @@ void ChainLightning::Update(float deltaTime)
     }
 }
 
+static void CheckCrystalSwitches(Vector3 start, Vector3 end)
+{
+    Vector3 direction = Vector3Subtract(end, start);
+    float length = Vector3Length(direction);
+
+    if (length <= 0.001f) return;
+
+    Ray ray = { start, Vector3Normalize(direction) };
+
+    for (SwitchTile& st : switches)
+    {
+        if (st.kind != SwitchKind::CrystalSwitch)
+            continue;
+
+        if (st.triggered) continue;
+
+        RayCollision hit = GetRayCollisionBox(ray, st.box);
+
+        if (hit.hit && hit.distance <= length)
+        {
+            st.triggered = true;
+
+            ActivateSwitch(st);
+
+            TraceLog(LOG_INFO, "Crystal switch activated!");
+        }
+    }
+}
+
 void ChainLightning::AddBolt(Vector3 start, Vector3 end)
 {
     LightningBolt bolt;
@@ -90,6 +120,8 @@ void ChainLightning::AddBolt(Vector3 start, Vector3 end)
 
     GenerateBoltPoints(bolt);
     bolts.push_back(bolt);
+
+    CheckCrystalSwitches(start, end);
 
 }
 

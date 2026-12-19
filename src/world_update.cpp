@@ -69,20 +69,60 @@ void UpdateMenuState(Camera3D& camera, float deltaTime, float elapsedTime)
 
 }
 
+static bool restartingLevel = false;
+
+
+void RestartCurrentLevel()
+{
+    if (restartingLevel || isLoadingLevel) return;
+    if (gFadePhase != FadePhase::Idle) return;
+    if (!HasLoadedLevel()) return;
+
+    restartingLevel = true;
+
+    pendingLevelIndex = levelIndex;
+    StartFadeOutToLevel(pendingLevelIndex);
+}
 
 bool HandleFadeLevelSwap(Camera3D& camera)
 {
     if (gFadePhase != FadePhase::Swapping)
         return false;
 
-    SaveGame::StorePlayerData();
-    SaveGame::StoreJournalData();
-    SaveGame::DiscoverLevel(pendingLevelIndex);
-    save.levelIndex = pendingLevelIndex;
-    SaveGame::Save(save);
+    if (!restartingLevel)
+    {
+        SaveGame::StorePlayerData();
+        SaveGame::StoreJournalData();
+        SaveGame::DiscoverLevel(pendingLevelIndex);
+        save.levelIndex = pendingLevelIndex;
+        SaveGame::Save(save);
+    }
+    else //restarting current level to the state you entered it at. Reseting all potential puzzles in the process. 
+    {
+        RestoreLevelSnapshot();
 
-    //InitLevel(levels[pendingLevelIndex], camera);
+        // Reset player state
+        player.dying = false;
+        player.dead = false;
+        player.deathTimer = 0.0f;
+        player.isFallingIntoVoid = false;
+        player.overVoid = false;
+        player.overLava = false;
+        player.state = PlayerState::Normal;
+
+        // Release reference before destroying boxes
+        player.carriedBox = nullptr;
+        player.isCarrying = false;
+    }
+
     InitLevel(GetActiveLevels()[pendingLevelIndex], camera);
+
+    if (!restartingLevel)
+    {
+        CaptureLevelSnapshot();
+    }
+
+    restartingLevel = false;
     pendingLevelIndex = -1;
 
     currentGameState = GameState::Playing;
@@ -90,6 +130,28 @@ bool HandleFadeLevelSwap(Camera3D& camera)
 
     return true;
 }
+
+
+// bool HandleFadeLevelSwap(Camera3D& camera)
+// {
+//     if (gFadePhase != FadePhase::Swapping)
+//         return false;
+
+//     SaveGame::StorePlayerData();
+//     SaveGame::StoreJournalData();
+//     SaveGame::DiscoverLevel(pendingLevelIndex);
+//     save.levelIndex = pendingLevelIndex;
+//     SaveGame::Save(save);
+
+//     //InitLevel(levels[pendingLevelIndex], camera);
+//     InitLevel(GetActiveLevels()[pendingLevelIndex], camera);
+//     pendingLevelIndex = -1;
+
+//     currentGameState = GameState::Playing;
+//     gFadePhase = FadePhase::FadingIn;
+
+//     return true;
+// }
 
 void UpdateStateTransitions()
 {

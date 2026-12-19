@@ -124,6 +124,8 @@ std::vector<CannonballPile> cannonballPiles;
 std::vector<DungeonEntrance> dungeonEntrances;
 std::vector<PreviewInfo> levelPreviews;
 
+static LevelSnapshot levelSnapshot;
+
 Raft raft;
 MiniMap miniMap;
 JournalUI journalUI;
@@ -266,6 +268,22 @@ void StartCutScene(){
         CameraSystem::Get().SetMode(CamMode::Player);
     }
 
+}
+
+void CaptureLevelSnapshot()
+{
+    levelSnapshot.inventory = player.inventory;
+    levelSnapshot.gold = player.gold;
+    levelSnapshot.health = player.currentHealth;
+    levelSnapshot.mana = player.currentMana;
+}
+
+void RestoreLevelSnapshot()
+{
+    player.inventory = levelSnapshot.inventory;
+    player.gold = levelSnapshot.gold;
+    player.currentHealth = levelSnapshot.health;
+    player.currentMana = levelSnapshot.mana;
 }
 
 void ChangeLevel(int idx)
@@ -1408,7 +1426,6 @@ void DrawFrameLightGlows(const Camera3D& camera, const Texture2D& glowTexture)
 }
 
 
-
 void UpdateAggro(){
     if (GameSettings::forceGlobalAggro){
         for (Character* enemy : enemyPtrs){
@@ -1481,6 +1498,40 @@ void DrawCollectableModels(const std::vector<Collectable>& collectables)
 
 void UpdateCollectables(float deltaTime) { 
     for (size_t i = 0; i < collectables.size(); i++) {
+        Collectable& c = collectables[i];
+
+        if (isDungeon && c.type == CollectableType::Gold &&
+            !c.isSpawning && !c.isHarpooned)
+        {
+            if (!c.fallingIntoVoid)
+            {
+                Vector2 tile = WorldToImageCoords(c.position);
+
+                if (IsVoid(static_cast<int>(tile.x),
+                        static_cast<int>(tile.y)))
+                {
+                    c.fallingIntoVoid = true;
+                    c.spawnVelocityY = 0.0f;
+                }
+            }
+
+            if (c.fallingIntoVoid)
+            {
+                c.spawnVelocityY -= 1500.0f * deltaTime;
+                c.position.y += c.spawnVelocityY * deltaTime;
+                c.RebuildBoxes();
+
+                if (c.position.y < floorHeight - 1000.0f)
+                {
+                    collectables.erase(collectables.begin() + i);
+                    i--;
+                }
+
+                continue;
+            }
+        }
+
+
         collectables[i].Update(deltaTime, player.position);
 
         // Pickup logic

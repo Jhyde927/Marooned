@@ -7,3 +7,4 @@ void UpdatePlayingFrame(Camera3D& camera, Player& player, float dt, float elapse
 void UpdateMenuState(Camera3D& camera, float deltaTime, float elapsedTime);
 bool HandleFadeLevelSwap(Camera3D& camera);
 void UpdateStateTransitions();
+void RestartCurrentLevel();

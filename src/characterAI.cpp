@@ -1416,8 +1416,9 @@ void Character::UpdateBugAI(float dt)
     constexpr float maxRange = 1100.0f;
     constexpr float pathRange = 1600.0f;
     constexpr float flySpeed = 1250.0f;
-    constexpr float steeringRate = 6.0f;
+    constexpr float steeringRate = 2.0f;
     constexpr float waypointRadius = 25.0f;
+    constexpr float aggroRange = 3000.0f;
 
     attackChargeTime = 2.5f; //maybe longer. 
 
@@ -1427,7 +1428,10 @@ void Character::UpdateBugAI(float dt)
     toPlayer.y = 0.0f;
     const float distance = Vector3Length(toPlayer);
 
-    const bool hasGoal = hasLastKnownPlayerPos && !player.godMode;
+    const bool hasGoal = hasLastKnownPlayerPos &&
+                        !player.godMode &&
+                        distance < aggroRange;
+                        
     const bool usePath = hasGoal && (!canSee || distance > pathRange);
     CharacterState nextState = CharacterState::Idle;
 
@@ -1753,6 +1757,18 @@ void Character::UpdateSkeletonAI(float deltaTime, Player& player) {
 
                     ChangeState(CharacterState::Idle);
                     break;
+                }
+
+                // Stand still while waiting for a path
+                if (currentWorldPath.empty())
+                {
+                    if (rowIndex != 0)
+                        SetAnimation(0, 1, 1.0f, true);
+                }
+                else
+                {
+                    if (rowIndex != 1)
+                        RefreshAnimation();
                 }
 
                 Vector3 repel =
@@ -4000,7 +4016,21 @@ void Character::SetPathTo(const Vector3& goalWorld) {
     Vector2 start = WorldToImageCoords(position);
     Vector2 goal  = WorldToImageCoords(goalWorld);
 
-    std::vector<Vector2> tilePath = SmoothTilePath(FindPath(start, goal));
+    //std::vector<Vector2> tilePath = SmoothTilePath(FindPath(start, goal));
+    std::vector<Vector2> tilePath;
+
+    if (type == CharacterType::Bug)
+    {
+        tilePath = SmoothTilePath(
+            FindPath(walkableBat, start, goal)
+        );
+    }
+    else
+    {
+        tilePath = SmoothTilePath(
+            FindPath(start, goal)
+        );
+    }
 
     currentWorldPath.clear();
     currentWorldPath.reserve(tilePath.size());

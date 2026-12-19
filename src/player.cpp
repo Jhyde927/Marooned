@@ -1745,6 +1745,12 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
         if (player.position.y <= killY)
         {
+            if (CurrentLevelIs("bridgeTest"))
+            {
+                RestartCurrentLevel();
+                return;
+            }
+
             if (!player.dying)
             {
                 player.dying = true;
@@ -1752,6 +1758,16 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
                 player.TakeDamage(9999);
             }
         }
+
+        // if (player.position.y <= killY)
+        // {
+        //     if (!player.dying)
+        //     {
+        //         player.dying = true;
+        //         player.deathTimer = 2.0f;
+        //         player.TakeDamage(9999);
+        //     }
+        // }
 
         // Allow the player to reconnect with solid ground if they
         // have moved back over it and are close enough to its top.
