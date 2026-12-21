@@ -118,6 +118,10 @@
         "statusBar.debuggingForeground": "#ffffff",
         "tab.activeBorder": "#a58ca8",
         "editor.background": "#161619",
+
+        "editorGroupHeader.connectedTabsBackground": "#121117",
+
+        
         "panel.background": "#1b1a1e",
         "panel.border": "#38333f",
         "panelTitle.activeBorder": "#a58ca8",
@@ -129,6 +133,7 @@
         "titleBar.inactiveBackground": "#100e12",
         "titleBar.activeForeground": "#c9c2ce",
         "titleBar.inactiveForeground": "#817987",
+
 
         
 

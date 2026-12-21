@@ -272,6 +272,9 @@ void MiniMap::Draw(int screenX, int screenY, Player& player) const
                 continue;
             }
 
+            // Hide retracted bridge tiles
+            if (voidMask[idx] != 0) continue;
+
             // --- 1) Draw this tile's part of the minimap texture ---
 
             Rectangle src = {

@@ -509,6 +509,7 @@ void SoundManager::LoadSounds() {
     SoundManager::GetInstance().LoadSound("overHealth",     "assets/sounds/healthUp.ogg");
     SoundManager::GetInstance().LoadSound("CannonShot",     "assets/sounds/CannonShot.ogg");
     SoundManager::GetInstance().LoadSound("tentacleSlam",   "assets/sounds/tentacleSlam.ogg");
+    SoundManager::GetInstance().LoadSound("floorWoosh",     "assets/sounds/floorWoosh.ogg");
 
     //UI
     SoundManager::GetInstance().LoadSound("cashRegister",   "assets/sounds/cashRegister.ogg");

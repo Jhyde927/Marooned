@@ -13,18 +13,19 @@ namespace JournalData
         FoundRuins       = 2,
         FoundBlunderbuss = 3,
         DeeperStill      = 4,
-        FoundHarpoon     = 5,
-        Resurface        = 6, //found raft body
-        DoubleShot       = 7,
-        RaftMast         = 8,
-        River            = 9,
-        FoundStaff       = 10,
-        FoundIce         = 11,
-        FoundMissile     = 12, 
-        RaftSail         = 13,
+        FoundHarpoon     = 5, //unlocked in shop
+        ShopLevel        = 6,
+        Resurface        = 7, //found raft body
+        DoubleShot       = 8,
+        RaftMast         = 9,
+        River            = 10,
+        FoundStaff       = 11,
+        FoundIce         = 12,
+        FoundMissile     = 13, 
+        RaftSail         = 14,
     
 
-        Count            = 14
+        Count            = 15
     };
 
     enum class CreatureEntryID

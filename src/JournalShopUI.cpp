@@ -199,6 +199,12 @@ void JournalShopUI::Update()
         return;
     }
 
+    if (IsKeyPressed(KEY_J))
+    {
+        Close();
+        return;
+    }
+
     if (IsKeyPressed(KEY_Q) && selectedIndex > 0)
     {
         SoundManager::GetInstance().Play("pageTurn");

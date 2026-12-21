@@ -199,9 +199,6 @@ constexpr Color ColorOf(Code c) {
         case Code::BridgeID:               return Make(190, 80, 110);
         case Code::BridgeStart:            return Make(255, 195, 65);
         case Code::CrystalSwitch:          return Make(138, 43, 226);
-        
-        
-
 
     }
     // Fallback (should not happen)

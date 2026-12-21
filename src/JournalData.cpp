@@ -60,6 +60,14 @@ namespace JournalData
                 "I could pull enemies toward me, or pull myself toward grapple points! "
             },
 
+            {
+                JournalEntryID::ShopLevel,
+                "Arcane Shop",
+                "The portal spat me out in this strange place "
+                "A skeletal shop keeper is selling magical wares "
+                "Spend Gold on various upgrades "
+            },
+
             //return to surface
             {
                 JournalEntryID::Resurface, //find first raft piece, raft body

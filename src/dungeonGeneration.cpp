@@ -617,7 +617,9 @@ void UpdateBridges(float dt)
 {
     const float riseSpeed = 1500.0f;
     const float retractDelay = 1.5f;
-  
+    const float soundRange = 5000.0f;
+    const float soundLeadTime = 0.2f;
+    const float buildDelayMultiplier = 0.7f;
 
     for (Bridge& bridge : bridges)
     {
@@ -629,7 +631,12 @@ void UpdateBridges(float dt)
                 ? tile.delay
                 : (bridge.tiles.size() - 1) * bridge.tileDelay - tile.delay;
 
-            if (!bridge.activated)
+            // Build rapidly, retract at normal speed
+            if (bridge.activated)
+            {
+                delay *= buildDelayMultiplier;
+            }
+            else
             {
                 delay += retractDelay;
             }
@@ -640,8 +647,31 @@ void UpdateBridges(float dt)
             {
                 if (tile.active) continue;
 
+                float previousY = tile.position.y;
+
                 tile.position.y += riseSpeed * dt;
 
+                // Play whoosh before reaching floor height
+                float soundY = floorHeight - riseSpeed * soundLeadTime;
+
+                if (previousY < soundY && tile.position.y >= soundY)
+                {
+                    Vector3 soundPos = {
+                        tile.position.x,
+                        floorHeight,
+                        tile.position.z
+                    };
+
+                    SoundManager::GetInstance().StartPositionalSound(
+                        "floorWoosh",
+                        soundPos,
+                        player.position,
+                        player.lookForward,
+                        soundRange
+                    );
+                }
+
+                // Tile has reached floor height
                 if (tile.position.y >= floorHeight)
                 {
                     tile.position.y = floorHeight;
@@ -656,10 +686,24 @@ void UpdateBridges(float dt)
                 if (tile.position.y <= floorHeight - 1000.0f)
                     continue;
 
-                tile.active = false;
-                voidMask[Idx(tile.tileX, tile.tileY)] = 255;
-                SetTileUnwalkable(tile.tileX, tile.tileY, false);
+                // Play whoosh once when retraction begins
+                if (tile.active)
+                {
+                    SoundManager::GetInstance().StartPositionalSound(
+                        "floorWoosh",
+                        tile.position,
+                        player.position,
+                        player.lookForward,
+                        soundRange
+                    );
 
+                    tile.active = false;
+
+                    voidMask[Idx(tile.tileX, tile.tileY)] = 255;
+                    SetTileUnwalkable(tile.tileX, tile.tileY, false);
+                }
+
+                // Lower the tile
                 tile.position.y -= riseSpeed * dt;
 
                 if (tile.position.y < floorHeight - 1000.0f)
@@ -2454,7 +2498,7 @@ void GenerateShopKeeper(){
                     400,
                     400,
                     0.5,
-                    0.0f
+                    180.0f
                 );
 
                 gNPCs.push_back(shopKeeper);
@@ -3384,7 +3428,7 @@ void DrawSwitches(){
                 WHITE
             );
 
-            DrawBoundingBox(s.box, GREEN);
+            //DrawBoundingBox(s.box, GREEN);
 
             break;
         }

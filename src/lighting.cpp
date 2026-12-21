@@ -10,6 +10,7 @@
 #include "dungeonColors.h"
 #include "ui.h"
 #include "game_settings.h"
+#include "switch_tile.h"
 
 using namespace dungeonColors;
 
@@ -307,6 +308,43 @@ void GatherFrameLights() {
 
         frameLights.push_back(s);
         
+    }
+
+
+    // Crystal switches
+    for (const SwitchTile& st : switches)
+    {
+        if (st.kind != SwitchKind::CrystalSwitch) continue;
+
+        LightSample s;
+
+        s.pos = st.position;
+        s.pos.y += 150.0f;
+
+        if (st.triggered)
+        {
+            // Powered - bright sky blue
+            s.color = { 0.4f, 0.75f, 1.0f };
+            s.range = 500.0f;
+            s.intensity = 1.5f;
+
+            s.glowRadius = 60.0f;
+            s.glowIntensity = 1.0f;
+        }
+        else
+        {
+            // Dormant - subtle pulsing violet
+            float pulse = (sinf(GetTime() * 2.5f) + 1.0f) * 0.5f;
+
+            s.color = { 0.65f, 0.2f, 1.0f };
+            s.range = 300.0f;
+            s.intensity = 0.1f + pulse * 0.3f;
+
+            s.glowRadius = 30.0f + pulse * 20.0f;
+            s.glowIntensity = 0.1f + pulse * 0.4f;
+        }
+
+        frameLights.push_back(s);
     }
 
 }

@@ -96,17 +96,20 @@ static void CheckCrystalSwitches(Vector3 start, Vector3 end)
         if (st.kind != SwitchKind::CrystalSwitch)
             continue;
 
-        if (st.triggered) continue;
-
         RayCollision hit = GetRayCollisionBox(ray, st.box);
 
         if (hit.hit && hit.distance <= length)
         {
-            st.triggered = true;
+            st.triggered = !st.triggered;
 
-            ActivateSwitch(st);
-
-            TraceLog(LOG_INFO, "Crystal switch activated!");
+            if (st.triggered)
+            {
+                ActivateSwitch(st);
+            }
+            else
+            {
+                DeactivateSwitch(st);
+            }
         }
     }
 }

@@ -358,6 +358,8 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("manaPotion",         "assets/sprites/manaPotion.png");
     R.LoadTexture("fireIcon",           "assets/sprites/fireIcon.png");
     R.LoadTexture("iceIcon",            "assets/sprites/iceIcon.png");
+    R.LoadTexture("boltIcon",           "assets/sprites/boltIcon.png");
+    R.LoadTexture("missileIcon",        "assets/sprites/missileIcon.png");
     R.LoadTexture("shadowTex",          "assets/textures/shadow_decal.png");
     R.LoadTexture("ghostSheet",         "assets/sprites/ghostSheet.png");
     R.LoadTexture("magicAttackSheet",   "assets/sprites/magicAttackSheet.png");
@@ -425,7 +427,8 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("shopIceball",        "assets/sprites/shopIceball.png");
     R.LoadTexture("shopMissile",        "assets/sprites/shopMissile.png");
     R.LoadTexture("shopLightning",      "assets/sprites/shopLightning.png");
-    R.LoadTexture("shopKeeperSheet",     "assets/sprites/shopKeeperSheet.png");
+    R.LoadTexture("shopKeeperSheet",    "assets/sprites/shopKeeperSheet.png");
+
 
     R.LoadTexture("raftMast", "assets/sprites/raftMast.png");
     R.LoadTexture("raftBody", "assets/sprites/raftBody.png");
@@ -433,9 +436,8 @@ void ResourceManager::LoadAllResources() {
 
     // Models (registering with string keys)
     R.LoadModel("palmTree",               "assets/Models/bigPalmTree.glb");
-
     R.LoadModel("palmTreeInstanced", "assets/Models/bigPalmTree.glb");
-     R.LoadModel("bushInstanced",    "assets/Models/grass(stripped).glb");
+    R.LoadModel("bushInstanced",    "assets/Models/grass(stripped).glb");
 
     R.LoadModel("palm2",                  "assets/Models/smallPalmTree.glb");
     R.LoadModel("bush",                   "assets/Models/grass(stripped).glb");
@@ -664,6 +666,7 @@ void ResourceManager::SetLightingShaderValues()
     Model& cannonballs   = R.GetModel("cannonBalls");
     Model& shopDoor      = R.GetModel("shopDoorWay");
     Model& lampModel     = R.GetModel("lampModel");
+    Model& crystalSwitch = R.GetModel("crystalSwitch");
 
     //apply texture to cratePile. Find a better place for this. 
     Texture2D crateTex = R.GetTexture("cratePile");
@@ -691,6 +694,7 @@ void ResourceManager::SetLightingShaderValues()
     for (int i = 0; i < cannonballs.materialCount;   ++i) cannonballs.materials[i].shader   = lightingShader;
     for (int i = 0; i < shopDoor.materialCount;   ++i) shopDoor.materials[i].shader   = lightingShader;
     for (int i = 0; i < lampModel.materialCount;   ++i) lampModel.materials[i].shader   = lightingShader;
+    for (int i = 0; i < crystalSwitch.materialCount;   ++i) crystalSwitch.materials[i].shader   = lightingShader;
 
     // Bind the lightmap texture to EMISSION slot for each model material
     auto setLightmap = [&](Model& m){
@@ -730,6 +734,7 @@ void ResourceManager::SetLightingShaderValues()
     setLightmap(cannonballs);
     setLightmap(shopDoor);
     setLightmap(lampModel);
+    setLightmap(crystalSwitch);
 
 
     // Per-level uniforms for lighting shader

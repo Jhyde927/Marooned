@@ -327,8 +327,11 @@ static bool TryStartExitPortalTransition()
     {
         int shopExitLevelIndex;
 
-        if (CurrentLevelIs("Dungeon3"))
+        if (CurrentLevelIs("Dungeon3")){
+            JournalData::Progress::DiscoverJournalEntry(JournalData::JournalEntryID::ShopLevel);
             shopExitLevelIndex = 0; //middleisland
+        }
+
         else if (CurrentLevelIs("Dungeon7"))
             shopExitLevelIndex = 8; //river
         else if (CurrentLevelIs("Dungeon9"))

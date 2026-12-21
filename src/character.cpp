@@ -433,7 +433,11 @@ void Character::TakeDamage(int amount) {
         isDead = true;
         deathTimer = 0.0f;
 
-        if (type == CharacterType::GiantSpider && levelIndex == 7) OpenEventLockedDoors(); //open boss door when spider dies. abstract this 
+        if (type == CharacterType::GiantSpider && levelIndex == 7){
+            OpenEventLockedDoors(); //open boss door when spider dies. 
+            JournalData::Progress::DiscoverJournalEntry(JournalData::JournalEntryID::RaftMast);
+            raft.AddMast(); //automatically give the mast upon spider death. 
+        } 
 
         if (type == CharacterType::Ghost) SetAnimation(1, 7, 0.2);
 

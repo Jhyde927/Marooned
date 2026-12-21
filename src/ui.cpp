@@ -349,6 +349,10 @@ void DrawMagicIcon(){
         currentTexture = R.GetTexture("fireIcon");
     } else if (magicStaff.magicType == MagicType::Iceball) {
         currentTexture = R.GetTexture("iceIcon");
+    }else if (magicStaff.magicType == MagicType::MagicMissile) {
+        currentTexture = R.GetTexture("missileIcon");
+    }else if (magicStaff.magicType == MagicType::ChainLightning){
+        currentTexture = R.GetTexture("boltIcon");
     }
 
     int targetSize = 32;

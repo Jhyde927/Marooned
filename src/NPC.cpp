@@ -214,29 +214,6 @@ static Facing3 GetFacing3Way(
     return showFront ? Facing3::Front : Facing3::Back;
 }
 
-// static Facing3 GetFacing3Way(const Vector3& npcPos, float npcYawDeg, const Vector3& viewerPos)
-// {
-//     float yaw = npcYawDeg * DEG2RAD;
-//     Vector3 forward = { sinf(yaw), 0.0f, cosf(yaw) };
-
-//     Vector3 toViewer = Vector3Subtract(viewerPos, npcPos);
-//     toViewer.y = 0.0f;
-
-//     float lenSq = Vector3DotProduct(toViewer, toViewer);
-//     if (lenSq < 0.0001f)
-//         return Facing3::Front; // arbitrary when on top of NPC
-
-//     toViewer = Vector3Scale(toViewer, 1.0f / sqrtf(lenSq));
-
-//     float d = Vector3DotProduct(forward, toViewer); // [-1..1]
-
-//     bool showFront = (d > 0.0f);
-
-//     const float SIDE_THRESH = 0.35f;  // tune: bigger = more "side" time
-//     if (fabsf(d) <= SIDE_THRESH) return Facing3::Side;
-//     return (d > 0.0f) ? Facing3::Front : Facing3::Back;
-// }
-
 void NPC::UpdateShopKeeperPatrol(float dt)
 {
     if (navHasPath)

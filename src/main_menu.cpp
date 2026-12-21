@@ -11,7 +11,22 @@
 
 void CycleDiscoveredLevel(int& levelIndex, int direction, int levelsCount)
 {
-    // Remove invalid saved indices, or simply ignore them here.
+    if (levelsCount <= 0) return;
+
+    // All custom levels are immediately available.
+    if (GameSettings::useMods)
+    {
+        levelIndex += direction;
+
+        if (levelIndex < 0)
+            levelIndex = levelsCount - 1;
+        else if (levelIndex >= levelsCount)
+            levelIndex = 0;
+
+        return;
+    }
+
+    // Existing campaign logic continues here.
     std::vector<int> availableLevels;
 
     for (int index : save.discoveredLevels)
