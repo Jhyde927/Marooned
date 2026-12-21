@@ -19,6 +19,7 @@
 #include "JournalUI.h"
 #include "saveGame.h"
 #include "shopPortals.h"
+#include "elevator.h"
 
 
 
@@ -205,6 +206,7 @@ static void UpdateGameplaySystems(Camera3D& camera, Player& player, float dt)
     SpawnManager::Update(dt);
     UpdateDungeonChests();
     UpdateBridges(dt);
+    UpdateElevators(dt);
     raft.Update(player, dt);
     UpdateDoorDelayedActions(dt);
     UpdateSpiderEggs(dt, player.position);

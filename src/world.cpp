@@ -79,6 +79,7 @@ int selectedOption = 0;
 float floorHeight = 100; //100
 float wallHeight = 270;
 float dungeonEnemyHeight = 180.0f;
+float elevationHeight = 800.0f;
 float ElapsedTime = 0.0f;
 bool debugInfo = false;
 bool isLoadingLevel = false;
@@ -446,7 +447,9 @@ void InitLevel(LevelData& level, Camera& camera) {
         UpdateLoadingScreen(.10, "Generating Floors");
         GenerateFloorTiles(floorHeight);
         GenerateBridges();
-        //ShaderSetup::InitBloomShader(R.GetShader("bloomShader"), ShaderSetup::gBloom);
+        GenerateElevators();
+        GenerateSwitches(floorHeight);
+        ResolveBridgeSwitches();
 
         UpdateCeilingMaskTextureFromCPU();  // uploads ceilingMask to GPU once
         UpdateLoadingScreen(.25, "Generating walls");
@@ -464,7 +467,7 @@ void InitLevel(LevelData& level, Camera& camera) {
         GenerateLaunchers(floorHeight);
         GenerateSpiderWebs(floorHeight);
         GenerateChests(floorHeight);
-        GenerateSwitches(floorHeight);
+
         GeneratePotions(floorHeight);
         GeneratePowerUps(floorHeight);
         GenerateHarpoon(floorHeight);
@@ -1913,6 +1916,82 @@ void InitTextureSettings(){
 
 }
 
+static const Character* GetNearestEnemy(
+    Vector3 position,
+    float maxDistance = 3000.0f)
+{
+    const Character* nearestEnemy = nullptr;
+    float nearestDistSq = maxDistance * maxDistance;
+
+    Vector2 pTile = WorldToTile(position);
+
+    for (const Character* enemy : enemyPtrs)
+    {
+        if (!enemy || enemy->isDead)
+            continue;
+
+        float distSq = Vector3DistanceSqr(position, enemy->position);
+
+        if (distSq >= nearestDistSq)
+            continue;
+
+        if (isDungeon)
+        {
+            Vector2 eTile = WorldToTile(enemy->position);
+
+            if (!DDAHasLineOfSight(pTile, eTile))
+                continue;
+        }
+
+        nearestDistSq = distSq;
+        nearestEnemy = enemy;
+    }
+
+    return nearestEnemy;
+}
+
+static const char* CharacterStateToString(CharacterState state)
+{
+    switch (state)
+    {
+        case CharacterState::Idle:        return "Idle";
+        case CharacterState::Chase:       return "Chase";
+        case CharacterState::Attack:      return "Attack";
+        case CharacterState::RunAway:     return "RunAway";
+        case CharacterState::Freeze:      return "Freeze";
+        case CharacterState::Stagger:     return "Stagger";
+        case CharacterState::Reposition:  return "Reposition";
+        case CharacterState::Patrol:      return "Patrol";
+        case CharacterState::MeleeAttack: return "MeleeAttack";
+        case CharacterState::Harpooned:   return "Harpooned";
+        case CharacterState::Shamble:     return "Shamble";
+        case CharacterState::Death:       return "Death";
+        //case CharacterState::WaitForPath: return "WaitForPath";
+        default:                          return "Unknown";
+    }
+}
+
+static const char* CharacterTypeToString(CharacterType type)
+{
+    switch (type)
+    {
+        case CharacterType::Raptor:      return "Raptor";
+        case CharacterType::Skeleton:    return "Skeleton";
+        case CharacterType::Pirate:      return "Pirate";
+        case CharacterType::Spider:      return "Spider";
+        case CharacterType::Ghost:       return "Ghost";
+        case CharacterType::Trex:        return "T-Rex";
+        case CharacterType::GiantSpider: return "GiantSpider";
+        case CharacterType::Pterodactyl: return "Pterodactyl";
+        case CharacterType::Wizard:      return "Wizard";
+        case CharacterType::Bat:         return "Bat";
+        case CharacterType::Bug:         return "Bug";
+        case CharacterType::Zombie:      return "Zombie";
+        case CharacterType::Captain:     return "Captain";
+        default:                         return "Unknown";
+    }
+}
+
 void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     CamMode mode = CameraSystem::Get().GetMode(); 
     int freeCam = (mode == CamMode::Free) ? true : false;
@@ -1942,6 +2021,16 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.lightmapHeight = gDynamic.tex.height;
     overlayInfo.skyTransition = ShaderSetup::gSky.skyTransition;
     overlayInfo.activeEnemies = enemyPtrs.size();
+
+    // Nearest living enemy
+    const Character* nearest = GetNearestEnemy(player.position);
+    overlayInfo.nearestEnemy = nearest
+        ? CharacterTypeToString(nearest->type)
+        : "None";
+    overlayInfo.enemyState = nearest
+        ? CharacterStateToString(nearest->state)
+        : "None";
+
     overlayInfo.activeBullets = activeBullets.size();
     overlayInfo.maxParticles = particleSystem.GetMaxParticleCount();
     overlayInfo.activeParticles = particleSystem.GetActiveParticleCount();

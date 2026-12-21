@@ -45,6 +45,7 @@ struct SwitchTile {
     float delay = 0.0f;
 
     int bridgeIndex = -1;
+    int bridgeID = 0;
 
     //lightning switch
     float chargeTimer = 0.0f;
@@ -58,3 +59,5 @@ bool IsSwitchPressed(const SwitchTile& st, const Player& player, const std::vect
 void DeactivateSwitch(const SwitchTile& st);
 void ActivateSwitch(const SwitchTile& st);
 void GenerateSwitches(float baseY);
+
+int GetBridgeID(const Color* pixels, int width, int height, int x, int y, Color markerColor);

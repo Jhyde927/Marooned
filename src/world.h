@@ -87,6 +87,7 @@ extern float waterHeightY;
 extern float ceilingHeight;
 extern bool switchFromMenu;
 extern float tileSize;
+extern float elevationHeight;
 
 extern float menuDrawDist;
 

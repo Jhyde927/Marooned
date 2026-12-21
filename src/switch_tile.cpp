@@ -44,6 +44,47 @@ static bool HasOrthogonalNeighborWithColor( //look for the fireswitch pixel
     return false;
 }
 
+// Bridge ID encoding using diagonal neighbors.
+//
+// Top left     = 2     Top right    = 1
+// Bottom left  = 8     Bottom right = 4
+//
+// Add occupied corner values together.
+// 0 = unassigned
+// 1-15 = valid bridge IDs
+//
+// Switches use BridgeID markers.
+// Bridge anchors use BridgeIDVoid markers.
+
+int GetBridgeID(
+    const Color* pixels,
+    int width,
+    int height,
+    int x,
+    int y,
+    Color markerColor)
+{
+    int id = 0;
+
+    auto HasMarker = [&](int nx, int ny)
+    {
+        if (nx < 0 || nx >= width ||
+            ny < 0 || ny >= height)
+            return false;
+
+        Color pixel = pixels[ny * width + nx];
+
+        return pixel.a != 0 && EqualsRGB(pixel, markerColor);
+    };
+
+    if (HasMarker(x + 1, y - 1)) id += 1; // Top right
+    if (HasMarker(x - 1, y - 1)) id += 2; // Top left
+    if (HasMarker(x + 1, y + 1)) id += 4; // Bottom right
+    if (HasMarker(x - 1, y + 1)) id += 8; // Bottom left
+
+    return id;
+}
+
 
 
 static int CountOrthogonalNeighborsWithColor(//determine the locktype of the switch. 0 neighbors = gold, 1 = silver, 2 = skeleton 
@@ -212,7 +253,7 @@ void ActivateSwitch(const SwitchTile& st)
           << " Bridge count: " << bridges.size()
           << "\n";
 
-          
+
     if (st.bridgeIndex >= 0 &&
         st.bridgeIndex < static_cast<int>(bridges.size()))
     {
@@ -281,10 +322,14 @@ void GenerateSwitches(float baseY)
                 continue;
             }
 
-
-            const int bridgeCount = CountOrthogonalNeighborsWithColor(
+            const int bridgeID = GetBridgeID(
                 dungeonPixels, dungeonWidth, dungeonHeight, x, y, cBridgeID
             );
+
+
+            // const int bridgeCount = CountOrthogonalNeighborsWithColor(
+            //     dungeonPixels, dungeonWidth, dungeonHeight, x, y, cBridgeID
+            // );
 
             // ---- decode lock routing ----
             const int idCount = CountOrthogonalNeighborsWithColor(
@@ -305,22 +350,20 @@ void GenerateSwitches(float baseY)
                 kind = SwitchKind::InvisibleTrigger;
 
 
-            // SwitchKind kind = SwitchKind::FloorPlate;
-            // if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchFire))
-            //     kind = SwitchKind::FireballTarget;
-            // else if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, cSwitchInvis))
-            //     kind = SwitchKind::InvisibleTrigger;
-
             SwitchTile st = {};
             st.position  = GetDungeonWorldPos(x, y, tileSize, baseY);
             //st.lockType  = LockTypeFromSwitchNeighborCount(idCount);
-            if (bridgeCount > 0)
+
+            if (bridgeID > 0)
             {
-                st.bridgeIndex = bridgeCount - 1;
+                st.bridgeID = bridgeID;
+                st.bridgeIndex = -1; // Resolved after bridge generation
                 st.lockType = LockType::None;
             }
             else
             {
+                st.bridgeID = 0;
+                st.bridgeIndex = -1;
                 st.lockType = LockTypeFromSwitchNeighborCount(idCount);
             }
 
@@ -361,6 +404,12 @@ void GenerateSwitches(float baseY)
 
             // ---- collider shape depends on kind ----
             st.box = MakeSwitchBox(st.position, st.kind, tileSize);
+
+            TraceLog(LOG_INFO,
+                "Switch at (%i, %i) | Bridge ID: %i | Kind: %i",
+                x, y,
+                st.bridgeID,
+                static_cast<int>(st.kind));
 
             switches.push_back(st);
         }

@@ -99,6 +99,13 @@ enum class Code {
     BridgeID,                 // (190, 80, 110) Dusty Rose
     BridgeStart,              // (255, 195, 65) Honey Amber
     CrystalSwitch,            // (138, 43, 226) Blue Violet
+
+    ElevatedFloor,            // (60, 160, 160) Dark Teal
+    ElevatedBridge,           // (0, 235, 210) Bright turquoise
+    Elevator,                 // ((160, 255, 235) Pale mint
+
+    BridgeAnchor,   // (255, 120, 40) Orange
+    BridgeIDVoid,   // (95, 40, 55) Dark Rose
 };
 
 // Exact RGB constructors (raylib Color channels are unsigned char)
@@ -198,7 +205,17 @@ constexpr Color ColorOf(Code c) {
         case Code::BridgeTile:             return Make(255, 180, 0); //dynamic floor tiles
         case Code::BridgeID:               return Make(190, 80, 110);
         case Code::BridgeStart:            return Make(255, 195, 65);
+        case Code::BridgeAnchor:           return Make(255, 120, 40);
+        case Code::BridgeIDVoid:           return Make(95, 40, 55);
+
         case Code::CrystalSwitch:          return Make(138, 43, 226);
+
+        case Code::ElevatedFloor:      return Make(60, 160, 160);
+        case Code::ElevatedBridge:     return Make(0, 235, 210);
+        case Code::Elevator:           return Make(160, 255, 235);
+
+
+
 
     }
     // Fallback (should not happen)

@@ -88,7 +88,7 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     const float titleFontSize = 20.0f * scale;
 
     const int columns = 2;
-    const int rowsPerColumn = 12;
+    const int rowsPerColumn = 13;
 
     const int panelW = static_cast<int>(575 * scale); // was 720
     const int panelX = screenW - panelW - static_cast<int>(20 * scale) + static_cast<int>(1 * scale);
@@ -233,6 +233,8 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     DrawRow("Dynamic L", TextFormat("%d", info.dynamicLights));
     DrawRow("Lightmap", TextFormat("%d x %d", info.lightmapWidth, info.lightmapHeight));
     DrawRow("Enemies", TextFormat("%d", info.activeEnemies));
+    DrawRow("Nearest", info.nearestEnemy);
+    DrawRow("State", info.enemyState);
     DrawRow("Bullets", TextFormat("%d", info.activeBullets));
 
     DrawRow("Particles", TextFormat("%d", info.activeParticles));

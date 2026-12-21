@@ -4,6 +4,8 @@
 
 std::vector<Bridge> bridges;
 
+
+
 void SetBridgeActivated(Bridge& bridge, bool activated)
 {
     if (bridge.activated == activated) return;
@@ -20,6 +22,8 @@ std::vector<Vector2> FindConnectedBridgeTiles(
     int height,
     Color bridgeColor,
     Color bridgeStartColor,
+    Color elevatedBridgeColor,
+    Color bridgeAnchorColor,
     std::vector<bool>& visited)
 {
     std::vector<Vector2> connectedTiles;
@@ -66,9 +70,12 @@ std::vector<Vector2> FindConnectedBridgeTiles(
 
                 Color pixel = pixels[index];
 
-                // Both colors belong to the bridge
-                if (!MatchesColor(pixel, bridgeColor) &&
-                    !MatchesColor(pixel, bridgeStartColor))
+                // All four colors belong to the bridge
+                if (pixel.a == 0 ||
+                    (!MatchesColor(pixel, bridgeColor) &&
+                    !MatchesColor(pixel, bridgeStartColor) &&
+                    !MatchesColor(pixel, elevatedBridgeColor) &&
+                    !MatchesColor(pixel, bridgeAnchorColor)))
                     continue;
 
                 visited[index] = true;

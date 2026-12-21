@@ -14,6 +14,8 @@ struct DebugOverlayInfo {
     int levelIndex = 0;
     const char* levelName = "None";
     int activeEnemies;
+    const char* nearestEnemy = "None";
+    const char* enemyState = "None";
     int activeBullets;
     int maxParticles;
     int activeParticles;

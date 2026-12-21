@@ -26,6 +26,7 @@
 #include "dungeonInstancing.h"
 #include "load_timer.h"
 #include "shopPortals.h"
+#include "elevator.h"
 
 
 Texture2D ceilingVoidMaskTex;
@@ -33,6 +34,8 @@ Texture2D ceilingMaskTex;
 std::vector<uint8_t> voidMask;
 std::vector<uint8_t> ceilingMask; 
 std::vector<uint8_t> lavaMask; // width*height, 1 = lava, 0 = not
+std::vector<unsigned char> elevatedMask; //
+std::vector<int> elevatorMask;
 // 1 = ship wall/hull tile, 0 = not hull
 std::vector<uint8_t> shipWallMask;
 
@@ -557,6 +560,28 @@ bool IsVoid(int gx, int gy)
 
     return voidMask[Idx(gx, gy)] != 0;
 }
+float GetDungeonFloorHeight(float imageX, float imageY)
+{
+    if (imageX < 0 || imageX >= dungeonWidth ||
+        imageY < 0 || imageY >= dungeonHeight)
+        return floorHeight;
+
+    int x = static_cast<int>(imageX);
+    int y = static_cast<int>(imageY);
+
+    int index = Idx(x, y);
+
+    // Moving elevator
+    int elevatorIndex = elevatorMask[index];
+
+    if (elevatorIndex != -1)
+    {
+        return elevators[elevatorIndex].position.y;
+    }
+
+    // Stationary floor
+    return floorHeight + elevationHeight * elevatedMask[index];
+}
 
 static std::vector<Color> ceilingMaskRGBA;
 
@@ -651,14 +676,14 @@ void UpdateBridges(float dt)
 
                 tile.position.y += riseSpeed * dt;
 
-                // Play whoosh before reaching floor height
-                float soundY = floorHeight - riseSpeed * soundLeadTime;
+                // Play whoosh before reaching target height
+                float soundY = tile.targetY - riseSpeed * soundLeadTime;
 
                 if (previousY < soundY && tile.position.y >= soundY)
                 {
                     Vector3 soundPos = {
                         tile.position.x,
-                        floorHeight,
+                        tile.targetY,
                         tile.position.z
                     };
 
@@ -671,10 +696,10 @@ void UpdateBridges(float dt)
                     );
                 }
 
-                // Tile has reached floor height
-                if (tile.position.y >= floorHeight)
+                // Tile has reached target height
+                if (tile.position.y >= tile.targetY)
                 {
-                    tile.position.y = floorHeight;
+                    tile.position.y = tile.targetY;
                     tile.active = true;
 
                     voidMask[Idx(tile.tileX, tile.tileY)] = 0;
@@ -717,7 +742,7 @@ void UpdateBridges(float dt)
 
             src.position = tile.position;
 
-            // Hide bridge tiles lower than 900 units
+            // Hide bridge tiles 900 units below target height
             if (tile.position.y < floorHeight - 900.0f)
             {
                 src.transform = MatrixScale(0.0f, 0.0f, 0.0f);
@@ -748,11 +773,12 @@ void GenerateBridges()
 
             Color current = dungeonPixels[index];
 
-            // if (!EqualsRGB(current, ColorOf(Code::BridgeTile)))
-            //     continue;
+            if (current.a == 0) continue;
 
             if (!EqualsRGB(current, ColorOf(Code::BridgeTile)) &&
-                !EqualsRGB(current, ColorOf(Code::BridgeStart)))
+                !EqualsRGB(current, ColorOf(Code::BridgeStart)) &&
+                !EqualsRGB(current, ColorOf(Code::ElevatedBridge)) &&
+                !EqualsRGB(current, ColorOf(Code::BridgeAnchor)))
                 continue;
 
             // Find all connected bridge tiles
@@ -764,12 +790,72 @@ void GenerateBridges()
                     dungeonHeight,
                     ColorOf(Code::BridgeTile),
                     ColorOf(Code::BridgeStart),
+                    ColorOf(Code::ElevatedBridge),
+                    ColorOf(Code::BridgeAnchor),
                     visited
                 );
 
             Bridge bridge;
-            bridge.tileDelay = 0.25f; //testing
+            bridge.tileDelay = 0.25f;
+            bridge.id = 0;
 
+            int bridgeElevation = 0;
+            bool foundAnchor = false;
+
+            // Determine elevation and bridge ID
+            for (Vector2 coord : connectedTiles)
+            {
+                int tx = static_cast<int>(coord.x);
+                int ty = static_cast<int>(coord.y);
+
+                int idx = Idx(tx, ty);
+
+                // Entire bridge inherits elevation
+                if (elevatedMask[idx] > 0)
+                {
+                    bridgeElevation = elevatedMask[idx];
+                }
+
+                // Decode corner markers around bridge anchor
+                if (EqualsRGB(dungeonPixels[idx],
+                              ColorOf(Code::BridgeAnchor)))
+                {
+                    if (foundAnchor)
+                    {
+                        TraceLog(LOG_WARNING,
+                            "Multiple bridge anchors at (%i, %i)",
+                            tx, ty);
+                        continue;
+                    }
+
+                    foundAnchor = true;
+
+                    bridge.id = GetBridgeID(
+                        dungeonPixels,
+                        dungeonWidth,
+                        dungeonHeight,
+                        tx, ty,
+                        ColorOf(Code::BridgeIDVoid)
+                    );
+                }
+            }
+
+            // Warn about duplicate bridge IDs
+            if (bridge.id != 0)
+            {
+                for (const Bridge& existing : bridges)
+                {
+                    if (existing.id == bridge.id)
+                    {
+                        TraceLog(LOG_WARNING,
+                            "Duplicate bridge ID %i",
+                            bridge.id);
+                        break;
+                    }
+                }
+            }
+
+            // Generate individual bridge tiles
             for (Vector2 coord : connectedTiles)
             {
                 BridgeTile tile;
@@ -777,14 +863,26 @@ void GenerateBridges()
                 tile.tileX = static_cast<int>(coord.x);
                 tile.tileY = static_cast<int>(coord.y);
 
+                // All tiles inherit the bridge elevation,
+                // including BridgeStart and BridgeAnchor.
+                elevatedMask[Idx(tile.tileX, tile.tileY)] =
+                    bridgeElevation;
+
+                tile.targetY =
+                    floorHeight + elevationHeight * bridgeElevation;
+
+                // All bridges originate in the depths of the void
                 tile.position = GetDungeonWorldPos(
-                    tile.tileX, tile.tileY,
-                    tileSize, floorHeight - 1000.0f
+                    tile.tileX,
+                    tile.tileY,
+                    tileSize,
+                    floorHeight - 1000.0f
                 );
 
                 tile.delay = bridge.tiles.size() * bridge.tileDelay;
 
-                tile.instanceIndex = gDungeonInstanceSources.size();
+                tile.instanceIndex =
+                    static_cast<int>(gDungeonInstanceSources.size());
 
                 AddFloorInstanceSource(
                     tile.position, FloorType::Normal
@@ -797,7 +895,104 @@ void GenerateBridges()
                 bridge.tiles.push_back(tile);
             }
 
+            TraceLog(LOG_INFO,
+                "Generated bridge ID %i with %i tiles, elevation %i",
+                bridge.id,
+                static_cast<int>(bridge.tiles.size()),
+                bridgeElevation);
+
             bridges.push_back(std::move(bridge));
+        }
+    }
+}
+
+void ResolveBridgeSwitches()
+{
+    TraceLog(LOG_INFO,
+        "ResolveBridgeSwitches called: %i switches, %i bridges",
+        static_cast<int>(switches.size()),
+        static_cast<int>(bridges.size()));
+
+    for (SwitchTile& st : switches)
+    {
+        TraceLog(LOG_INFO,
+            "Checking switch with bridge ID %i", st.bridgeID);
+
+        if (st.bridgeID == 0) continue;
+
+        st.bridgeIndex = -1;
+
+        for (int i = 0; i < static_cast<int>(bridges.size()); i++)
+        {
+            if (bridges[i].id == st.bridgeID)
+            {
+                st.bridgeIndex = i;
+
+                TraceLog(LOG_INFO,
+                    "Resolved bridge ID %i to index %i",
+                    st.bridgeID, i);
+
+                break;
+            }
+        }
+
+        if (st.bridgeIndex == -1)
+        {
+            TraceLog(LOG_WARNING,
+                "Switch references missing bridge ID %i",
+                st.bridgeID);
+        }
+    }
+}
+
+void GenerateElevators()
+{
+    elevators.clear();
+
+    elevatorMask.assign(dungeonWidth * dungeonHeight, -1);
+
+    for (int y = 0; y < dungeonHeight; y++)
+    {
+        for (int x = 0; x < dungeonWidth; x++)
+        {
+            int index = Idx(x, y);
+
+            Color current = dungeonPixels[index];
+
+            if (current.a == 0) continue;
+
+            if (!EqualsRGB(current, ColorOf(Code::Elevator)))
+                continue;
+
+            Elevator elevator;
+
+            elevator.tileX = x;
+            elevator.tileY = y;
+
+            elevator.bottomY = floorHeight;
+            elevator.topY = floorHeight + elevationHeight;
+
+            elevator.position = GetDungeonWorldPos(
+                x, y, tileSize, elevator.bottomY
+            );
+
+            elevator.speed = 800.0f;
+            elevator.waitTimer = 2.0f;
+            elevator.ascending = true;
+
+            // Register floor instance
+            elevator.instanceIndex =
+                static_cast<int>(gDungeonInstanceSources.size());
+
+            AddFloorInstanceSource(
+                elevator.position, FloorType::Normal
+            );
+
+            // Store elevator index for ground height lookups
+            elevatorMask[index] =
+                static_cast<int>(elevators.size());
+
+            elevators.push_back(elevator);
         }
     }
 }
@@ -810,6 +1005,9 @@ void GenerateFloorTiles(float baseY)
 
     voidMask.assign(dungeonWidth * dungeonHeight, 0);
     lavaMask.assign(dungeonWidth * dungeonHeight, 0);
+    elevatedMask.assign(dungeonWidth * dungeonHeight, 0);
+
+
 
     // --- PASS A: build floor/lava and voidMask ---
     for (int y = 0; y < dungeonHeight; y++) {
@@ -834,10 +1032,25 @@ void GenerateFloorTiles(float baseY)
                 continue;
             }
 
-            if (EqualsRGB(pixel, ColorOf(Code::BridgeTile)) || EqualsRGB(pixel, ColorOf(Code::BridgeStart))){
-
-                // Bridge tiles start as void until activated.
+            if (EqualsRGB(pixel, ColorOf(Code::ElevatedBridge)))
+            {
+                elevatedMask[Idx(x,y)] = 1;
                 voidMask[Idx(x,y)] = 255;
+                continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::BridgeTile)) ||
+                EqualsRGB(pixel, ColorOf(Code::BridgeStart)) ||
+                EqualsRGB(pixel, ColorOf(Code::BridgeAnchor)) ||
+                EqualsRGB(pixel, ColorOf(Code::BridgeIDVoid)))
+            {
+                voidMask[Idx(x,y)] = 255;
+                continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::Elevator)))
+            {
+                // Generated separately.
                 continue;
             }
 
@@ -850,6 +1063,15 @@ void GenerateFloorTiles(float baseY)
                 lavaTiles.push_back(lavaTile);
 
                 lavaMask[Idx(x,y)] = 255;
+                continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::ElevatedFloor)))
+            {
+                elevatedMask[Idx(x,y)] = 1;
+                pos.y += elevationHeight * elevatedMask[Idx(x,y)];
+
+                AddFloorInstanceSource(pos, FloorType::Normal);
                 continue;
             }
 

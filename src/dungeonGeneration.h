@@ -349,6 +349,8 @@ extern Texture2D ceilingVoidMaskTex;
 extern std::vector<uint8_t> lavaMask;
 extern std::vector<uint8_t> voidMask;
 extern std::vector<uint8_t> ceilingMask;
+extern std::vector<unsigned char> elevatedMask;
+extern std::vector<int> elevatorMask;
 
 extern std::vector<LightSample> frameLights;
 extern std::vector<LauncherTrap> launchers;
@@ -392,6 +394,8 @@ void UpdateBridges(float dt);
 void UpdateBoxes(float deltaTime);
 void LoadDungeonLayout(const std::string& imagePath); // Just loads and caches image
 void GenerateBridges();
+void GenerateElevators();
+void ResolveBridgeSwitches();
 void GenerateFloorTiles(float baseY);
 void GenerateWallTiles(float baseY);
 //void GenerateCeilingTiles(float ceilingOffsetY);
@@ -481,6 +485,7 @@ Vector3 ColorToNormalized(Color color);
 float ColorAverage(Color c);
 bool IsLava(int gx, int gy);
 bool IsVoid(int gx, int gy);
+float GetDungeonFloorHeight(float imageX, float imageY);
 int GetDoorIndexAtTile(int nx, int nz);
 bool TileNearSolid(int tx, int tz);
 void DebugOpenAllDoors();

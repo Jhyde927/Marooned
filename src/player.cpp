@@ -142,7 +142,12 @@ void UpdateBoxInteraction(Player& player, float deltaTime)
     if (player.isCarrying && player.carriedBox)
     {
         //if the player falls into void carrying a box. The box teleports to it's saved starting position. 
-        if (player.isFallingIntoVoid) player.carriedBox->DropToTileCenter(player.carriedBox->startPosition);
+
+        if (player.isFallingIntoVoid && player.position.y < floorHeight - 500.0f){
+                player.carriedBox->DropToTileCenter(player.carriedBox->startPosition);
+            }
+
+
         
         if (ePressed) player.dropPressed = true;
         if (player.dying && player.isCarrying) player.dropPressed = true;
@@ -586,14 +591,23 @@ void HandlePlayerMovement(float deltaTime){
     }
 
 
-    const bool falling = player.velocity.y <= 0.1f;
-    float halfHeight = (player.height * 0.5);
-    float headY = player.position.y + halfHeight;
-    float actualCeilingHeight = ceilingHeight + 100.0f;
+    
 
-    if (player.velocity.y > 0.0f && headY > actualCeilingHeight){
-        player.position.y = actualCeilingHeight - halfHeight;
+
+    if (drawCeiling)
+    {
+        float halfHeight = player.height * 0.5f;
+        float headY = player.position.y + halfHeight;
+        float actualCeilingHeight = ceilingHeight + 100.0f;
+
+        if (player.velocity.y > 0.0f && headY > actualCeilingHeight)
+        {
+            player.position.y = actualCeilingHeight - halfHeight;
+            player.velocity.y = 0.0f;
+        }
     }
+
+    const bool falling = player.velocity.y <= 0.1f;
 
     // --- gravity
     if (player.state != PlayerState::Grappling){
@@ -1615,12 +1629,9 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
         bool anyOverVoid = false;
         bool anyOverLava = false;
 
-
         // --------------------------------------------------------
         // Center dungeon ground
         // --------------------------------------------------------
-
-        player.centerGroundY = floorHeight;
 
         float centerImageX =
             GetDungeonImageX(
@@ -1633,6 +1644,9 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
                 player.position.z,
                 tileSize,
                 dungeonHeight);
+
+        player.centerGroundY =
+            GetDungeonFloorHeight(centerImageX, centerImageY);
 
         if (IsLava(centerImageX, centerImageY))
         {
@@ -1651,8 +1665,6 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
         for (Vector3 samplePosition : samples)
         {
-            float groundY = floorHeight;
-
             float imageX =
                 GetDungeonImageX(
                     samplePosition.x,
@@ -1664,6 +1676,8 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
                     samplePosition.z,
                     tileSize,
                     dungeonHeight);
+
+            float groundY = GetDungeonFloorHeight(imageX, imageY);
 
             const bool overVoid =
                 IsVoid(imageX, imageY);
@@ -1758,16 +1772,6 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
                 player.TakeDamage(9999);
             }
         }
-
-        // if (player.position.y <= killY)
-        // {
-        //     if (!player.dying)
-        //     {
-        //         player.dying = true;
-        //         player.deathTimer = 2.0f;
-        //         player.TakeDamage(9999);
-        //     }
-        // }
 
         // Allow the player to reconnect with solid ground if they
         // have moved back over it and are close enough to its top.
