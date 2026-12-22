@@ -56,6 +56,7 @@ enum class Code {
     BlueLight,                // (100, 149, 237) cornflower blue
     YellowLight,              // ( 255, 216, 0) safety yellow
     GreenLight,               // (80, 200, 120) emerald green
+    InvisibleVoidLight,       // (255, 245, 120) Pale Yellow
     Wizard,                   // (148, 0, 211) DarkViolet
     SkeletonKey,              // (192, 192, 192) Steel
     SkeletonDoor,             // (230, 225, 200) Aged Ivory
@@ -127,6 +128,7 @@ constexpr Color ColorOf(Code c) {
         case Code::BlueLight:              return Make(100, 149, 237);
         case Code::YellowLight:            return Make(255, 216, 0);
         case Code::GreenLight:             return Make(80, 200, 120);
+        case Code::InvisibleVoidLight:     return Make(255, 245, 120);
         case Code::Doorway:                return Make(128, 0, 128);
         case Code::DoorPortal:             return Make(200, 0, 200);
         case Code::ExitTeal:               return Make(0, 128, 128);
@@ -213,6 +215,8 @@ constexpr Color ColorOf(Code c) {
         case Code::ElevatedFloor:      return Make(60, 160, 160);
         case Code::ElevatedBridge:     return Make(0, 235, 210);
         case Code::Elevator:           return Make(160, 255, 235);
+
+
 
 
 

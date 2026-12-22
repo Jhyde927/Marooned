@@ -5,12 +5,13 @@
 #include "sound_manager.h"
 #include "pathfinding.h"
 #include "dungeonColors.h"
+#include "elevator.h"
 
 using namespace dungeonColors;
 
 std::vector<SwitchTile> switches;
 
-static bool HasOrthogonalNeighborWithColor( //look for the fireswitch pixel
+bool HasOrthogonalNeighborWithColor(
     const Color* pixels,
     int w, int h,
     int x, int y,
@@ -223,10 +224,24 @@ void DeactivateSwitch(const SwitchTile& st)
 {
     const KeyType key = KeyTypeFromLockType(st.lockType);
 
-    if (st.bridgeIndex >= 0 &&
-        st.bridgeIndex < static_cast<int>(bridges.size()))
+    if (st.controlsElevators)
     {
-        SetBridgeActivated(bridges[st.bridgeIndex], false);
+        elevatorsRaised = false;
+        elevatorActivationTimer = elevatorActivationDelay;
+        SoundManager::GetInstance().Play("floorSwitchUnpress");
+        return;
+    }
+
+    if (st.bridgeID > 0)
+    {
+        for (Bridge& bridge : bridges)
+        {
+            if (bridge.id == st.bridgeID)
+            {
+                SetBridgeActivated(bridge, false);
+            }
+        }
+
         SoundManager::GetInstance().Play("floorSwitchUnpress");
         return;
     }
@@ -247,20 +262,35 @@ void DeactivateSwitch(const SwitchTile& st)
 
 void ActivateSwitch(const SwitchTile& st)
 {
-
-    std::cout << "ActivateSwitch called. Bridge index: "
-          << st.bridgeIndex
-          << " Bridge count: " << bridges.size()
-          << "\n";
-
-
-    if (st.bridgeIndex >= 0 &&
-        st.bridgeIndex < static_cast<int>(bridges.size()))
+    // Unmarked crystal controls all elevators
+    if (st.controlsElevators)
     {
-        SetBridgeActivated(bridges[st.bridgeIndex], true);
+        elevatorsRaised = true;
+        elevatorActivationTimer = elevatorActivationDelay;
         SoundManager::GetInstance().Play("floorSwitch");
         return;
     }
+
+    if (st.bridgeID > 0)
+    {
+        for (Bridge& bridge : bridges)
+        {
+            if (bridge.id == st.bridgeID)
+            {
+                SetBridgeActivated(bridge, true);
+            }
+        }
+
+        SoundManager::GetInstance().Play("floorSwitch");
+        return;
+    }
+    // if (st.bridgeIndex >= 0 &&
+    //     st.bridgeIndex < static_cast<int>(bridges.size()))
+    // {
+    //     SetBridgeActivated(bridges[st.bridgeIndex], true);
+    //     SoundManager::GetInstance().Play("floorSwitch");
+    //     return;
+    // }
 
 
     auto UnlockDoors = [&](KeyType key)
@@ -300,6 +330,10 @@ static LockType LockTypeFromSwitchNeighborCount(int n)
 void GenerateSwitches(float baseY)
 {
     switches.clear();
+
+    elevatorsRaised = false;
+    elevatorsControlledBySwitch = false;
+    elevatorActivationTimer = 0.0f;
 
     const Color cSwitch      = ColorOf(Code::Switch);     // anchor pixel
     const Color cSwitchID    = ColorOf(Code::switchID);   // lock markers
@@ -351,14 +385,23 @@ void GenerateSwitches(float baseY)
 
 
             SwitchTile st = {};
-            st.position  = GetDungeonWorldPos(x, y, tileSize, baseY);
-            //st.lockType  = LockTypeFromSwitchNeighborCount(idCount);
+            st.position = GetDungeonWorldPos(x, y, tileSize, baseY);
 
             if (bridgeID > 0)
             {
                 st.bridgeID = bridgeID;
-                st.bridgeIndex = -1; // Resolved after bridge generation
+                st.bridgeIndex = -1;
                 st.lockType = LockType::None;
+            }
+            else if (isCrystal && idCount == 0)
+            {
+                // Unmarked crystal controls all elevators
+                st.controlsElevators = true;
+                st.bridgeID = 0;
+                st.bridgeIndex = -1;
+                st.lockType = LockType::None;
+
+                elevatorsControlledBySwitch = true;
             }
             else
             {
@@ -368,6 +411,7 @@ void GenerateSwitches(float baseY)
             }
 
             st.kind = kind;
+
 
             // ---- per-kind defaults ----
             switch (st.kind)

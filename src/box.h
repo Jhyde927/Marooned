@@ -12,7 +12,8 @@ enum class BoxType
 enum class BoxState
 {
     OnGround,
-    Carried
+    Carried,
+    Falling
 };
 
 class Box
@@ -43,6 +44,9 @@ public:
     // --- Environment interaction ---
     bool activatesPressurePads = true;
 
+    //boxes have gravity and can fall. 
+    float velocityY = 0.0f;
+
 public:
     Box(BoxType t, Vector3 pos);
 
@@ -60,7 +64,10 @@ public:
     bool CanPickup(Vector3 playerPos) const;
     void Pickup();
     void DropToTileCenter(Vector3 tileCenter);
+    void UpdateBounds();
+
+    void UpdateGravity(float dt);
 
 private:
-    void UpdateBounds();
+
 };

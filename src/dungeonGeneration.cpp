@@ -237,10 +237,12 @@ void GeneratePowerUps(float Height) {
         for (int x = 0; x < dungeonWidth; x++) {
             Color current = dungeonPixels[y * dungeonWidth + x];
             float pHeight = Height + 100.0f;
-            //switch
+
             if (EqualsRGB(current, ColorOf(Code::quadDamage))) {
                 Vector3 pos = GetDungeonWorldPos(x, y, tileSize, pHeight);
+                pos.y += elevationHeight * elevatedMask[Idx(x,y)]; //elevated powerups. 
                 PowerUpPickup powerUp = {PowerUpType::QuadDamage, pos, R.GetTexture("quadDamage")};
+
                 g_powerUps.push_back(powerUp);
             }
 
@@ -1020,6 +1022,24 @@ void GenerateFloorTiles(float baseY)
                 continue;
             }
 
+            if (EqualsRGB(pixel, ColorOf(Code::InvisibleVoidLight)))
+            {
+                voidMask[Idx(x,y)] = 255;
+                continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::quadDamage)))
+{
+                if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, ColorOf(Code::ElevatedFloor)))
+                {
+                    elevatedMask[Idx(x,y)] = 1;
+                    pos.y += elevationHeight;
+                }
+
+                AddFloorInstanceSource(pos, FloorType::Normal);
+                continue;
+            }
+
             if (EqualsRGB(pixel, ColorOf(Code::tentacle)) || EqualsRGB(pixel, ColorOf(Code::tentacleRight))){
                 //skip tentacle tiles for ship level. 
                 voidMask[Idx(x,y)] = 255;
@@ -1470,11 +1490,12 @@ void GenerateDoorways(float baseY, int currentLevelIndex) {
     GenerateDoorsFromArchways();
 }
 
-// void UpdateBoxes(float deltaTime){
-//     for (Box& box : boxes){
-//         box.Update(deltaTime, player.position, player.forward, );
-//     }
-// }
+void UpdateBoxes(float deltaTime){
+    for (Box& box : boxes)
+    {
+        box.UpdateGravity(deltaTime);
+    }
+}
 
 void UpdateMonsterDoors(float deltaTime){
     //update monster door timer
@@ -3115,18 +3136,16 @@ void GenerateInvisibleLightSources(float baseY){
     for (int y = 0; y < dungeonHeight; y++) {
         for (int x = 0; x < dungeonWidth; x++) {
             Color current = dungeonPixels[y * dungeonWidth + x];
-            
-            // Check for light yellow 
-            if (EqualsRGB(current,ColorOf(Code::InvisibleLight))) {
+
+            if (EqualsRGB(current, ColorOf(Code::InvisibleLight)) ||
+                EqualsRGB(current, ColorOf(Code::InvisibleVoidLight)))
+            {
                 Vector3 pos = GetDungeonWorldPos(x, y, tileSize, baseY);
                 LightSource L = MakeStaticTorch(pos);
 
-                if (levelIndex == 21){ //blue lights on ice level
-                    L.colorTint = Vector3{0.0, 0.0, 1.0};
-                }
                 dungeonLights.push_back(L);
             }
-
+            
             // Check for FireBrick red
             if (EqualsRGB(current,ColorOf(Code::LavaGlow))){
                 Vector3 pos = GetDungeonWorldPos(x, y, tileSize, baseY);

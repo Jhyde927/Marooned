@@ -103,6 +103,12 @@ namespace SaveGame
 
     void StorePlayerData()
     {
+
+        TraceLog(LOG_INFO,
+            "StorePlayerData | Missile: %i | Lightning: %i",
+            hasMissile,
+            hasLightning);
+
         save.healthPotions = player.inventory.GetItemCount("HealthPotion");
         save.manaPotions = player.inventory.GetItemCount("ManaPotion");
         save.gold = player.gold;
@@ -115,6 +121,7 @@ namespace SaveGame
         save.doubleShotUnlocked = hasDoubleShot;
         save.iceMagicUnlocked = hasIce;
         save.magicMissileUnlocked = hasMissile;
+        save.lightningUnlocked = hasLightning;
         save.currentPowerUp = static_cast<int>(player.currentPowerUp);
         save.entrancesUnlocked = unlockEntrances;
 
@@ -136,6 +143,7 @@ namespace SaveGame
         hasHarpoon = save.harpoonUnlocked;
         hasIce = save.iceMagicUnlocked;
         hasMissile = save.magicMissileUnlocked;
+        hasLightning = save.lightningUnlocked;
 
 
         raft.hasBody = save.raftBodyUnlocked;
@@ -177,8 +185,6 @@ namespace SaveGame
         {
             save.discoveredLevels.push_back(i);
         }
-
-        Save(save);
 
     }
 
@@ -236,6 +242,16 @@ SaveData SaveGame::Load()
                 data.doubleShotUnlocked = StringToBool(value);
             else if (key == "iceMagicUnlocked")
                 data.iceMagicUnlocked = StringToBool(value);
+            else if (key == "lightningUnlocked")
+                data.lightningUnlocked = StringToBool(value);
+            else if (key == "magicMissileUnlocked")
+                data.magicMissileUnlocked = StringToBool(value);  
+            else if (key == "raftBodyUnlocked")
+                data.raftBodyUnlocked = StringToBool(value);
+            else if (key == "raftMastUnlocked")
+                data.raftMastUnlocked = StringToBool(value);
+            else if (key == "raftSailUnlocked")
+                data.raftSailUnlocked = StringToBool(value);
             else if (key == "entrancesUnlocked")
                 data.entrancesUnlocked = StringToBool(value);
             else if (key == "currentPowerUp")
@@ -264,11 +280,24 @@ SaveData SaveGame::Load()
     data.manaPotions = std::max(0, data.manaPotions);
     data.gold = std::max(0, data.gold);
 
+    TraceLog(LOG_INFO,
+    "Loading %s | Missile: %i | Lightning: %i",
+    GetSaveFile(),
+    data.magicMissileUnlocked,
+    data.lightningUnlocked);
+
     return data;
 }
 
 void SaveGame::Save(const SaveData& data)
 {
+
+    TraceLog(LOG_INFO,
+    "Saving %s | Missile: %i | Lightning: %i",
+    GetSaveFile(),
+    data.magicMissileUnlocked,
+    data.lightningUnlocked);
+
     std::ofstream file(GetSaveFile());
 
     if (!file.is_open())
@@ -291,6 +320,7 @@ void SaveGame::Save(const SaveData& data)
     file << "doubleShotUnlocked=" << data.doubleShotUnlocked << '\n';
     file << "iceMagicUnlocked=" << data.iceMagicUnlocked << '\n';
     file << "magicMissileUnlocked=" << data.magicMissileUnlocked << '\n';
+    file << "lightningUnlocked=" << data.lightningUnlocked << '\n';
     file << "currentPowerUp=" << data.currentPowerUp << '\n';
 
     file << "raftBodyUnlocked=" << data.raftBodyUnlocked << '\n';

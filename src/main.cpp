@@ -48,30 +48,35 @@ int main() {
     CameraSystem::Get().Init(camPos, player.lookForward); 
     CameraSystem::Get().SetFOV(fovy);
 
-    save = SaveGame::Load();
-
     if (GameSettings::useMods)
     {
-        SaveGame::UnlockAllLevels();
         modLevels = LoadModLevels();
 
         if (modLevels.empty())
             GameSettings::useMods = false;
     }
 
+    // Load the correct save file once
     save = SaveGame::Load();
+
+    if (GameSettings::useMods)
+    {
+        SaveGame::UnlockAllLevels();
+    }
 
     auto& levels = GetActiveLevels();
 
     levelIndex = std::min(save.levelIndex, (int)levels.size() - 1);
 
     MainMenu::gLevelPreviews = BuildLevelPreviews(true);
-    //InitMenuLevel(levels[0]);
-    InitMenuLevel(campaignLevels[0]); //load middle island for menu backdrop, even when useMods
+
+    InitMenuLevel(campaignLevels[0]);
+
     SaveGame::LoadPlayerData();
     SaveGame::LoadJournalData();
 
-    if (levelIndex > 0){//dont show preview for middle island. 
+    if (levelIndex > 0)
+    {
         MainMenu::InitLevelPreviewFromSavedLevel();
     }
 

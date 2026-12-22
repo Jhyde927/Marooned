@@ -2590,7 +2590,7 @@ void Character::UpdateWizardAI(float deltaTime, Player& player) {
 
 
     constexpr float VISION_ENTER = 4000.0f * 4000.0f;
-    constexpr float WIZARD_ATTACK_ENTER = 1600.0f * 1600.0f; // start attacking when closer than this
+    constexpr float WIZARD_ATTACK_ENTER = 2600.0f * 2600.0f; // start attacking when closer than this
     constexpr float WIZARD_MELEE_ENTER  = 250.0f * 250.0f; // stop attacking when farther than this
     Vector2 start = WorldToImageCoords(position);
     //Vector2 goal = WorldToImageCoords(player.position);

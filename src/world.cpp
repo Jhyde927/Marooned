@@ -92,7 +92,7 @@ bool hasHarpoon = false;
 bool hasDoubleShot = false;
 bool hasIce = false;
 bool hasMissile = false;
-bool hasLightning = true; //true for now. 
+bool hasLightning = false; //true for now. 
 float fade = 0.0f;
 bool isFullscreen = true;
 bool hasIslandNav = false;
@@ -2070,6 +2070,7 @@ void GiveWeapons(){
     hasDoubleShot = true;
     hasIce = true;
     hasMissile = true;
+    hasLightning = true;
     player.activeWeapon = WeaponType::Blunderbuss;
     SoundManager::GetInstance().Play("reload");
 }

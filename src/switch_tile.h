@@ -50,6 +50,7 @@ struct SwitchTile {
     //lightning switch
     float chargeTimer = 0.0f;
     float chargeDuration = 10.0f;
+    bool controlsElevators = false;
 };
 
 extern std::vector<SwitchTile> switches;
@@ -61,3 +62,9 @@ void ActivateSwitch(const SwitchTile& st);
 void GenerateSwitches(float baseY);
 
 int GetBridgeID(const Color* pixels, int width, int height, int x, int y, Color markerColor);
+
+bool HasOrthogonalNeighborWithColor(
+    const Color* pixels,
+    int w, int h,
+    int x, int y,
+    Color target);

@@ -594,6 +594,14 @@ static void ToggleMods()
     // Load the appropriate save file.
     save = SaveGame::Load();
 
+    if (GameSettings::useMods)
+    {
+        SaveGame::UnlockAllLevels();
+    }
+
+    SaveGame::LoadPlayerData();
+    SaveGame::LoadJournalData();
+
     auto& levels = GetActiveLevels();
 
     levelIndex = std::clamp(

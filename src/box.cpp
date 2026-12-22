@@ -6,6 +6,7 @@
 #include "pathfinding.h"
 #include "utilities.h"
 #include "sound_manager.h"
+#include "elevator.h"
 
 
 static float ClampAxisAgainstWalls(
@@ -143,8 +144,22 @@ void Box::Update(float dt,
     // --- Pick up ---
     if (state == BoxState::OnGround)
     {
-        //do nothing?
-        //PickUp() is called from player
+        Vector2 tilePos = WorldToImageCoords(position);
+
+        int tx = static_cast<int>(floorf(tilePos.x));
+        int ty = static_cast<int>(floorf(tilePos.y));
+
+        if (tx >= 0 && tx < dungeonWidth &&
+            ty >= 0 && ty < dungeonHeight)
+        {
+            int elevatorIndex = elevatorMask[Idx(tx, ty)];
+
+            if (elevatorIndex != -1)
+            {
+                // Ride the elevator up or down
+                position.y = elevators[elevatorIndex].position.y;
+            }
+        }
     }
 
     // --- While carried ---
@@ -177,7 +192,9 @@ void Box::Update(float dt,
 
         // Drop (snapped to tile center)
 
-        bool canDrop = CanDrop(position);
+        //bool canDrop = CanDrop(position);
+
+        bool canDrop = CanDrop(dropTileCenter);
 
         if (canDrop && (dropPressed || interactPressed)) // whichever you prefer: same key toggles, or separate
         {
@@ -209,11 +226,35 @@ void Box::Pickup()
 
 void Box::DropToTileCenter(Vector3 tileCenter)
 {
-    position = tileCenter;
-    state    = BoxState::OnGround;
-    Vector2 tilePos = WorldToImageCoords(position);
-    SetTileUnwalkable(tilePos.x, tilePos.y, false);
-    SoundManager::GetInstance().Play("woodThud");
+    Vector2 tilePos = WorldToImageCoords(tileCenter);
+
+    int tx = static_cast<int>(floorf(tilePos.x));
+    int ty = static_cast<int>(floorf(tilePos.y));
+
+    float groundY = GetDungeonFloorHeight(tx, ty);
+
+    // Snap horizontally only
+    position.x = tileCenter.x;
+    position.z = tileCenter.z;
+
+    velocityY = 0.0f;
+
+    // Reserve the destination tile
+    SetTileUnwalkable(tx, ty, false);
+
+    if (position.y > groundY + 5.0f)
+    {
+        state = BoxState::Falling;
+    }
+    else
+    {
+        position.y = groundY;
+        state = BoxState::OnGround;
+
+        SoundManager::GetInstance().Play("woodThud");
+    }
+
+    UpdateBounds();
 }
 
 void Box::UpdateBounds()
@@ -235,4 +276,41 @@ void Box::UpdateBounds()
     if (type == BoxType::CannonBall) bounds = {};
 
 
+}
+
+
+void Box::UpdateGravity(float dt)
+{
+    if (state != BoxState::Falling)
+        return;
+
+    Vector2 tilePos = WorldToImageCoords(position);
+
+    int tx = static_cast<int>(floorf(tilePos.x));
+    int ty = static_cast<int>(floorf(tilePos.y));
+
+    float groundY = GetDungeonFloorHeight(tx, ty);
+
+    const float gravity = 4800.0f;
+
+    velocityY -= gravity * dt;
+    position.y += velocityY * dt;
+
+    if (position.y <= groundY)
+    {
+        position.y = groundY;
+        velocityY = 0.0f;
+
+        state = BoxState::OnGround;
+
+        SoundManager::GetInstance().StartPositionalSound(
+            "woodThud",
+            position,
+            player.position,
+            player.lookForward,
+            3000.0f
+        );
+    }
+
+    UpdateBounds();
 }

@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include <vector>
 #include "dungeonInstancing.h"
+#include "world.h"
 
 struct Elevator
 {
@@ -23,17 +24,49 @@ struct Elevator
 
 inline std::vector<Elevator> elevators;
 
+inline bool elevatorsRaised = false;
+inline bool elevatorsControlledBySwitch = false;
+inline float elevatorActivationTimer = 0.0f;
+constexpr float elevatorActivationDelay = 1.5f;
+
+inline void ToggleElevators()
+{
+    elevatorsRaised = !elevatorsRaised;
+}
+
 inline void UpdateElevators(float deltaTime)
 {
+
+    if (elevatorsControlledBySwitch &&
+        elevatorActivationTimer > 0.0f)
+    {
+        elevatorActivationTimer -= deltaTime;
+        return;
+    }
+
     for (Elevator& elevator : elevators)
     {
-        if (elevator.waitTimer > 0.0f)
+        // Only automatic elevators use wait timers
+        if (!elevatorsControlledBySwitch && elevator.waitTimer > 0.0f)
         {
             elevator.waitTimer -= deltaTime;
             continue;
         }
 
-        // Remember previous elevator height
+        // Determine movement direction
+        bool goingUp = elevatorsControlledBySwitch
+            ? elevatorsRaised
+            : elevator.ascending;
+
+        float targetY = goingUp
+            ? elevator.topY
+            : elevator.bottomY;
+
+        // Switch-controlled elevators remain at their destination
+        if (elevatorsControlledBySwitch &&
+            elevator.position.y == targetY)
+            continue;
+
         float previousY = elevator.position.y;
 
         // Check whether the player was standing on this elevator
@@ -46,21 +79,21 @@ inline void UpdateElevators(float deltaTime)
             fabsf(player.position.x - elevator.position.x) < tileSize * 0.5f &&
             fabsf(player.position.z - elevator.position.z) < tileSize * 0.5f;
 
-        float targetY = elevator.ascending
-            ? elevator.topY
-            : elevator.bottomY;
-
         float movement = elevator.speed * deltaTime;
 
-        if (elevator.ascending)
+        if (goingUp)
         {
             elevator.position.y += movement;
 
             if (elevator.position.y >= targetY)
             {
                 elevator.position.y = targetY;
-                elevator.ascending = false;
-                elevator.waitTimer = 2.0f;
+
+                if (!elevatorsControlledBySwitch)
+                {
+                    elevator.ascending = false;
+                    elevator.waitTimer = 2.0f;
+                }
             }
         }
         else
@@ -70,8 +103,12 @@ inline void UpdateElevators(float deltaTime)
             if (elevator.position.y <= targetY)
             {
                 elevator.position.y = targetY;
-                elevator.ascending = true;
-                elevator.waitTimer = 2.0f;
+
+                if (!elevatorsControlledBySwitch)
+                {
+                    elevator.ascending = true;
+                    elevator.waitTimer = 2.0f;
+                }
             }
         }
 
@@ -81,6 +118,24 @@ inline void UpdateElevators(float deltaTime)
         if (riding)
         {
             player.position.y += deltaY;
+        }
+
+        // Carry grounded boxes with the elevator
+        for (Box& box : boxes)
+        {
+            if (box.state != BoxState::OnGround)
+                continue;
+
+            bool onElevator =
+                fabsf(box.position.y - previousY) < 5.0f &&
+                fabsf(box.position.x - elevator.position.x) < tileSize * 0.5f &&
+                fabsf(box.position.z - elevator.position.z) < tileSize * 0.5f;
+
+            if (onElevator)
+            {
+                box.position.y = elevator.position.y;
+                box.UpdateBounds();
+            }
         }
 
         // Update floor instance
