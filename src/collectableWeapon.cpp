@@ -36,14 +36,21 @@ void UpdateCollectableWeapons(float deltaTime){
 
         if (cw.CheckPickup(player)) { 
 
-            if (cw.type == WeaponType::MagicStaff){
+            if (cw.type == WeaponType::MagicStaff)
+            {
                 hasStaff = true;
-                SoundManager::GetInstance().Play("flame1");
+                hasLightning = true;
+
+                magicStaff.magicType = MagicType::ChainLightning;
+                player.activeWeapon = WeaponType::MagicStaff;
+                magicStaff.equipDip = 50;
+                SoundManager::GetInstance().Play("lightning");
+
 
                 JournalData::Progress::DiscoverJournalEntry(
-                    JournalData::JournalEntryID::FoundStaff
-                );
-            }else if (cw.type == WeaponType::Crossbow){
+                    JournalData::JournalEntryID::FoundStaff);
+            }
+            else if (cw.type == WeaponType::Crossbow){
                 hasCrossbow = true;
                 SoundManager::GetInstance().Play("crossbowReload");
 

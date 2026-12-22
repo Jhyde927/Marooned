@@ -844,8 +844,8 @@ void HandleKeyboardInput(Camera& camera) {
         std::vector<MagicType> availableMagic;
 
         // Only include spells the player has unlocked
-        if (hasStaff)
-            availableMagic.push_back(MagicType::Fireball);
+        // if (hasStaff)
+        //     availableMagic.push_back(MagicType::Fireball);
 
         if (hasIce)
             availableMagic.push_back(MagicType::Iceball);
