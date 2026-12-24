@@ -20,6 +20,7 @@ public:
     void Play(const std::string& name);
     void Stop(const std::string& name);
     bool IsPlaying(const std::string& name) const;
+   
     void LoadSounds();
     void UnloadAll();
 
@@ -32,14 +33,14 @@ public:
     void InitSoundEffects();
 
     SoundInstanceId StartPositionalSound(const std::string& name, Vector3 position, Vector3 listenerPosition, Vector3 listenerForward, float maxDistance);
-
+    bool IsPositionalSoundPlaying(SoundInstanceId id) const;
+    
     void ApplyPositionalAudio(
         Sound& sound,
         Vector3 soundPosition,
         Vector3 listenerPosition,
         Vector3 listenerForward,
         float maxDistance);
-
 
     void MovePositionalSound(
         SoundInstanceId id,

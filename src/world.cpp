@@ -798,10 +798,34 @@ void DrawEnemyShadows()
                 enemy->position, heightmap, terrainScale) + 10.0f;
         }
 
-        if (enemy->type == CharacterType::Trex)
+        if (enemy->type == CharacterType::Trex){
             groundPos.y -= 100.0f;
+        }
 
-        DrawModelEx(shadowModel, groundPos, {0, 1, 0}, 0.0f, {100, 100, 100}, BLACK);
+        float shadowSize = 100.0f;
+
+        switch (enemy->type)
+        {
+            case CharacterType::GiantSpider:
+                shadowSize = 300.0f;
+                break;
+
+            case CharacterType::Trex:
+                shadowSize = 400.0f;
+                break;
+
+            default:
+                break;
+        }
+
+        DrawModelEx(
+            shadowModel,
+            groundPos,
+            {0, 1, 0},
+            0.0f,
+            {shadowSize, shadowSize, shadowSize},
+            BLACK
+        );
     }
 
     rlEnableDepthMask();

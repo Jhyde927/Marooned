@@ -377,6 +377,16 @@ void SoundManager::StopPositionalSound(SoundInstanceId id)
     positionalSounds.erase(it);
 }
 
+bool SoundManager::IsPositionalSoundPlaying(SoundInstanceId id) const
+{
+    auto it = positionalSounds.find(id);
+
+    if (it == positionalSounds.end())
+        return false;
+
+    return ::IsSoundPlaying(it->second.alias);
+}
+
 
 
 SoundManager::~SoundManager() {
@@ -507,9 +517,12 @@ void SoundManager::LoadSounds() {
     SoundManager::GetInstance().LoadSound("crossbowFire",   "assets/sounds/crossbowFire.ogg");
     SoundManager::GetInstance().LoadSound("crossbowReload", "assets/sounds/crossbowReload.ogg");
     SoundManager::GetInstance().LoadSound("overHealth",     "assets/sounds/healthUp.ogg");
+    SoundManager::GetInstance().LoadSound("QuadDamage",  "assets/sounds/QuadDamage.ogg");
+    SoundManager::GetInstance().LoadSound("Haste",       "assets/sounds/haste.ogg");
     SoundManager::GetInstance().LoadSound("CannonShot",     "assets/sounds/CannonShot.ogg");
     SoundManager::GetInstance().LoadSound("tentacleSlam",   "assets/sounds/tentacleSlam.ogg");
     SoundManager::GetInstance().LoadSound("floorWoosh",     "assets/sounds/floorWoosh.ogg");
+    SoundManager::GetInstance().LoadSound("giantSpiderWalk", "assets/sounds/giantSpiderWalk.ogg");
 
     //UI
     SoundManager::GetInstance().LoadSound("cashRegister",   "assets/sounds/cashRegister.ogg");
@@ -522,9 +535,6 @@ void SoundManager::LoadSounds() {
     SoundManager::GetInstance().LoadSound("hermitTalk4", "assets/sounds/AlienVoice4.ogg");
     SoundManager::GetInstance().LoadSound("hermitTalk5", "assets/sounds/AlienVoice5.ogg");
     SoundManager::GetInstance().LoadSound("hermitTalk6", "assets/sounds/AlienVoice6.ogg");
-
-    SoundManager::GetInstance().LoadSound("QuadDamage",  "assets/sounds/QuadDamage.ogg");
-    SoundManager::GetInstance().LoadSound("Haste",       "assets/sounds/haste.ogg");
 
     SoundManager::GetInstance().RegisterSpeechBank("hermitSpeech", {
         "hermitTalk1","hermitTalk2","hermitTalk3",

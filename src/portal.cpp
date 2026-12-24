@@ -39,13 +39,13 @@ void PortalSystem::AddExitPortal(std::string levelName){
 
     if (levelName == "Shop") {
         tile = {8, 10};
-    } else if (levelName == "Dungeon3") {
+    } else if (levelName == "Dungeon3") { 
         tile = {26, 1};
-    } else if (levelName == "Dungeon7") {
+    } else if (levelName == "Dungeon7") { //spider boss
         tile = {2, 30};
-    } else if (levelName == "Dungeon9") {
+    } else if (levelName == "Dungeon9") { //lava square
         tile = {3, 2};
-    } else if (levelName == "Dungeon12") {
+    } else if (levelName == "Dungeon11") { //zombie dungeon
         tile = {32, 10};
     } else {
         return;

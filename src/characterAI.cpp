@@ -123,6 +123,66 @@ void Character::UpdateTargeting(float dt, Player& player, const std::vector<Char
     }
 }
 
+static void RebuildSpiderWebs(Vector3 position, Player& player)
+{
+    Vector2 spiderTile = WorldToImageCoords(position);
+
+    for (SpiderWebInstance& web : spiderWebs)
+    {
+        if (!web.destroyed)
+            continue;
+
+        Vector2 webTile = WorldToImageCoords(web.position);
+
+        if ((int)spiderTile.x != (int)webTile.x ||
+            (int)spiderTile.y != (int)webTile.y)
+            continue;
+
+        // Don't rebuild a web inside the player.
+        if (CheckCollisionBoxSphere(
+            web.bounds, player.position, player.radius))
+            continue;
+
+        web.destroyed = false;
+    }
+}
+
+void Character::UpdateGiantSpiderWalkSound(bool isMoving)
+{
+    auto& sm = SoundManager::GetInstance();
+
+    if (!isMoving || currentHealth <= 0.0f)
+    {
+        if (spiderWalkSoundId != 0)
+        {
+            sm.StopPositionalSound(spiderWalkSoundId);
+            spiderWalkSoundId = 0;
+        }
+
+        return;
+    }
+
+    if (!sm.IsPositionalSoundPlaying(spiderWalkSoundId))
+    {
+        spiderWalkSoundId = sm.StartPositionalSound(
+            "giantSpiderWalk",
+            position,
+            player.position,
+            player.lookForward,
+            4000.0f
+        );
+    }
+    else
+    {
+        sm.MovePositionalSound(
+            spiderWalkSoundId,
+            position,
+            player.position,
+            player.lookForward
+        );
+    }
+}
+
 
 void Character::UpdateChaseSound(float deltaTime, Player& player){
     if (state != CharacterState::Chase) return;
@@ -196,12 +256,21 @@ void Character::AddSwordDecal(){
 
 
 void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
+    Vector3 previousPosition = position;
     float distanceSq = Vector3DistanceSqr(position, player.position);
     Vector2 start = WorldToImageCoords(position);
     float visionEnter = 4000.0f * 4000.0f;
     float attackEnter = 300.0f * 300.0f;
     UpdatePlayerVisibility(player.position, deltaTime, 0.0f);
     UpdateLeavingFlag(player.position, player.previousPosition);
+
+    constexpr float attackRange = 300.0f;
+    constexpr float attackExitRange = 350.0f;
+
+    constexpr float chaseSpeed = 975.0f;
+    constexpr float retreatSpeed = 1350.0f;
+
+    float horizDist = DistXZ(position, player.position);
 
     if (currentHealth <= 0.0f){
         ChangeState(CharacterState::Death);
@@ -299,10 +368,9 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
                 }
             }
 
-            if (distanceSq < attackEnter && canSee)
+            if (horizDist <= attackRange && canSee)
             {
                 failedPathAttempts = 0;
-
                 ChangeState(CharacterState::Attack);
                 break;
             }
@@ -366,7 +434,7 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
                     currentWorldPath,
                     position,
                     rotationY,
-                    skeleSpeed,
+                    chaseSpeed,
                     deltaTime,
                     100.0f
                 );
@@ -378,33 +446,21 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
 
         case CharacterState::Attack: {
             
-            if (distanceSq > (350.0f  * 350.0f)) { 
-                if (spiderAgro){
-                     ChangeState(CharacterState::Chase);
-                     break;
-                }
-
+            if (horizDist > attackExitRange && spiderAgro)
+            {
+                ChangeState(CharacterState::Chase);
+                break;
             }
 
-            //dont stand on the same tile as another skele when attacking
-            Vector2 myTile = WorldToImageCoords(position);
-            Character* occupier = GetTileOccupier(myTile.x, myTile.y, enemyPtrs, this);
-
-            if (occupier && occupier != this) {
-                // Only the one with the "greater" pointer backs off
-                if (this > occupier) {
-                    ChangeState(CharacterState::Reposition);
-                    break;
-                } else {
-                    // Let the other one reposition — wait
-                    break;
-                }
-            }
-
-            float horizDist = DistXZ(position, player.position);
             attackCooldown -= deltaTime;
-            if (attackCooldown <= 0.0f && currentFrame == 1 && playerVisible && horizDist < 200.0f) { // make sure you can see what your attacking. 
-                attackCooldown = 0.8f; // 0.2 * 4 frames on animation for skele attack. 
+
+            if (attackCooldown <= 0.0f &&
+                currentFrame == 1 &&
+                playerVisible &&
+                horizDist <= attackExitRange)
+            {
+                attackCooldown = 0.8f;
+            
 
                 // Play attack sound
 
@@ -459,7 +515,7 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
             if (!currentWorldPath.empty()) { 
                 Vector3 targetPos = currentWorldPath[0];
                 Vector3 dir = Vector3Normalize(Vector3Subtract(targetPos, position));
-                Vector3 move = Vector3Scale(dir, 900 * deltaTime); // faster than chase
+                Vector3 move = Vector3Scale(dir, retreatSpeed * deltaTime); // faster than chase
                 position = Vector3Add(position, move);
                 rotationY = RAD2DEG * atan2f(dir.x, dir.z);
                 position.y = targetPos.y;
@@ -471,7 +527,7 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
             else {
                 if (canLayEgg){
                     canLayEgg = false;
-                    SpawnSpiderEgg(position, R.GetTexture("spiderEggSheet"), 256, 256, 3, 0.5f);
+                    SpawnSpiderEgg(position, R.GetTexture("spiderEggSheet"), 256, 256, 3, 0.25f);
                 }
 
                 ChangeState(CharacterState::Idle);
@@ -578,6 +634,35 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
             break;
         }
       
+    }
+
+    //track whether moving or not, so we can start and stop the spider walk sound effect. 
+    bool walkingState =
+        state == CharacterState::Chase ||
+        state == CharacterState::RunAway;
+
+    bool moved =
+        Vector3DistanceSqr(previousPosition, position) > 0.0001f;
+
+    if (!walkingState)
+    {
+        spiderWalkStopTimer = 0.0f; 
+    }
+    else if (moved)
+    {
+        spiderWalkStopTimer = 0.15f;//enemies stop for a frame in between waypoints, so we need a grace period.
+    }
+    else
+    {
+        spiderWalkStopTimer = std::max(
+            0.0f, spiderWalkStopTimer - deltaTime
+        );
+    }
+
+    UpdateGiantSpiderWalkSound(spiderWalkStopTimer > 0.0f);
+    if (currentHealth > 0.0f)
+    {
+        RebuildSpiderWebs(position, player);
     }
 
 }
@@ -3964,17 +4049,25 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
                               Vector3& pos, float& yawDeg,
                               float speed, float deltaTime,
                               float arriveEps,
-                              Vector3 repulsion)  
+                              Vector3 repulsion)
 {
     if (path.empty()) return false;
 
+    // Skip reached waypoints without losing a frame of movement.
+    while (!path.empty())
+    {
+        if (Vector3Distance(path.front(), pos) > arriveEps)
+            break;
+
+        path.erase(path.begin());
+    }
+
+    // Reached the final waypoint.
+    if (path.empty()) return true;
+
     const Vector3 target = path.front();
     Vector3 delta = Vector3Subtract(target, pos);
-    const float dist = sqrtf(delta.x*delta.x + delta.y*delta.y + delta.z*delta.z);
-    if (dist <= arriveEps) {
-        path.erase(path.begin());
-        return path.empty();
-    }
+    const float dist = Vector3Length(delta);
 
     const float step = fminf(speed * deltaTime, dist);
     Vector3 dir = { delta.x / dist, delta.y / dist, delta.z / dist };
@@ -3982,27 +4075,71 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
     // Forward move toward waypoint
     Vector3 moveFwd = Vector3Scale(dir, step);
 
-    // repulsion (scaled by dt so it's “units per second”)
+    // Repulsion (units per second)
     Vector3 moveRep = Vector3Scale(repulsion, deltaTime);
 
     // Apply both
     Vector3 move = Vector3Add(moveFwd, moveRep);
     pos = Vector3Add(pos, move);
 
-    // Yaw from actual motion if we had any; fallback to forward dir
+    // Yaw from actual motion, fallback to forward direction
     const float mxz2 = move.x*move.x + move.z*move.z;
+
     if (mxz2 > 1e-4f) {
         yawDeg = RAD2DEG * atan2f(move.x, move.z);
     } else {
         yawDeg = RAD2DEG * atan2f(dir.x, dir.z);
     }
 
-    //Don't snap bats to target.y, they bob up and down in update
+    // Don't snap bats to target.y, they bob up and down in update
     if (type != CharacterType::Bat) pos.y = target.y;
     if (type == CharacterType::Captain) pos.y = 220.0f;
 
     return false;
 }
+// bool Character::MoveAlongPath(std::vector<Vector3>& path,
+//                               Vector3& pos, float& yawDeg,
+//                               float speed, float deltaTime,
+//                               float arriveEps,
+//                               Vector3 repulsion)  
+// {
+//     if (path.empty()) return false;
+
+//     const Vector3 target = path.front();
+//     Vector3 delta = Vector3Subtract(target, pos);
+//     const float dist = sqrtf(delta.x*delta.x + delta.y*delta.y + delta.z*delta.z);
+//     if (dist <= arriveEps) {
+//         path.erase(path.begin());
+//         return path.empty();
+//     }
+
+//     const float step = fminf(speed * deltaTime, dist);
+//     Vector3 dir = { delta.x / dist, delta.y / dist, delta.z / dist };
+
+//     // Forward move toward waypoint
+//     Vector3 moveFwd = Vector3Scale(dir, step);
+
+//     // repulsion (scaled by dt so it's “units per second”)
+//     Vector3 moveRep = Vector3Scale(repulsion, deltaTime);
+
+//     // Apply both
+//     Vector3 move = Vector3Add(moveFwd, moveRep);
+//     pos = Vector3Add(pos, move);
+
+//     // Yaw from actual motion if we had any; fallback to forward dir
+//     const float mxz2 = move.x*move.x + move.z*move.z;
+//     if (mxz2 > 1e-4f) {
+//         yawDeg = RAD2DEG * atan2f(move.x, move.z);
+//     } else {
+//         yawDeg = RAD2DEG * atan2f(dir.x, dir.z);
+//     }
+
+//     //Don't snap bats to target.y, they bob up and down in update
+//     if (type != CharacterType::Bat) pos.y = target.y;
+//     if (type == CharacterType::Captain) pos.y = 220.0f;
+
+//     return false;
+// }
 
 void Character::SetPathTo(const Vector3& goalWorld) {
     Vector2 start = WorldToImageCoords(position);

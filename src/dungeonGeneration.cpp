@@ -2585,16 +2585,14 @@ void GenerateSpiderEggFromImage(float baseY) {
             bool isEgg = (c.r == 128 && c.g == 255 && c.b == 0); // Slime Green
 
             if (isEgg) {
-                Vector3 worldPos = GetDungeonWorldPos(x, y, tileSize, baseY);
-
-                // Get the egg sprite sheet from your ResourceManager
+                Vector3 worldPos = GetDungeonWorldPos(x, y, tileSize, baseY-24);
                 Texture2D& eggTex = R.GetTexture("spiderEggSheet");
 
                 // These numbers depend on how you lay out the sprite sheet
                 int frameW       = 256;
                 int frameH       = 256;
                 int framesPerRow = 3;
-                float scale      = 0.5f;
+                float scale      = 0.25f;
 
                 SpiderEgg& egg = SpawnSpiderEgg(worldPos, eggTex, frameW, frameH, framesPerRow, scale);
 

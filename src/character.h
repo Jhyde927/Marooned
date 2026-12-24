@@ -123,9 +123,7 @@ public:
     int maxHealth = 150;
     int currentHealth = maxHealth;
     float accumulateDamage = 0.0f;
-    float spiderAgroTimer = 0.0f;
-    bool canLayEgg = true;
-    bool spiderAgro = false;
+
     bool canMelee = true;
     bool   isLeaving = false;          // choose "walk away" row vs "walk toward"
     float  prevDistToPlayer = -1.0f;   // for distance trend fallback
@@ -154,6 +152,13 @@ public:
     // optional: to avoid rebuilding path too often
     float navRepathTimer = 0.0f;
     static constexpr float NAV_REPATH_INTERVAL = 1.5f; // seconds, tweak
+
+    //Giant Spider
+    float spiderAgroTimer = 0.0f;
+    bool canLayEgg = true;
+    int spiderWalkSoundId = 0;
+    float spiderWalkStopTimer = 0.0f;
+    bool spiderAgro = false;
 
     //dactyl
     float verticalVel   = 0.0f;   // Y velocity
@@ -224,6 +229,7 @@ public:
     void UpdateZombieAI(float deltaTime, Player& player);
     void UpdateBatAI(float deltaTime, Player& player);
     void UpdateGiantSpiderAI(float deltaTime, Player& player);
+    void UpdateGiantSpiderWalkSound(bool isMoving);
     void UpdatePirateAI(float deltaTime, Player& player);
     void UpdateWizardAI(float deltaTime, Player& player);
     void UpdateBugAI(float dt);

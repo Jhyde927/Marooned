@@ -248,19 +248,19 @@ void GatherNPCs(Camera& camera)
             finalTint.b = (unsigned char)Clamp(finalTint.b + 40, 0, 255);
         }
 
-        billboardRequests.push_back({
-            Billboard_FacingCamera,
-            offsetPos,
-            npc.texture,
-            sourceRect,
-            Vector2{billboardSize,billboardSize},
-            finalTint,
-            distSqr,
-            0.0f,
-            npc.flipX,   // flipX
-            false,
-            false
-        });
+        BillboardDrawRequest request{};
+
+        request.type = Billboard_FacingCamera;
+        request.position = offsetPos;
+        request.texture = npc.texture;
+        request.sourceRect = sourceRect;
+        request.size = Vector2{billboardSize, billboardSize};
+        request.tint = finalTint;
+        request.distanceToCamera = distSqr;
+        request.flipX = npc.flipX;
+        request.receiveLighting = true;
+
+        billboardRequests.push_back(request);
     }
 }
 
@@ -363,8 +363,10 @@ void GatherPowerUps(Camera& camera, const std::vector<PowerUpPickup>& powerUps) 
     }
 }
 
-void GatherCollectables(const Camera& camera, const std::vector<Collectable>& collectables) {
-    for (const Collectable& c : collectables) {
+void GatherCollectables(const Camera& camera, const std::vector<Collectable>& collectables)
+{
+    for (const Collectable& c : collectables)
+    {
         if (c.visualType != CollectableVisualType::Billboard)
             continue;
 
@@ -377,47 +379,26 @@ void GatherCollectables(const Camera& camera, const std::vector<Collectable>& co
             height *= cosf(c.bobTimer * 8.0f);
         }
 
-        billboardRequests.push_back({
-            Billboard_FacingCamera,
-            c.position,
-            c.icon,
-            Rectangle{
-                0.0f,
-                0.0f,
-                static_cast<float>(c.icon.width),
-                static_cast<float>(c.icon.height)
-            },
-            Vector2{c.scale, height},
-            WHITE,
-            dist,
+        BillboardDrawRequest request{};
+
+        request.type = Billboard_FacingCamera;
+        request.position = c.position;
+        request.texture = c.icon;
+        request.sourceRect = Rectangle{
             0.0f,
-            true,
-            false,
-            false
-        });
+            0.0f,
+            static_cast<float>(c.icon.width),
+            static_cast<float>(c.icon.height)
+        };
+        request.size = Vector2{c.scale, height};
+        request.tint = WHITE;
+        request.distanceToCamera = dist;
+        request.flipX = true;
+        request.receiveLighting = true;
+
+        billboardRequests.push_back(request);
     }
 }
-
-// void GatherCollectables(Camera& camera, const std::vector<Collectable>& collectables) {
-//     for (const Collectable& c : collectables) {
-//         float dist = Vector3DistanceSqr(camera.position, c.position);
-        
-
-//         billboardRequests.push_back({
-//             Billboard_FacingCamera, 
-//             c.position,
-//             c.icon,
-//             Rectangle{0, 0, (float)c.icon.width, (float)c.icon.height},
-//             Vector2{c.scale,c.scale},
-//             WHITE,
-//             dist,
-//             0.0f,
-//             false,
-//             false,
-//             false
-//         });
-//     }
-// }
 
 void GatherSpiderEggDrawRequests(Camera& camera)
 {

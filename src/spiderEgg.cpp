@@ -143,7 +143,7 @@ void UpdateEggAnimation(SpiderEgg& egg, float dt, Vector3 playerPos)
                     spawnPos.z += toPlayer.z * forwardOffset;
                 }
 
-                spawnPos.y = egg.position.y;
+                spawnPos.y = egg.position.y+24.0f;
 
                 SpawnSpiderFromEgg(spawnPos);
 
