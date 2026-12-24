@@ -147,18 +147,6 @@ const Model& ResourceManager::GetModel(const std::string& name) const
     return _fallbackModel;
 }
 
-// Model& ResourceManager::GetModel(const std::string& name) {
-//     auto it = _models.find(name);
-//     if (it == _models.end()) throw std::runtime_error("Model not found: " + name);
-//     return it->second;
-// }
-
-// const Model& ResourceManager::GetModel(const std::string& name) const {
-//     auto it = _models.find(name);
-//     if (it == _models.end()) throw std::runtime_error("Model not found: " + name);
-//     return it->second;
-// }
-
 // Shader
 Shader& ResourceManager::LoadShader(const std::string& name,
                                     const std::string& vsPath,
@@ -373,8 +361,8 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("slashSheetLeft",     "assets/sprites/slashSheetLeft.png");
     R.LoadTexture("biteSheet",          "assets/sprites/biteSheet.png");
     R.LoadTexture("bulletHoleSheet",    "assets/sprites/bulletHoleSheet.png");
-    R.LoadTexture("GiantSpiderSheet",   "assets/sprites/giantSpiderSheet.png");
-    R.LoadTexture("spiderEggSheet",     "assets/sprites/spiderEggSheet.png");
+
+    R.LoadTexture("spiderEggSheet",     "assets/sprites/newSpiderEggSheet.png");
     R.LoadTexture("blank",              "assets/textures/blank.png");
     R.LoadTexture("silverKey",          "assets/sprites/silverKey.png");
     R.LoadTexture("harpoon",            "assets/sprites/harpoon.png");
@@ -433,6 +421,14 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("raftMast", "assets/sprites/raftMast.png");
     R.LoadTexture("raftBody", "assets/sprites/raftBody.png");
     R.LoadTexture("raftSail", "assets/sprites/raftSail.png");
+
+
+    Texture2D& giantSpiderSheet = R.LoadTexture("GiantSpiderSheet", "assets/sprites/newGiantSpiderSheet.png");
+    //mip maps for noisy spider sprite. 
+    GenTextureMipmaps(&giantSpiderSheet);
+    SetTextureFilter(giantSpiderSheet, TEXTURE_FILTER_TRILINEAR);   
+
+
 
     // Models (registering with string keys)
     R.LoadModel("palmTree",               "assets/Models/bigPalmTree.glb");
@@ -532,6 +528,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadShader("weapon_outline", "assets/shaders/weapon_outline.vs",     "assets/shaders/weapon_outline.fs");
     R.LoadShader("grayscale",      "",                                     "assets/shaders/grayscale.fs");
     R.LoadShader("journalShader",  "",                                     "assets/shaders/journal_page.fs");
+    R.LoadShader("billboardShader", "assets/shaders/billboard.vs",         "assets/shaders/billboard.fs");
 
 }
 
@@ -544,6 +541,9 @@ void ResourceManager::SetShaderValues(){
     ShaderSetup::InitShadowShader(ShaderSetup::gShadow);
     ShaderSetup::InitWeaponOutlineFx();
     ShaderSetup::InitJournalShader();
+
+
+
 
 }
 
@@ -757,6 +757,17 @@ void ResourceManager::SetLightingShaderValues()
     if (locGrid   >= 0) SetShaderValue(use, locGrid,   grid,        SHADER_UNIFORM_VEC4);
     if (locDynStr >= 0) SetShaderValue(use, locDynStr, &dynStrength,  SHADER_UNIFORM_FLOAT);
     if (locAmb    >= 0) SetShaderValue(use, locAmb,    &ambientBoost, SHADER_UNIFORM_FLOAT);
+
+    // Billboard lighting shader
+    Shader& billboardShader = R.GetShader("billboardShader");
+
+    int billboardGridLoc = GetShaderLocation(billboardShader, "gridBounds");
+    int billboardDynLoc  = GetShaderLocation(billboardShader, "dynStrength");
+    int billboardAmbLoc  = GetShaderLocation(billboardShader, "ambientBoost");
+
+    SetShaderValue(billboardShader, billboardGridLoc, grid, SHADER_UNIFORM_VEC4);
+    SetShaderValue(billboardShader, billboardDynLoc, &dynStrength, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(billboardShader, billboardAmbLoc, &ambientBoost, SHADER_UNIFORM_FLOAT);
 
 
 }

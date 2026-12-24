@@ -90,6 +90,7 @@ bool hasBlunderbuss = false;
 bool hasCrossbow = false;
 bool hasHarpoon = false;
 bool hasDoubleShot = false;
+bool hasFireball = false;
 bool hasIce = false;
 bool hasMissile = false;
 bool hasLightning = false; //true for now. 

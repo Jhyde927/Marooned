@@ -1,6 +1,6 @@
 #include "JournalShopUI.h"
 #include "resourceManager.h"
-
+#include "player.h"
 #include <algorithm>
 #include <sstream>
 #include <utility>
@@ -9,7 +9,6 @@
 
 namespace
 {
-
 
     constexpr Color Ink{55, 34, 25, 255};
 
@@ -125,6 +124,8 @@ void JournalShopUI::PurchaseSelectedWare()
 
 
     bool* unlocked = nullptr;
+    bool isMagic = false;
+    MagicType purchasedMagic = MagicType::Fireball;
 
     switch (ware.upgrade)
     {
@@ -137,19 +138,27 @@ void JournalShopUI::PurchaseSelectedWare()
             break;
 
         case ShopUpgrade::Fireball:
-            unlocked = &hasStaff;
+            unlocked = &hasFireball;
+            purchasedMagic = MagicType::Fireball;
+            isMagic = true;
             break;
 
         case ShopUpgrade::Iceball:
             unlocked = &hasIce;
+            purchasedMagic = MagicType::Iceball;
+            isMagic = true;
             break;
 
         case ShopUpgrade::MagicMissile:
             unlocked = &hasMissile;
+            purchasedMagic = MagicType::MagicMissile;
+            isMagic = true;
             break;
 
         case ShopUpgrade::ChainLightning:
             unlocked = &hasLightning;
+            purchasedMagic = MagicType::ChainLightning;
+            isMagic = true;
             break;
 
         case ShopUpgrade::QuadDamage:
@@ -171,6 +180,13 @@ void JournalShopUI::PurchaseSelectedWare()
     *unlocked = true;
     player.gold -= ware.price;
 
+    if (isMagic)
+    {
+        hasStaff = true;
+        magicStaff.magicType = purchasedMagic;
+        player.activeWeapon = WeaponType::MagicStaff;
+    }
+    
     //cash register sound effect only if puchase was successful
     SoundManager::GetInstance().Play("cashRegister");
 }

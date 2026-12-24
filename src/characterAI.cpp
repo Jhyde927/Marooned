@@ -198,18 +198,14 @@ void Character::AddSwordDecal(){
 void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
     float distanceSq = Vector3DistanceSqr(position, player.position);
     Vector2 start = WorldToImageCoords(position);
-    float visionEnter = 3000.0f * 3000.0f;
-    float attackEnter = 200.0f * 200.0f;
+    float visionEnter = 4000.0f * 4000.0f;
+    float attackEnter = 300.0f * 300.0f;
     UpdatePlayerVisibility(player.position, deltaTime, 0.0f);
     UpdateLeavingFlag(player.position, player.previousPosition);
 
     if (currentHealth <= 0.0f){
         ChangeState(CharacterState::Death);
     }
-
-    // if (currentHealth <= 0.0f){
-    //     state = CharacterState::Death;
-    // }
 
     if (!spiderAgro){
         spiderAgroTimer += deltaTime;
@@ -224,12 +220,6 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
     switch (state){
         case CharacterState::Idle: {
             stateTimer += deltaTime;
-
-            if (type == CharacterType::GiantSpider)
-            {
-
-                SetAnimation(0,1,1.0f, true);
-            }
     
             Vector2 start = WorldToImageCoords(position);
 
@@ -240,9 +230,10 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
                     CurrentLevelIs("Dungeon7"))
                 {
                     CloseDoor(5, true); //close the boss arena door once spotted by spider. 
+
                 }
 
-                if (!spiderAgro){
+                if (!spiderAgro && state != CharacterState::Death){
                     if (TrySetRetreatPath(start, WorldToImageCoords(player.position), this, currentWorldPath, 12, 3, 100, 30, 3)){
                         
                         ChangeState(CharacterState::RunAway);
@@ -278,13 +269,14 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
             pathCooldownTimer =
                 std::max(0.0f, pathCooldownTimer - deltaTime);
 
-            if (isLeaving && rowIndex != 3)
+            const AnimDesc a = GetAnimFor(
+                type,
+                isLeaving ? CharacterState::RunAway : CharacterState::Chase
+            );
+
+            if (rowIndex != a.row)
             {
-                SetAnimation(3, 4, 0.25, true);
-            }
-            else if (!isLeaving && rowIndex != 1)
-            {
-                SetAnimation(1, 5, 0.2, true);
+                SetAnimation(a.row, a.frames, a.frameTime, a.loop);
             }
 
             if (!spiderAgro)
@@ -479,7 +471,7 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
             else {
                 if (canLayEgg){
                     canLayEgg = false;
-                    SpawnSpiderEgg(position, R.GetTexture("spiderEggSheet"), 200, 200, 3, 0.5f);
+                    SpawnSpiderEgg(position, R.GetTexture("spiderEggSheet"), 256, 256, 3, 0.5f);
                 }
 
                 ChangeState(CharacterState::Idle);

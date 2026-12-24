@@ -185,6 +185,9 @@ void CloseDoor(int doorIndex, bool eventLock)
 
     door.isOpen = false;
 
+        //play close door sound
+    SoundManager::GetInstance().Play("doorClose");
+
     // Keep doorway in sync.
     if (doorIndex < (int)doorways.size())
     {
@@ -197,6 +200,8 @@ void CloseDoor(int doorIndex, bool eventLock)
         door.tileY,
         true
     );
+
+
 
 }
 
@@ -2586,8 +2591,8 @@ void GenerateSpiderEggFromImage(float baseY) {
                 Texture2D& eggTex = R.GetTexture("spiderEggSheet");
 
                 // These numbers depend on how you lay out the sprite sheet
-                int frameW       = 200;
-                int frameH       = 200;
+                int frameW       = 256;
+                int frameH       = 256;
                 int framesPerRow = 3;
                 float scale      = 0.5f;
 
@@ -2597,10 +2602,7 @@ void GenerateSpiderEggFromImage(float baseY) {
 
                 egg.maxHealth    = 100.0f;
                 egg.health       = egg.maxHealth;
-                egg.rowDormant   = 0;
-                egg.rowHatching  = 1;
-                egg.rowHusk      = 2;
-                egg.rowDestroyed = 3;
+
             }
         }
     }
@@ -2652,8 +2654,8 @@ void GenerateGiantSpiderFromImage(float baseY) {
                 Character giantSpider(
                     spawnPos,
                     R.GetTexture("GiantSpiderSheet"), 
-                    300, 300,         // frame width, height //any bigger he would clip walls on 1x1 hallways
-                    1,                // max frames
+                    512, 512,         // frame width, height //any bigger he would clip walls on 1x1 hallways
+                    5,                // max frames
                     1.0f, 0.5f,       // speed, scale //scalling to anything other than 0.5 makes the animation not line up for mysterious reasons. 
                     0,                // initial animation frame
                     CharacterType::GiantSpider
@@ -2673,10 +2675,10 @@ void GenerateGiantSpiderFromImage(float baseY) {
 
 void UpdateDungeonEvents(){
     static bool startCutScene = true;
-    if (CurrentLevelIs("Dungeon7")){
+    if (CurrentLevelIs("Dungeon7")){ //spider cutscene. 
         if (doors[5].isOpen && startCutScene ){
             startCutScene = false;
-            Cutscenes::StartSpiderScene();
+            //Cutscenes::StartSpiderScene();  //improve or discard. 
 
         }
     }
@@ -3136,6 +3138,7 @@ void GenerateInvisibleLightSources(float baseY){
     for (int y = 0; y < dungeonHeight; y++) {
         for (int x = 0; x < dungeonWidth; x++) {
             Color current = dungeonPixels[y * dungeonWidth + x];
+            if (current.a == 0) continue;
 
             if (EqualsRGB(current, ColorOf(Code::InvisibleLight)) ||
                 EqualsRGB(current, ColorOf(Code::InvisibleVoidLight)))
@@ -3207,6 +3210,7 @@ void GenerateLightSources(float baseY) {
     for (int y = 0; y < dungeonHeight; y++) {
         for (int x = 0; x < dungeonWidth; x++) {
             Color current = dungeonPixels[y * dungeonWidth + x];
+            if (current.a == 0) continue;
             
             // Check for yellow (pure R + G, no B)
             if (EqualsRGB(current, ColorOf(Code::Light))) {

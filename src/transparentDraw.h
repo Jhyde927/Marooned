@@ -40,28 +40,9 @@ struct BillboardDrawRequest {
     PortalPalette pallet = { {0.0f, 0.25f, 1.0f}, {0.5f, 0.2f, 1.0f} };
     
     float openAmount = 0.0f;
+    bool receiveLighting = false;
 };
 
-// void GatherGrapplePoint(Camera& camera) {
-//     for (GrapplePoint& g : grapplePoints){
-//         //float dist = Vector3Distance(camera.position, g.position);
-//         float dist = Vector3DistanceSqr(camera.position, g.position);
-//         billboardRequests.push_back({
-//             Billboard_FacingCamera, 
-//             g.position,
-//             g.tex,
-//             Rectangle{0, 0, (float)g.tex.width, (float)g.tex.height},
-//             Vector2{g.scale,g.scale},
-//             WHITE,
-//             dist,
-//             1.0f,
-//             false,
-//             false,
-//             false,
-//             0.0f
-//         });
-//     }
-// }
 
 extern std::vector<BillboardDrawRequest> billboardRequests;
 

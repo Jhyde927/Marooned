@@ -15,22 +15,23 @@ void ClearSpiderEggs() {
 
 
 
-static int GetRowForState(const SpiderEgg& egg) {
-    switch (egg.state) {
+static int GetRowForState(const SpiderEgg& egg)
+{
+    switch (egg.state)
+    {
         case SpiderEggState::Dormant:
         case SpiderEggState::Awakening:
-            return egg.rowDormant;    // same visuals for now
+            return 0;
 
         case SpiderEggState::Hatching:
-            return egg.rowHatching;
+        case SpiderEggState::Husk:
+            return 1;
 
         case SpiderEggState::Destroyed:
-            return egg.rowDestroyed;
-
-        case SpiderEggState::Husk:
-            return egg.rowHusk;
+            return 2;
     }
-    return egg.rowDormant;
+
+    return 0;
 }
 
 
@@ -61,46 +62,96 @@ SpiderEgg& SpawnSpiderEgg(Vector3 pos,
     return eggs.back();
 }
 
-void UpdateEggAnimation(SpiderEgg& egg, float dt, Vector3 playerPos) {
-    egg.frameTimer += dt;
-    if (egg.frameTimer >= egg.frameTime) {
-        egg.frameTimer = 0.0f;
-        egg.currentFrame++;
+void UpdateEggAnimation(SpiderEgg& egg, float dt, Vector3 playerPos)
+{
+    const int lastFrame = egg.framesPerRow - 1;
 
-        int maxFramesThisRow = egg.framesPerRow; // full row for now
+    switch (egg.state)
+    {
+        case SpiderEggState::Dormant:
+        case SpiderEggState::Awakening:
+        {
+            egg.currentFrame = 0;
+            return;
+        }
 
-        if (egg.state == SpiderEggState::Hatching) {
-            // One-shot animation: when we run out of frames, go to Husk
-            if (egg.currentFrame >= maxFramesThisRow) {
-                egg.currentFrame = 0;                 // start at frame 0 of husk row
-                egg.state = SpiderEggState::Husk;     // next update GetRowForState will map to husk
-                // Spawn spider here, once
+        case SpiderEggState::Husk:
+        {
+            egg.currentFrame = lastFrame;
+            return;
+        }
 
-                if (!egg.spiderSpawned) {
-                    Vector3 spawnPos = egg.position;
-                    SoundManager::GetInstance().PlaySoundAtPosition("eggHatch", egg.position, playerPos, 0.0f, 3000.0f);
-                    // Push the spider toward the player so it appears in front
-                    Vector3 toPlayer = Vector3Subtract(playerPos, egg.position);
-                    if (Vector3Length(toPlayer) > 0.001f) {
-                        toPlayer = Vector3Normalize(toPlayer);
-                        float forwardOffset = 60.0f; // about 0.3 tile in your 200-unit world
-                        spawnPos.x += toPlayer.x * forwardOffset;
-                        spawnPos.z += toPlayer.z * forwardOffset;
-                    }
+        case SpiderEggState::Destroyed:
+        {
+            // Remain destroyed permanently
+            if (egg.currentFrame >= lastFrame)
+                return;
 
-                    spawnPos.y = egg.position.y;
+            constexpr float destructionFrameTime = 0.10f;
 
-                    SpawnSpiderFromEgg(spawnPos);
-                    egg.spiderSpawned = true;
-                    egg.hatchTimer = 0.0f;
+            egg.frameTimer += dt;
+
+            if (egg.frameTimer >= destructionFrameTime)
+            {
+                egg.frameTimer -= destructionFrameTime;
+                egg.currentFrame++;
+            }
+
+            return;
+        }
+
+        case SpiderEggState::Hatching:
+        {
+            egg.frameTimer += dt;
+
+            if (egg.frameTimer < egg.frameTime)
+                return;
+
+            egg.frameTimer -= egg.frameTime;
+            egg.currentFrame++;
+
+            // Still hatching
+            if (egg.currentFrame < lastFrame)
+                return;
+
+            // Finished hatching
+            egg.currentFrame = lastFrame;
+            egg.state = SpiderEggState::Husk;
+            egg.frameTimer = 0.0f;
+
+            if (!egg.spiderSpawned)
+            {
+                Vector3 spawnPos = egg.position;
+
+                SoundManager::GetInstance().PlaySoundAtPosition(
+                    "eggHatch", egg.position, playerPos,
+                    0.0f, 3000.0f
+                );
+
+                // Push spider toward player
+                Vector3 toPlayer = Vector3Subtract(
+                    playerPos, egg.position
+                );
+
+                if (Vector3Length(toPlayer) > 0.001f)
+                {
+                    toPlayer = Vector3Normalize(toPlayer);
+
+                    float forwardOffset = 60.0f;
+
+                    spawnPos.x += toPlayer.x * forwardOffset;
+                    spawnPos.z += toPlayer.z * forwardOffset;
                 }
 
+                spawnPos.y = egg.position.y;
+
+                SpawnSpiderFromEgg(spawnPos);
+
+                egg.spiderSpawned = true;
+                egg.hatchTimer = 0.0f;
             }
-        } else {
-            // Normal looping for other states
-            if (egg.currentFrame >= maxFramesThisRow) {
-                egg.currentFrame = 0;
-            }
+
+            return;
         }
     }
 }
@@ -163,10 +214,9 @@ void UpdateSpiderEggs(float dt, const Vector3& playerPos)
         }
 
 
-        // Choose row based on state
-        egg.currentRow = GetRowForState(egg);
-
         UpdateEggAnimation(egg, dt, playerPos);
+
+        egg.currentRow = GetRowForState(egg);
     }
 }
 
@@ -184,16 +234,27 @@ void DamageSpiderEgg(SpiderEgg& egg, float amount, Vector3 playerPos)
     egg.flashCooldown = 0.15f; // small delay before any awakening pulse resumes
 
     // If the egg dies, kill it for good: no more hatching
-    if (egg.health <= 0.0f) {
-        egg.state      = SpiderEggState::Destroyed;
-        egg.triggered  = false;
+    if (egg.health <= 0.0f)
+    {
+        egg.state = SpiderEggState::Destroyed;
+        egg.triggered = false;
         egg.hatchTimer = 0.0f;
 
-        // Optional: reset animation so destroyed row starts at frame 0
-        egg.currentFrame = 0;
-        SoundManager::GetInstance().PlaySoundAtPosition("squish", egg.position, playerPos, 0.0f, 3000);
+        // Start directly on the exploding frame
+        egg.currentRow = GetRowForState(egg);
+        egg.currentFrame = 1;
+        egg.frameTimer = 0.0f;
 
-        particleSystem.EmitBurst(egg.position, 50, ParticleType::Egg);
+        // Don't tint the explosion red
+        egg.hitFlashTimer = 0.0f;
 
+        SoundManager::GetInstance().PlaySoundAtPosition(
+            "squish", egg.position, playerPos,
+            0.0f, 3000.0f
+        );
+
+        particleSystem.EmitBurst(
+            egg.position, 50, ParticleType::Egg
+        );
     }
 }

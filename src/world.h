@@ -106,6 +106,7 @@ extern bool hasBlunderbuss;
 extern bool hasCrossbow;
 extern bool hasHarpoon;
 extern bool hasDoubleShot;
+extern bool hasFireball;
 extern bool hasIce;
 extern bool hasMissile;
 extern bool hasLightning;

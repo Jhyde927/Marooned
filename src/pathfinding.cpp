@@ -549,7 +549,7 @@ bool TrySetRetreatPath(
         for (const Vector2& t : tilePath) {
             Vector3 wp = GetDungeonWorldPos((int)t.x, (int)t.y, tileSize, dungeonPlayerHeight);
             wp.y += 80.0f; // your per-type offsets
-            if (self && self->type == CharacterType::Pirate) wp.y = 160.0f;
+            if (self && self->type == CharacterType::Pirate) wp.y = 160.0f; //remove this and adjust in SetCharacterYOffset
             outPath.push_back(wp);
         }
         return !outPath.empty();

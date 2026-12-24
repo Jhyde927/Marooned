@@ -10,16 +10,23 @@
 #include "world_update.h"
 #include "game_settings.h"
 #include "saveGame.h"
+#include <cstdio>
+#include <cstdarg>
+#include "logger.h"
 
 //As above, so below.
 
+
 int main() {
-    //SetTraceLogLevel(LOG_WARNING); // comment when debugging messages
+    Logger::Init(); //Hide spam, but show LOG_TRACE
+
     if (GameSettings::useVsync) SetConfigFlags(FLAG_VSYNC_HINT); //disable for uncapped frame rate
     
     int screenWidth = GameSettings::squareRes ? 1024 : 1600; //square resolution for youtube shorts...
     int screenHeight = GameSettings::squareRes ? 1024 : 900;
     //normally start 1600x900 window, toggle fullscreen to fit to monitor.
+
+
 
     InitWindow(screenWidth, screenHeight, "Marooned");
 

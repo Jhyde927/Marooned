@@ -20,6 +20,7 @@ struct SaveData
     bool magicStaffUnlocked = false;
     bool harpoonUnlocked = false;
     bool doubleShotUnlocked = false;
+    bool fireballUnlocked = false;
     bool iceMagicUnlocked = false;
     bool magicMissileUnlocked = false;
     bool lightningUnlocked = false;

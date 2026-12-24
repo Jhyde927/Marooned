@@ -204,17 +204,16 @@ constexpr Color ColorOf(Code c) {
         case Code::ShopKeeper:             return Make(93, 47, 117);
         case Code::barTop:                 return Make(139, 90, 43);
         case Code::bug:                    return Make(126, 255, 37);
+
         case Code::BridgeTile:             return Make(255, 180, 0); //dynamic floor tiles
         case Code::BridgeID:               return Make(190, 80, 110);
         case Code::BridgeStart:            return Make(255, 195, 65);
         case Code::BridgeAnchor:           return Make(255, 120, 40);
         case Code::BridgeIDVoid:           return Make(95, 40, 55);
-
         case Code::CrystalSwitch:          return Make(138, 43, 226);
-
-        case Code::ElevatedFloor:      return Make(60, 160, 160);
-        case Code::ElevatedBridge:     return Make(0, 235, 210);
-        case Code::Elevator:           return Make(160, 255, 235);
+        case Code::ElevatedFloor:          return Make(60, 160, 160);
+        case Code::ElevatedBridge:         return Make(0, 235, 210);
+        case Code::Elevator:               return Make(160, 255, 235);
 
 
 

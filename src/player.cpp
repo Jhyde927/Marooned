@@ -844,8 +844,8 @@ void HandleKeyboardInput(Camera& camera) {
         std::vector<MagicType> availableMagic;
 
         // Only include spells the player has unlocked
-        // if (hasStaff)
-        //     availableMagic.push_back(MagicType::Fireball);
+        if (hasStaff)
+            availableMagic.push_back(MagicType::Fireball);
 
         if (hasIce)
             availableMagic.push_back(MagicType::Iceball);
@@ -1484,9 +1484,15 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
         //vignetteFade = 0.0f;
         ShaderSetup::gBloom.fadeToBlack = 0.0f;
 
-        if (!player.overVoid && !player.overLava){ //dont animate death cam if you fall into a pit. it would warp you back up. same for lava
+        if (!player.overVoid && !player.overLava &&
+            CameraSystem::Get().GetMode() != CamMode::Death)
+        {
             CameraSystem::Get().SnapAllToPlayer();
-            CameraSystem::Get().StartDeathCam(100.0f, GetHeightAtWorldPosition(player.position, heightmap, terrainScale));
+
+            CameraSystem::Get().StartDeathCam(
+                100.0f,
+                GetHeightAtWorldPosition(player.position, heightmap, terrainScale)
+            );
         }
 
         //fall to the ground dead first, then fade out.

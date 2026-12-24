@@ -16,6 +16,7 @@
 #include "shaderSetup.h"
 #include "grass.h"
 #include "dungeon_props.h"
+#include "lighting.h"
 
 
 std::vector<BillboardDrawRequest> billboardRequests;
@@ -86,6 +87,9 @@ float GetCharacterOffsetY(const Character* enemy, float billboardSize)
     {
     case CharacterType::Wizard:
         return offsetY;
+
+    case CharacterType::GiantSpider:
+        return billboardSize * 0.22f;
 
     case CharacterType::Raptor:
     case CharacterType::Spider:
@@ -190,19 +194,20 @@ void GatherEnemies(Camera& camera)
             finalTint = SKYBLUE;
         }
 
-        billboardRequests.push_back({
-            Billboard_FacingCamera,
-            offsetPos,
-            enemy->texture,
-            sourceRect,
-            Vector2{billboardSize, billboardSize},
-            finalTint,
-            distSqr,
-            0.0f,
-            flipX,
-            false,
-            false
-        });
+        BillboardDrawRequest request{};
+
+        request.type = Billboard_FacingCamera;
+        request.position = offsetPos;
+        request.texture = enemy->texture;
+        request.sourceRect = sourceRect;
+        request.size = Vector2{billboardSize, billboardSize};
+        request.tint = finalTint;
+        request.distanceToCamera = distSqr;
+        request.flipX = flipX;
+        request.receiveLighting = true;
+
+        billboardRequests.push_back(request);
+
     }
 }
 
@@ -435,6 +440,7 @@ void GatherSpiderEggDrawRequests(Camera& camera)
         req.rotationY = egg.rotationY;
         req.isPortal  = false;
         req.distanceToCamera = dist;
+        req.receiveLighting = true;
 
         billboardRequests.push_back(req);
     }
@@ -498,19 +504,22 @@ void GatherWebs(Camera& camera) {
 
         Texture2D tex = web.destroyed ? R.GetTexture("brokeWebTexture") : R.GetTexture("spiderWebTexture");
         float dist = Vector3DistanceSqr(camera.position, web.position);
-        billboardRequests.push_back({
-            Billboard_FixedFlat,
-            web.position,
-            tex,
-            Rectangle{0, 0, (float)tex.width, (float)tex.height},
-            Vector2{400.0f, 400.0f},
-            WHITE,
-            dist,
-            web.rotationY,
-            false,
-            false,
-            false
-        });
+        BillboardDrawRequest request{};
+
+        request.type = Billboard_FixedFlat;
+        request.position = web.position;
+        request.texture = tex;
+        request.sourceRect = Rectangle{0, 0, (float)tex.width, (float)tex.height};
+        request.size = Vector2{400.0f, 400.0f};
+        request.tint = WHITE;
+        request.distanceToCamera = dist;
+        request.rotationY = web.rotationY;
+        request.flipX = false;
+        request.isPortal = false;
+        request.isOpen = false;
+        request.receiveLighting = true;
+
+        billboardRequests.push_back(request);
     }
 }
 
@@ -533,20 +542,27 @@ void GatherDoors(Camera& camera) {
         PortalPalette palette = GetPortalPalette(-1); // -1 return default portal palette
 
         float dist = Vector3DistanceSqr(camera.position, door.position);
-        billboardRequests.push_back({
-            Billboard_Door,
-            bottomLeftClosed,   // <-- store the *hinge corner*
-            door.doorTexture,
-            Rectangle{ 0, 0, (float)door.doorTexture.width, (float)door.doorTexture.height },
-            Vector2{width,width},              // size: treat this as world width
-            door.tint,
-            dist,
-            door.rotationY,     // closed yaw (radians)
-            false, //flipx
-            door.isPortal,
-            door.isOpen,
-            palette
-        });
+        BillboardDrawRequest request{};
+
+        request.type = Billboard_Door;
+        request.position = bottomLeftClosed; // Hinge corner
+        request.texture = door.doorTexture;
+        request.sourceRect = Rectangle{
+            0, 0,
+            (float)door.doorTexture.width,
+            (float)door.doorTexture.height
+        };
+        request.size = Vector2{width, width};
+        request.tint = WHITE;//door.tint;
+        request.distanceToCamera = dist;
+        request.rotationY = door.rotationY;
+        request.flipX = false;
+        request.isPortal = door.isPortal;
+        request.isOpen = door.isOpen;
+        request.pallet = palette;
+        request.receiveLighting = true;
+
+        billboardRequests.push_back(request);
     }
 }
 
@@ -675,6 +691,10 @@ void SetPortalShaderColor(Vector3 colorA, Vector3 colorB){
 }
 
 void DrawTransparentDrawRequests(Camera& camera) {
+    Shader billboardShader = R.GetShader("billboardShader");
+
+    static int lightmapLoc = GetShaderLocation(billboardShader, "lightmap");
+
     //sort and draw the drawRequest structs. 
     std::sort(billboardRequests.begin(), billboardRequests.end(),
         [](const BillboardDrawRequest& a, const BillboardDrawRequest& b) {
@@ -683,8 +703,24 @@ void DrawTransparentDrawRequests(Camera& camera) {
 
     for (const BillboardDrawRequest& req : billboardRequests) {
         //use alpha cut out shader on everything. treeShader does the fog at a distance thing + alpha cutout
-        if (!isDungeon) BeginShaderMode(R.GetShader("treeShader"));
-        if (isDungeon) BeginShaderMode(R.GetShader("cutoutShader"));
+        if (!isDungeon)
+        {
+            BeginShaderMode(R.GetShader("treeShader"));
+        }
+        else if (req.receiveLighting)
+        {
+            BeginShaderMode(billboardShader);
+
+            SetShaderValueTexture(
+                billboardShader,
+                lightmapLoc,
+                gDynamic.tex
+            );
+        }
+        else
+        {
+            BeginShaderMode(R.GetShader("cutoutShader"));
+        }
         float aspect = (float)req.texture.height / (float)req.texture.width; // 2.0 for 512x1024
 
         float sizeY = req.isPortal
@@ -698,16 +734,25 @@ void DrawTransparentDrawRequests(Camera& camera) {
         if (req.flipX) src.width = -src.width;
 
         if (sizeY < 0.0f) src.height = -src.height; //vertical flips
-
-        SetShaderValue(R.GetShader("portalShader"), ShaderSetup::gPortal.portalOpenLoc, &req.openAmount, SHADER_UNIFORM_FLOAT);
-
                 
         switch (req.type) {
             case Billboard_FacingCamera: //use draw billboard for both decals, and enemies. 
             case Billboard_Decal:
-                SetPortalShaderColor(req.pallet.colorA, req.pallet.colorB);
 
-                if (req.isPortal) BeginShaderMode(R.GetShader("portalShader"));
+                if (req.isPortal)
+                {
+                    BeginShaderMode(R.GetShader("portalShader"));
+
+                    SetShaderValue(
+                        R.GetShader("portalShader"),
+                        ShaderSetup::gPortal.portalOpenLoc,
+                        &req.openAmount,
+                        SHADER_UNIFORM_FLOAT
+                    );
+
+                    SetPortalShaderColor(req.pallet.colorA, req.pallet.colorB);
+                }
+
                 rlDisableDepthMask(); //DepthMask off...We are going back to manual sorting but with alpha cut out as well. 
                 //This fixes explosion texture occlusion problem, and doesn't break anything else. I think.
                 DrawBillboardRec(
@@ -718,6 +763,7 @@ void DrawTransparentDrawRequests(Camera& camera) {
                     worldSize,
                     req.tint
                 );
+
 
                 rlEnableDepthMask();
                 break;

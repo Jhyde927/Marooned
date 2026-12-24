@@ -726,52 +726,75 @@ static inline float   LenSqXZ(const Vector3& v){ return v.x*v.x + v.z*v.z; }
 void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playerPrevPos)
 {
     // Tunables
-    constexpr float MIN_REL_MOVE_EPS_SQ = 4.0f;   // how much relative motion counts as "moving"
-    constexpr int   STREAK_TO_APPROACH  = 3;      // frames to confirm approaching
-    constexpr int   STREAK_TO_LEAVE     = 30;     // frames to confirm leaving
-    constexpr int   STREAK_TO_STRAFE    = 1;      // frames to confirm strafe (tweak)
-    constexpr float DIST_EPS            = 1.0f;
-    constexpr float NEAR_CONTACT        = 300.0f;
-    constexpr int   STREAK_TO_APPROACH_DIAG = 2;
-    constexpr int   STREAK_TO_LEAVE_DIAG    = 10;
+    constexpr float MIN_REL_MOVE_EPS_SQ = 4.0f;
+    constexpr int STREAK_TO_APPROACH = 3;
+    constexpr int STREAK_TO_LEAVE = 30;
+    constexpr int STREAK_TO_STRAFE = 1;
+    constexpr float DIST_EPS = 1.0f;
+    constexpr float NEAR_CONTACT = 300.0f;
+    constexpr int STREAK_TO_APPROACH_DIAG = 2;
+    constexpr int STREAK_TO_LEAVE_DIAG = 10;
 
-    // Angle thresholds
-    
     // Current vectors (XZ plane)
-    Vector3 r          = XZ( Vector3Subtract(playerPos, this->position) );   // enemy -> player
-    Vector3 enemyStep  = XZ( Vector3Subtract(this->position, this->prevPos) );
-    Vector3 playerStep = XZ( Vector3Subtract(playerPos,        playerPrevPos) );
-    Vector3 relStep    = XZ( Vector3Subtract(enemyStep,        playerStep) );// enemy relative to player
+    Vector3 r = XZ(Vector3Subtract(playerPos, position));
+    Vector3 enemyStep = XZ(Vector3Subtract(position, prevPos));
 
-    const float rLenSq    = LenSqXZ(r);
-    const float relLenSq  = LenSqXZ(relStep);
+    // ---------------------------------------------------------
+    // Giant spider only has front and rear walking animations.
+    // Determine facing using the spider's own movement.
+    // Ignore player movement so backpedaling doesn't turn him around.
+    // ---------------------------------------------------------
+    if (type == CharacterType::GiantSpider)
+    {
+        prevPos = position;
 
+        // Preserve current facing when stationary.
+        if (LenSqXZ(enemyStep) < 0.0001f ||
+            LenSqXZ(r) < 0.0001f)
+        {
+            return;
+        }
 
+        Vector3 direction = NormalizeXZ(enemyStep);
+        Vector3 toPlayer = NormalizeXZ(r);
+
+        float d = DotXZ(direction, toPlayer);
+
+        // Favor showing the front of the spider.
+        // Only show his rear when clearly moving away.
+        isLeaving = (d < -0.3f);
+
+        facingMode = isLeaving
+            ? FacingMode::Leaving
+            : FacingMode::Approaching;
+
+        return;
+    }
+
+    // ---------------------------------------------------------
+    // Existing relative movement logic for all other enemies.
+    // ---------------------------------------------------------
+    Vector3 playerStep = XZ(Vector3Subtract(playerPos, playerPrevPos));
+    Vector3 relStep = XZ(Vector3Subtract(enemyStep, playerStep));
+
+    const float rLenSq = LenSqXZ(r);
+    const float relLenSq = LenSqXZ(relStep);
 
     bool decided = false;
 
-    // 0) Near-contact guard: still useful if you want to bias away from "leaving"
-    if (rLenSq < NEAR_CONTACT*NEAR_CONTACT) {
-        // At very close range, we’ll pick between Approaching / Strafing only
-        // based on angle, but *not* Leaving.
-        // So don't early-decide here, just remember we're close.
-    }
-
-    // 1) Relative-motion test (primary)
+    // Relative-motion test
     if (relLenSq > MIN_REL_MOVE_EPS_SQ && rLenSq > 1e-6f)
     {
-        Vector3 rN    = NormalizeXZ(r);
-        Vector3 relN  = NormalizeXZ(relStep);
+        Vector3 rN = NormalizeXZ(r);
+        Vector3 relN = NormalizeXZ(relStep);
 
-
-
-        float d = DotXZ(rN, relN);   // cos(theta) between enemy->player and relative motion
+        float d = DotXZ(rN, relN);
 
         FacingMode candidate;
 
         if (type == CharacterType::Raptor)
         {
-            // 8-way-ish classification
+            // Eight-way directional classification.
             constexpr float COS_22_5 = 0.9238795f;
             constexpr float COS_67_5 = 0.3826834f;
 
@@ -793,7 +816,7 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
         }
         else
         {
-            // old 3-way classification
+            // Original three-way classification.
             constexpr float COS = 0.8f;
 
             if (d > COS) {
@@ -807,17 +830,21 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
             }
         }
 
+        // Determine which side of the enemy is visible.
         if (candidate == FacingMode::Strafing ||
             candidate == FacingMode::ApproachingDiagonal ||
             candidate == FacingMode::LeavingDiagonal)
         {
             float cross = rN.x * relN.z - rN.z * relN.x;
+
             strafeSideSign = (cross >= 0.0f) ? 1.0f : -1.0f;
         }
 
-        // Optional bias: if very close, don't ever show "Leaving"
-        if (rLenSq < NEAR_CONTACT*NEAR_CONTACT && candidate == FacingMode::Leaving) {
-            candidate = FacingMode::Approaching;  // or FacingMode::Strafing, your call
+        // Avoid showing the rear at very close range.
+        if (rLenSq < NEAR_CONTACT * NEAR_CONTACT &&
+            candidate == FacingMode::Leaving)
+        {
+            candidate = FacingMode::Approaching;
         }
 
         switch (candidate)
@@ -830,7 +857,8 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
                 leaveDiagonalStreak = 0;
                 leaveStreak = 0;
 
-                if (approachStreak >= STREAK_TO_APPROACH) {
+                if (approachStreak >= STREAK_TO_APPROACH)
+                {
                     facingMode = FacingMode::Approaching;
                     decided = true;
                 }
@@ -844,7 +872,8 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
                 leaveDiagonalStreak = 0;
                 leaveStreak = 0;
 
-                if (approachDiagonalStreak >= STREAK_TO_APPROACH_DIAG) {
+                if (approachDiagonalStreak >= STREAK_TO_APPROACH_DIAG)
+                {
                     facingMode = FacingMode::ApproachingDiagonal;
                     decided = true;
                 }
@@ -858,7 +887,8 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
                 leaveDiagonalStreak = 0;
                 leaveStreak = 0;
 
-                if (strafeStreak >= STREAK_TO_STRAFE) {
+                if (strafeStreak >= STREAK_TO_STRAFE)
+                {
                     facingMode = FacingMode::Strafing;
                     decided = true;
                 }
@@ -872,7 +902,8 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
                 strafeStreak = 0;
                 leaveStreak = 0;
 
-                if (leaveDiagonalStreak >= STREAK_TO_LEAVE_DIAG) {
+                if (leaveDiagonalStreak >= STREAK_TO_LEAVE_DIAG)
+                {
                     facingMode = FacingMode::LeavingDiagonal;
                     decided = true;
                 }
@@ -886,41 +917,69 @@ void Character::UpdateLeavingFlag(const Vector3& playerPos, const Vector3& playe
                 strafeStreak = 0;
                 leaveDiagonalStreak = 0;
 
-                if (leaveStreak >= STREAK_TO_LEAVE) {
+                if (leaveStreak >= STREAK_TO_LEAVE)
+                {
                     facingMode = FacingMode::Leaving;
                     decided = true;
                 }
             } break;
         }
 
-        // 2) Fallback: tiny-motion distance trend (rare)
+        // Fallback to distance trend.
         if (!decided)
         {
             float curDist = sqrtf(rLenSq);
+
             if (prevDistToPlayer >= 0.0f)
             {
                 float delta = curDist - prevDistToPlayer;
-                if (delta > DIST_EPS) {
-                    // separating -> likely leaving
-                    leaveStreak++; approachStreak = 0; strafeStreak = 0;
-                    if (leaveStreak >= STREAK_TO_LEAVE) facingMode = FacingMode::Leaving;
-                } else if (delta < -DIST_EPS) {
-                    // closing -> approaching
-                    approachStreak++; leaveStreak = 0; strafeStreak = 0;
-                    if (approachStreak >= STREAK_TO_APPROACH) facingMode = FacingMode::Approaching;
+
+                if (delta > DIST_EPS)
+                {
+                    leaveStreak++;
+                    approachStreak = 0;
+                    strafeStreak = 0;
+
+                    if (leaveStreak >= STREAK_TO_LEAVE)
+                        facingMode = FacingMode::Leaving;
+                }
+                else if (delta < -DIST_EPS)
+                {
+                    approachStreak++;
+                    leaveStreak = 0;
+                    strafeStreak = 0;
+
+                    if (approachStreak >= STREAK_TO_APPROACH)
+                        facingMode = FacingMode::Approaching;
                 }
             }
+
             prevDistToPlayer = curDist;
         }
 
         // Bookkeeping
-        prevPos = this->position;
+        prevPos = position;
 
-        // Backwards compat: keep isLeaving in sync for any existing code
+        // Temporarily disable directional raptor animations.
+        constexpr bool useRaptorStrafing = false;
+
+        if (type == CharacterType::Raptor && !useRaptorStrafing)
+        {
+            if (facingMode == FacingMode::LeavingDiagonal)
+            {
+                facingMode = FacingMode::Leaving;
+            }
+            else if (facingMode == FacingMode::ApproachingDiagonal ||
+                    facingMode == FacingMode::Strafing)
+            {
+                facingMode = FacingMode::Approaching;
+            }
+        }
+
+        // Backwards compatibility.
         isLeaving = (facingMode == FacingMode::Leaving ||
                     facingMode == FacingMode::Strafing);
-    }   
-
+    }
 }
 
 
@@ -1131,23 +1190,34 @@ AnimDesc Character::GetAnimFor(CharacterType type, CharacterState state) {
                 default:                     return {0, 1, 1.0f, true};
             }
 
-        case CharacterType::GiantSpider:
-            switch (state) {
-                case CharacterState::Chase:
-                case CharacterState::Patrol:
-                case CharacterState::Reposition:
-                    return AnimDesc{1, 5, 0.2f, true}; // walk
-                case CharacterState::RunAway: 
-                    return AnimDesc{3, 4, 0.25f, true}; 
-                
-                case CharacterState::Freeze: return {0, 1, 1.0f, true};
-                case CharacterState::Idle:   return {0, 1, 1.0f, true};
-                case CharacterState::Attack: return {2, 4, 0.2f, false};  // 4 * 0.2 = 0.8s
-                case CharacterState::Stagger: return {4, 1, 1.0f, false}; // Use first frame of death anim for 1 second. for all enemies
-                case CharacterState::Death:  return {4, 5, 0.25f, false};
-                
-                default:                     return {0, 1, 1.0f, true};
-            }
+            case CharacterType::GiantSpider:
+                switch (state) {
+                    case CharacterState::Chase:
+                    case CharacterState::Patrol:
+                    case CharacterState::Reposition:
+                        return AnimDesc{1, 4, 0.15f, true};    // Walk
+
+                    case CharacterState::RunAway:
+                        return AnimDesc{3, 5, 0.1f, true};   // Run away
+
+                    case CharacterState::Freeze:
+                        return AnimDesc{0, 1, 1.0f, true};    // Frozen
+
+                    case CharacterState::Idle:
+                        return AnimDesc{0, 5, 0.2f, true};    // Breathing
+
+                    case CharacterState::Attack:
+                        return AnimDesc{2, 4, 0.2f, false};   // Wind-up and bite
+
+                    case CharacterState::Stagger:
+                        return AnimDesc{4, 1, 0.5f, false};   // First death frame
+
+                    case CharacterState::Death:
+                        return AnimDesc{4, 5, 0.2f, false};   // Collapse and curl
+
+                    default:
+                        return AnimDesc{0, 5, 0.2f, true};
+                }
 
         case CharacterType::Ghost:
             // fill with whatever you want the ghost to show per state

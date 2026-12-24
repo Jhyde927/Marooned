@@ -311,7 +311,15 @@ void CameraSystem::AttachToPlayer(const Vector3& pos, const Vector3& forward) {
     playerRig.cam.target   = Vector3Add(pos, forward);
 }
 
-void CameraSystem::SetMode(CamMode m) { mode = m; }
+void CameraSystem::SetMode(CamMode m) {
+     mode = m; 
+    if (mode == CamMode::Player)
+    {
+        playerRig.cam.up = { 0.0f, 1.0f, 0.0f };
+    }
+
+    }
+
 CamMode CameraSystem::GetMode() const { return mode; }
 
 CameraRig CameraSystem::GetPlayerRig() const {return playerRig;}
@@ -606,7 +614,7 @@ void CameraSystem::UpdateThirdPersonCam(const PlayerView& view)
 
 void CameraSystem::UpdatePlayerCam(float dt)
 {
-
+    
     Vector3 basePos = pv.onBoard
         ? Vector3Add(pv.boatPos, Vector3{0, 200.0f, 0})
         : pv.position;
@@ -751,10 +759,8 @@ void CameraSystem::StartDeathCam(float dungeonFloorY, float terrainFloorY)
         cam.position.z
     };
 
-    deathCam.endPos = Vector3Add(
-        deathCam.endPos,
-        Vector3Scale(forward, 10.0f)
-    );
+    deathCam.endPos.x += forward.x * 10.0f;
+    deathCam.endPos.z += forward.z * 10.0f;
 
     // Reset timer
     deathCam.t = 0.0f;
@@ -767,6 +773,7 @@ void CameraSystem::StartDeathCam(float dungeonFloorY, float terrainFloorY)
 void CameraSystem::UpdateDeathCam(float dt)
 {
     deathCam.t += dt;
+
     float t = deathCam.t / deathCam.duration;
     if (t > 1.0f) t = 1.0f;
 
@@ -774,28 +781,59 @@ void CameraSystem::UpdateDeathCam(float dt)
 
     Camera& cam = playerRig.cam;
 
-    // Position lerp (unchanged)
+    // Fall toward the ground
     cam.position = Vector3Lerp(
         deathCam.startPos,
         deathCam.endPos,
         e
     );
 
-    // --- yaw turn over time ---
+    // Preserve existing yaw rotation
     float yawDeg = Lerp(0.0f, deathCam.endYawDeg, e);
+
     Vector3 forwardTurned = RotateY(
         deathCam.startForward,
         DEG2RAD * yawDeg
     );
 
-    // Rebuild target from current position
-    cam.target = Vector3Add(
-        cam.position,
-        Vector3Scale(forwardTurned, 100.0f)
+    // Get initial vertical viewing angle
+    float startPitch = asinf(
+        Clamp(deathCam.startForward.y, -1.0f, 1.0f)
     );
 
-    // Slight downward look
-    cam.target.y -= 20.0f;
+    // Gradually rotate toward the sky
+    float pitch = Lerp(startPitch, 90.0f * DEG2RAD, e);
+
+    // Get horizontal facing direction
+    Vector3 horizontal = {
+        forwardTurned.x,
+        0.0f,
+        forwardTurned.z
+    };
+
+    if (Vector3LengthSqr(horizontal) < 0.000001f)
+        horizontal = { 0.0f, 0.0f, 1.0f };
+    else
+        horizontal = Vector3Normalize(horizontal);
+
+    // Reconstruct forward direction
+    Vector3 forward = {
+        horizontal.x * cosf(pitch),
+        sinf(pitch),
+        horizontal.z * cosf(pitch)
+    };
+
+    // Rotate camera up vector along with the view
+    cam.up = {
+        -horizontal.x * sinf(pitch),
+         cosf(pitch),
+        -horizontal.z * sinf(pitch)
+    };
+
+    cam.target = Vector3Add(
+        cam.position,
+        Vector3Scale(forward, 100.0f)
+    );
 }
 
 
@@ -875,13 +913,6 @@ void CameraSystem::Update(float dt) {
         
     }
         
-    
-
-    // if (mode == CamMode::Player)      UpdatePlayerCam(dt);
-    // else if (mode == CamMode::Free)   UpdateFreeCam(dt);
-    // else                              UpdateCinematicCam(dt);
-
-
     ApplyShake(dt);
 
 }

@@ -40,16 +40,10 @@ struct SpiderEgg {
     int frameWidth   = 0;
     int frameHeight  = 0;
     int framesPerRow = 1;   // same for all rows (simplest)
-    float frameTime  = 0.12f;
+    float frameTime  = 0.2f;
     float frameTimer = 0.0f;
     int currentFrame = 0;
     int currentRow   = 0;
-
-    // Animation rows
-    int rowDormant   = 0;   // Awakening will reuse this row for now
-    int rowHatching  = 1;
-    int rowHusk      = 2;
-    int rowDestroyed = 3;
 
     float scale = 1.0f;
     float hitFlashTimer = 0.0f;
@@ -66,9 +60,4 @@ extern std::vector<SpiderEgg> eggs;
 void DamageSpiderEgg(SpiderEgg& egg, float amount, Vector3 playerPos);
 void ClearSpiderEggs();
 void UpdateSpiderEggs(float dt, const Vector3& playerPos);
-SpiderEgg& SpawnSpiderEgg(Vector3 pos,
-                           Texture2D texture,
-                           int frameW,
-                           int frameH,
-                           int framesPerRow,
-                           float scale);
+SpiderEgg& SpawnSpiderEgg(Vector3 pos, Texture2D texture, int frameW, int frameH, int framesPerRow, float scale);

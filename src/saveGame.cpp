@@ -141,6 +141,7 @@ namespace SaveGame
         hasStaff = save.magicStaffUnlocked;
         hasDoubleShot = save.doubleShotUnlocked;
         hasHarpoon = save.harpoonUnlocked;
+        hasFireball = save.fireballUnlocked;
         hasIce = save.iceMagicUnlocked;
         hasMissile = save.magicMissileUnlocked;
         hasLightning = save.lightningUnlocked;
@@ -240,6 +241,8 @@ SaveData SaveGame::Load()
                 data.harpoonUnlocked = StringToBool(value);
             else if (key == "doubleShotUnlocked")
                 data.doubleShotUnlocked = StringToBool(value);
+            else if (key == "fireballUnlocked")
+                data.fireballUnlocked = StringToBool(value);
             else if (key == "iceMagicUnlocked")
                 data.iceMagicUnlocked = StringToBool(value);
             else if (key == "lightningUnlocked")
@@ -318,6 +321,7 @@ void SaveGame::Save(const SaveData& data)
     file << "magicStaffUnlocked=" << data.magicStaffUnlocked << '\n';
     file << "harpoonUnlocked=" << data.harpoonUnlocked << '\n';
     file << "doubleShotUnlocked=" << data.doubleShotUnlocked << '\n';
+    file << "fireballUnlocked=" << data.fireballUnlocked << '\n';
     file << "iceMagicUnlocked=" << data.iceMagicUnlocked << '\n';
     file << "magicMissileUnlocked=" << data.magicMissileUnlocked << '\n';
     file << "lightningUnlocked=" << data.lightningUnlocked << '\n';

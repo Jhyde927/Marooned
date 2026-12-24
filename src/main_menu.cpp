@@ -199,6 +199,31 @@ static const PreviewInfo* GetPreviewForSelectionIndex(int selectionIndex)
 //     return r;
 // }
 
+Rectangle ComputePreviewPanelRect(Rectangle rTopButton)
+{
+    float gap = 24.0f;
+
+    float x = rTopButton.x + rTopButton.width + gap;
+    float y = rTopButton.y;
+
+    float w = 300.0f;
+
+    // Square preview area plus header and padding
+    float previewSize = w - 36.0f;
+    float h = previewSize + 90.0f;
+
+    Rectangle r = { x, y, w, h };
+
+    // Clamp to screen
+    float right = r.x + r.width;
+    float maxRight = (float)GetScreenWidth() - 20.0f;
+
+    if (right > maxRight)
+        r.x -= (right - maxRight);
+
+    return r;
+}
+
 
 
 
@@ -584,7 +609,8 @@ static void DrawLevelPreviewPanel(const Rectangle& panelRect, const PreviewInfo*
     float drawH = tex.height * s;
 
     float dx = inner.x + (inner.width  - drawW) * 0.5f;
-    float dy = inner.y + (inner.height - drawH) * 0.125f; //quarter of the way down. 
+    //float dy = inner.y + (inner.height - drawH) * 0.125f; //quarter of the way down. 
+    float dy = inner.y + (inner.height - drawH) * 0.5f;
 
     Rectangle src = { 0, 0, (float)tex.width, (float)tex.height };
     Rectangle dst = { dx, dy, drawW, drawH };
@@ -592,14 +618,14 @@ static void DrawLevelPreviewPanel(const Rectangle& panelRect, const PreviewInfo*
     DrawTexturePro(tex, src, dst, {0,0}, 0.0f, WHITE);
 
     // Optional tiny footer line (shows kind)
-    const char* kindStr =
-        (preview->kind == PreviewKind::DungeonMap) ? "Dungeon layout PNG" :
-        (preview->kind == PreviewKind::OverworldHeightmap) ? "Overworld heightmap" :
-        "Preview";
+    // const char* kindStr =
+    //     (preview->kind == PreviewKind::DungeonMap) ? "Dungeon layout PNG" :
+    //     (preview->kind == PreviewKind::OverworldHeightmap) ? "Overworld heightmap" :
+    //     "Preview";
 
-    Vector2 footerPos = { panelRect.x + 18.0f, panelRect.y + panelRect.height -64.0f };
-    Font& pieces = R.GetFont("Pieces");
-    DrawTextEx(pieces, kindStr, footerPos, 36.0f, 1.0f, BLACK);
+    // Vector2 footerPos = { panelRect.x + 18.0f, panelRect.y + panelRect.height -64.0f };
+    // Font& pieces = R.GetFont("Pieces");
+    //DrawTextEx(pieces, kindStr, footerPos, 36.0f, 1.0f, BLACK);
 }
 
 
@@ -1410,9 +1436,15 @@ namespace MainMenu
 
         if (s.showPreview && s.currentPreview)
         {
-
-            DrawLevelPreviewPanel(rPanel, s.currentPreview);
+            Rectangle rPreview = ComputePreviewPanelRect(rStart);
+            DrawLevelPreviewPanel(rPreview, s.currentPreview);
         }
+
+        // if (s.showPreview && s.currentPreview)
+        // {
+
+        //     DrawLevelPreviewPanel(rPanel, s.currentPreview);
+        // }
 
 
         if (s.showMenu){
