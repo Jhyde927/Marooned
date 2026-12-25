@@ -37,6 +37,78 @@ ResourceManager& ResourceManager::Get() {
     return *_instance;
 }
 
+// Estimates GPU memory usage in MiB for all textures registered in _textures.
+// Includes mipmap levels and accounts for each texture's pixel format.
+// Excludes render textures, mesh buffers, and GPU driver overhead.
+double ResourceManager::GetTextureMiB() const
+{
+    unsigned long long bytes = 0;
+    for (const auto& entry : _textures)
+    {
+        const Texture2D& tex = entry.second;
+        if (tex.id == 0) continue;
+
+        int w = tex.width;
+        int h = tex.height;
+        for (int level = 0; level < tex.mipmaps; ++level)
+        {
+            bytes += GetPixelDataSize(w, h, tex.format);
+            if (w > 1) w /= 2;
+            if (h > 1) h /= 2;
+        }
+    }
+    return bytes / 1048576.0;
+}
+
+// Estimates GPU memory usage in MiB for all meshes registered in _models.
+// Counts vertex attributes and index buffers.
+// Excludes textures, instance buffers, and GPU driver overhead.
+double ResourceManager::GetMeshMiB() const
+{
+    unsigned long long bytes = 0;
+
+    for (const auto& entry : _models)
+    {
+        const Model& model = entry.second;
+
+        for (int i = 0; i < model.meshCount; ++i)
+        {
+            const Mesh& mesh = model.meshes[i];
+
+            unsigned long long count = mesh.vertexCount;
+
+            if (mesh.vertices)
+                bytes += count * 3 * sizeof(float);
+
+            if (mesh.texcoords)
+                bytes += count * 2 * sizeof(float);
+
+            if (mesh.texcoords2)
+                bytes += count * 2 * sizeof(float);
+
+            if (mesh.normals)
+                bytes += count * 3 * sizeof(float);
+
+            if (mesh.tangents)
+                bytes += count * 4 * sizeof(float);
+
+            if (mesh.colors)
+                bytes += count * 4 * sizeof(unsigned char);
+
+            if (mesh.boneIds)
+                bytes += count * 4 * sizeof(unsigned char);
+
+            if (mesh.boneWeights)
+                bytes += count * 4 * sizeof(float);
+
+            if (mesh.indices)
+                bytes += mesh.triangleCount * 3ULL * sizeof(unsigned short);
+        }
+    }
+
+    return bytes / 1048576.0;
+}
+
 // Texture
 Texture2D& ResourceManager::LoadTexture(const std::string& name, const std::string& path) {
     auto it = _textures.find(name);
@@ -562,8 +634,8 @@ void ResourceManager::SetTerrainShaderValues(){
     sh.locs[SHADER_LOC_MAP_METALNESS] = GetShaderLocation(sh, "texSand");
     sh.locs[SHADER_LOC_MAP_OCCLUSION] = GetShaderLocation(sh, "textureOcclusion");
 
-    Texture2D grass = R.GetTexture("grassTexture");
-    Texture2D sand  = R.GetTexture("sandTexture");
+    Texture2D& grass = R.GetTexture("grassTexture");
+    Texture2D& sand = R.GetTexture("sandTexture");
 
     GenTextureMipmaps(&grass);
     GenTextureMipmaps(&sand);

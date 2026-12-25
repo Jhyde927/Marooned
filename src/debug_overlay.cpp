@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include "resourceManager.h"
+#include "terrainChunking.h"
 
 
 // ------------------------------------------------------------
@@ -146,7 +147,9 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
 
     DrawTextExShadowed(
         terminal,
-        "MAROONED DEBUG",
+        TextFormat("MAROONED DEBUG    Textures ~%.1f MiB    Meshes ~%.1f MiB",
+                R.GetTextureMiB(),
+                R.GetMeshMiB() + GetTerrainMeshMiB(terrain)),
         startX,
         startY,
         titleFontSize,

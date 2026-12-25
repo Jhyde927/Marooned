@@ -11,6 +11,34 @@ TerrainGrid terrain;
 
 TerrainChunkStats terrainStats;
 
+// Estimates GPU memory usage in MiB for all loaded terrain chunks.
+// Includes positions, normals, UVs, and triangle indices.
+// Counts all chunks regardless of visibility.
+double GetTerrainMeshMiB(const TerrainGrid& T)
+{
+    unsigned long long bytes = 0;
+
+    for (const TerrainChunk& chunk : T.chunks)
+    {
+        const Model& model = chunk.model;
+
+        for (int i = 0; i < model.meshCount; ++i)
+        {
+            const Mesh& mesh = model.meshes[i];
+
+            unsigned long long count = mesh.vertexCount;
+
+            bytes += count * 3 * sizeof(float); // Positions
+            bytes += count * 3 * sizeof(float); // Normals
+            bytes += count * 2 * sizeof(float); // UVs
+
+            bytes += mesh.triangleCount * 3ULL * sizeof(unsigned short);
+        }
+    }
+
+    return bytes / 1048576.0;
+}
+
 static inline unsigned char SampleGray(const Image& img, int x, int z) {
     x = std::clamp(x, 0, img.width  - 1);
     z = std::clamp(z, 0, img.height - 1);

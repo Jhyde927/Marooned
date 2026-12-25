@@ -6,11 +6,11 @@
 #include <memory>
 #include "dungeonGeneration.h"
 
-
-
 class ResourceManager {
 public:
     static ResourceManager& Get();
+    double GetTextureMiB() const;
+    double GetMeshMiB() const;
     
     // Texture
     Texture2D& LoadTexture(const std::string& name, const std::string& path);

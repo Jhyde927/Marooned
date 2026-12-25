@@ -53,3 +53,4 @@ void BuildTerrainChunkDrawList(
 
 // Free all GPU resources owned by the grid.
 void UnloadTerrainGrid(TerrainGrid& T);
+double GetTerrainMeshMiB(const TerrainGrid& T);
