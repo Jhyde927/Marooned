@@ -207,8 +207,8 @@ namespace JournalData
                 "An extremely large spider. Giant spider can lay eggs, and retreats when in trouble.",
                 "",
                 "GiantSpiderSheet",
-                300, 
-                300
+                512, 
+                512
             },
             {
                 CreatureEntryID::Wizard,

@@ -177,13 +177,18 @@ void UpdateDoorDelayedActions(float dt)
 
 void CloseDoor(int doorIndex, bool eventLock)
 {
-    (void)eventLock;
     if (doorIndex < 0 || doorIndex >= (int)doors.size())
         return;
 
     Door& door = doors[doorIndex];
 
     door.isOpen = false;
+
+    if (eventLock)
+    {
+        door.eventLocked = true;
+        door.isLocked = true;
+    }
 
         //play close door sound
     SoundManager::GetInstance().Play("doorClose");

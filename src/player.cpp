@@ -1511,6 +1511,8 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
     if (player.dead) {
         // Reset position and state
+
+
         player.position = player.startPosition + Vector3 {0, 100, 0}; //high off ground 
         player.rotation.y = player.startRotationY;
         player.velocity = {}; 
@@ -1519,6 +1521,23 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
         player.canMove = true;
         player.godMode = false;
         CameraSystem::Get().SetMode(CamMode::Player);
+
+        //Unlock boss arena door on death. Keep it closed to contain the spider. 
+        if (CurrentLevelIs("Dungeon7"))
+        {
+            constexpr int bossDoorIndex = 5;
+
+            if (bossDoorIndex < static_cast<int>(doors.size()))
+            {
+                Door& door = doors[bossDoorIndex];
+
+                if (door.eventLocked)
+                {
+                    door.eventLocked = false;
+                    door.isLocked = false;
+                }
+            }
+        }
 
     }
 
