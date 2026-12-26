@@ -11,6 +11,8 @@ namespace JournalData
         std::unordered_set<JournalEntryID> discoveredJournalEntries;
         std::optional<CreatureEntryID> lastDiscoveredCreature;
 
+        std::vector<JournalEntryID> journalDiscoveryOrder;
+
         const std::vector<JournalEntry> journalEntries = {
             {
                 JournalEntryID::WashedAshore,
@@ -72,8 +74,8 @@ namespace JournalData
             {
                 JournalEntryID::Resurface, //find first raft piece, raft body
                 "Resurface",
-                "I found the exit, and made my way to the surface."
-                "I came out on the other side of the island. "
+                "The portal put me back here with the lizards. "
+                "I think I saw another dungeon entrance on the opposite side of middle island. "
                 "These planks of wood I found should be perfect for the old mans raft  "
             },
 
@@ -127,7 +129,7 @@ namespace JournalData
             {
                 JournalEntryID::RaftSail,
                 "Raft Sail",
-                "I have found the final piece for the hold mans raft. "
+                "I have found the final piece for the old mans raft. "
                 "This long sheet of sturdy fabric should make a perfect sail. "
                 "Return to Middle Island to set sail, and escape. "
             },
@@ -295,11 +297,11 @@ namespace JournalData
     {
         std::vector<const JournalEntry*> discoveredEntries;
 
-        for (const JournalEntry& entry : journalEntries)
+        for (JournalEntryID id : journalDiscoveryOrder)
         {
-            if (Progress::IsJournalEntryDiscovered(entry.id))
+            if (const JournalEntry* entry = GetJournalEntry(id))
             {
-                discoveredEntries.push_back(&entry);
+                discoveredEntries.push_back(entry);
             }
         }
 
@@ -386,6 +388,7 @@ namespace JournalData
         void Clear()
         {
             discoveredJournalEntries.clear();
+            journalDiscoveryOrder.clear();
             discoveredCreatures.clear();
             lastDiscoveredCreature.reset();
             hasNewEntry = false;
@@ -396,7 +399,7 @@ namespace JournalData
         {
             for (const JournalEntry& entry : journalEntries)
             {
-                discoveredJournalEntries.insert(entry.id);
+                DiscoverJournalEntry(entry.id);
             }
 
             for (const CreatureEntry& entry : creatureEntries)
@@ -416,7 +419,9 @@ namespace JournalData
         {
             bool newlyDiscovered = discoveredJournalEntries.insert(id).second;
 
-            if (newlyDiscovered){
+            if (newlyDiscovered)
+            {
+                journalDiscoveryOrder.push_back(id);
                 hasNewEntry = true;
             }
 

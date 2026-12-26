@@ -1489,7 +1489,7 @@ void Character::UpdateZombieAI(float deltaTime, Player& player) {
 
 void Character::UpdateBugAI(float dt)
 {
-    constexpr float minRange = 800.0f;
+    constexpr float minRange = 400.0f;
     constexpr float maxRange = 1100.0f;
     constexpr float pathRange = 1600.0f;
     constexpr float flySpeed = 1250.0f;

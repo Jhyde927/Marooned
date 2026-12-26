@@ -259,8 +259,10 @@ void StartCutScene(){
         ShaderSetup::gBloom.letterboxTarget = 0.14f;
 
     }else if (CurrentLevelIs("Dungeon1")){
-        Cutscenes::StartDungeonHallwayIntro();
-        ShaderSetup::gBloom.letterboxTarget = 0.14f;
+
+        //Cutscenes::StartDungeonHallwayIntro();
+        //ShaderSetup::gBloom.letterboxTarget = 0.14f;
+        CameraSystem::Get().SetMode(CamMode::Player);
 
 
     }else if (CurrentLevelIs("River")){

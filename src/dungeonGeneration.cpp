@@ -2873,6 +2873,9 @@ void GenerateBugs(){
                 Bug.bugHoverY = Bug.position.y;
                 Bug.bugBobPhase = GetRandomValue(0, 359) * DEG2RAD;
 
+                Bug.maxHealth = 50;
+                Bug.currentHealth = Bug.maxHealth;
+
                 enemies.push_back(Bug);
                 enemyPtrs.push_back(&enemies.back()); 
 
