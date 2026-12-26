@@ -173,6 +173,7 @@ DungeonProp MakeDefaultProp(DungeonPropType type, Vector3 position, float rotati
             prop.modelName = "cratePile";
             prop.modelSize = {50.0f, 50.0f, 50.0f};
             prop.tint = WHITE;
+            prop.hasCollision = true;
         } break;
 
         case DungeonPropType::Stool:

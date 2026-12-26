@@ -392,7 +392,7 @@ std::vector<LevelData> campaignLevels = {
         true, //isDungeon is true
         {},
         14, 
-        15, 
+        16, //skip level 15, portal level is too long. 
         {}, 
         true,// ceiling
     },
@@ -406,7 +406,7 @@ std::vector<LevelData> campaignLevels = {
         0, 
         true, //isDungeon is true
         {},
-        15, 
+        15, //this level is skipped. 
         16, 
         {}, 
         false,// ceiling

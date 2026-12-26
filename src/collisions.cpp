@@ -14,6 +14,7 @@
 #include "switch_tile.h"
 #include "magicMissile.h"
 #include "bulletCollisionGeometry.h"
+#include "dungeon_props.h"
 
 using BulletCollisionGeometry::Hit;
 
@@ -474,6 +475,33 @@ void barrelCollision()
                 barrel.bounds, enemy->position, enemy->radius
             );
         }
+    }
+}
+
+void DungeonPropCollision()
+{
+    constexpr float halfSize = 60.0f;
+
+    for (const DungeonProp& prop : gDungeonProps)
+    {
+        if (!prop.active || !prop.hasCollision) continue;
+
+        const Vector3& pos = prop.position;
+
+        BoundingBox bounds = {
+            {
+                pos.x - halfSize,
+                pos.y,
+                pos.z - halfSize
+            },
+            {
+                pos.x + halfSize,
+                pos.y + halfSize * 2.0f,
+                pos.z + halfSize
+            }
+        };
+
+        ResolveWalkableBoxCollision(bounds);
     }
 }
 
@@ -1080,8 +1108,16 @@ void HandleDoorInteraction(Camera& camera)
         if (type == DoorType::GoToNext || type == DoorType::ExitToPrevious)
         {
             previousLevelIndex = levelIndex;
-
             pendingLevelIndex = doors[i].linkedLevelIndex;
+
+            // Guarantee a complete raft upon finishing Dungeon16.
+            if (CurrentLevelIs("Dungeon16") && pendingLevelIndex == 0)
+            {
+                raft.AddBody();
+                raft.AddMast();
+                raft.AddSail();
+            }
+            
             StartFadeOutToLevel(pendingLevelIndex);
 
             isLoadingLevel = true;
@@ -1108,6 +1144,7 @@ void UpdateCollisions(Camera& camera){
     DoorCollision();
     SpiderWebCollision();
     barrelCollision();
+    DungeonPropCollision();
     ChestCollision();
     HandleEnemyPlayerCollision(&player);
     pillarCollision();

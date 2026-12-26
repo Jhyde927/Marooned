@@ -854,6 +854,8 @@ void ClearCollected(){
     hasBlunderbuss = false;
     hasStaff = false;
     hasHarpoon = false;
+    hasDoubleShot = false;
+    hasFireball = false;
     hasIce = false;
     hasMissile = false;
     hasLightning = false;
@@ -2105,6 +2107,7 @@ void GiveWeapons(){
     hasHarpoon = true;
     hasStaff = true;
     hasDoubleShot = true;
+    hasFireball = true;
     hasIce = true;
     hasMissile = true;
     hasLightning = true;

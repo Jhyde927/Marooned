@@ -593,8 +593,8 @@ void HandlePlayerMovement(float deltaTime){
 
     
 
-
-    if (drawCeiling)
+    //Ceiling Collision, Everywhere but bridgeTest.
+    if (isDungeon && !CurrentLevelIs("bridgeTest"))
     {
         float halfHeight = player.height * 0.5f;
         float headY = player.position.y + halfHeight;
@@ -846,7 +846,7 @@ void HandleKeyboardInput(Camera& camera) {
         std::vector<MagicType> availableMagic;
 
         // Only include spells the player has unlocked
-        if (hasStaff)
+        if (hasFireball)
             availableMagic.push_back(MagicType::Fireball);
 
         if (hasIce)

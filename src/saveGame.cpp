@@ -121,7 +121,9 @@ namespace SaveGame
         save.magicStaffUnlocked = hasStaff;
         save.harpoonUnlocked = hasHarpoon;
         save.doubleShotUnlocked = hasDoubleShot;
+        save.fireballUnlocked = hasFireball;
         save.iceMagicUnlocked = hasIce;
+
         save.magicMissileUnlocked = hasMissile;
         save.lightningUnlocked = hasLightning;
         save.currentPowerUp = static_cast<int>(player.currentPowerUp);
