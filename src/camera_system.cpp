@@ -324,9 +324,15 @@ CamMode CameraSystem::GetMode() const { return mode; }
 
 CameraRig CameraSystem::GetPlayerRig() const {return playerRig;}
 
-void CameraSystem::SetFOV(float fov) {
-    playerRig.fov = fov; 
+void CameraSystem::SetFOV(float fov)
+{
+    GameSettings::fovY = fov;
+
+    playerRig.fov = fov;
     freeRig.fov   = fov;
+
+    playerRig.cam.fovy = fov;
+    freeRig.cam.fovy   = fov;
 }
 
 void CameraSystem::SetFarClip(float farClip) {

@@ -48,14 +48,12 @@ int main() {
     SoundManager::GetInstance().LoadSounds();
     SoundManager::GetInstance().InitMusic();
     SoundManager::GetInstance().InitSoundEffects();
-    controlPlayer = true; 
 
-    float aspect = (float)GetScreenWidth() / (float)GetScreenHeight();
-    float fovy   = (aspect < (16.0f/9.0f)) ? 50.0f : 45.0f; //bump up FOV if it's narrower than 16x9
+
+    CameraSystem::Get().SetFOV(GameSettings::fovY);
     Vector3 camPos = {startPosition.x, startPosition.y + 1000, startPosition.z};
 
     CameraSystem::Get().Init(camPos, player.lookForward); 
-    CameraSystem::Get().SetFOV(fovy);
 
     if (GameSettings::useMods)
     {

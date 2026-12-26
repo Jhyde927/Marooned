@@ -2826,8 +2826,8 @@ void GenerateZombiesFromImage(float baseY) {
 
                 ConfigureElite(
                     zombie,
-                    200,                // normal health
-                    500,                // elite health
+                    100,                // normal health
+                    400,                // elite health
                     zombie.baseScale, // normal scale
                     1.2f,               // elite scale
                     levelIndex > 7      // elites allowed

@@ -517,12 +517,13 @@ void SoundManager::LoadSounds() {
     SoundManager::GetInstance().LoadSound("crossbowFire",   "assets/sounds/crossbowFire.ogg");
     SoundManager::GetInstance().LoadSound("crossbowReload", "assets/sounds/crossbowReload.ogg");
     SoundManager::GetInstance().LoadSound("overHealth",     "assets/sounds/healthUp.ogg");
-    SoundManager::GetInstance().LoadSound("QuadDamage",  "assets/sounds/QuadDamage.ogg");
-    SoundManager::GetInstance().LoadSound("Haste",       "assets/sounds/haste.ogg");
+    SoundManager::GetInstance().LoadSound("QuadDamage",     "assets/sounds/QuadDamage.ogg");
+    SoundManager::GetInstance().LoadSound("Haste",          "assets/sounds/haste.ogg");
     SoundManager::GetInstance().LoadSound("CannonShot",     "assets/sounds/CannonShot.ogg");
     SoundManager::GetInstance().LoadSound("tentacleSlam",   "assets/sounds/tentacleSlam.ogg");
     SoundManager::GetInstance().LoadSound("floorWoosh",     "assets/sounds/floorWoosh.ogg");
     SoundManager::GetInstance().LoadSound("giantSpiderWalk", "assets/sounds/giantSpiderWalk.ogg");
+    SoundManager::GetInstance().LoadSound("missileLaunch",   "assets/sounds/missileLaunch.ogg");
 
     //UI
     SoundManager::GetInstance().LoadSound("cashRegister",   "assets/sounds/cashRegister.ogg");

@@ -197,6 +197,11 @@ public:
 
     bool IsPlayerMode() const { return GetMode() == CamMode::Player; }
 
+    bool IsPlayerControlled() const
+    {
+        return IsPlayerMode() || IsThirdPersonMode();
+    }
+
     bool IsThirdPersonMode() const { return GetMode() == CamMode::ThirdPerson; }
 
     void StartWaypointCutscene(const WaypointCutsceneDesc& desc);

@@ -74,6 +74,24 @@ int HintManager::GetHintCount() const {
 }
 
 void HintManager::Update(float dt) {
+    
+    if (powerUpHintTimer > 0.0f)
+    {
+        powerUpHintTimer -= dt;
+
+        if (powerUpHintTimer <= 0.0f ||
+            player.currentPowerUp == PowerUpType::None)
+        {
+            powerUpHintTimer = 0.0f;
+
+            if (overrideMessage == "Press Enter to Use Powerup")
+            {
+                Clear();
+            }
+        }
+    }
+
+
     bool targetVisible = HasActiveHint();
     const float target = targetVisible ? 1.0f : 0.0f;
     const float speed = targetVisible ? fadeInSpeed : fadeOutSpeed;
@@ -215,6 +233,16 @@ void HintManager::UpdateTutorial(){
     if (player.boxHint && boxHint){
         boxHint = false;
         SetMessage("Press E to Pick up Box");
+    }
+
+    // First powerup tutorial
+    if (!powerUpHintShown &&
+        player.currentPowerUp != PowerUpType::None)
+    {
+        powerUpHintShown = true;
+        powerUpHintTimer = 5.0f;
+
+        SetMessage("Press Enter to Use Powerup");
     }
 
 

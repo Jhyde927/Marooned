@@ -71,7 +71,6 @@ extern JournalUI journalUI;
 extern JournalShopUI journalShopUI;
 
 extern bool showStats;
-extern bool controlPlayer;
 extern bool isDungeon;
 extern float dungeonPlayerHeight; 
 extern float floorHeight;

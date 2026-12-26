@@ -65,9 +65,11 @@ private:
     float fadeInSpeed;
     float fadeOutSpeed;
     float letterSpacing;
-
     // State
     float alpha;              // 0..1 current visibility
+
+    bool powerUpHintShown = false;
+    float powerUpHintTimer = 0.0f;
 
 
 };

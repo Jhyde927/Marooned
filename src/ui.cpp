@@ -717,7 +717,12 @@ void UpdateMenu(Camera& camera, float dt)
     MainMenu::ComputeLayout(menuX, baseY, gapY, btnW, btnH);
     int oCount = gMenu.showOptions ? 8 : 5;
     MainMenu::Action a = MainMenu::Update(gMenu, dt, oCount, levelIndex, (int)levels.size(), layout);
-    
+
+    if (gMenu.showOptions)
+    {
+        CameraSystem::Get().SetFOV(GameSettings::fovY);
+    }
+        
 
     if (a == MainMenu::Action::StartGame)
     {

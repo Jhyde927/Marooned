@@ -204,6 +204,56 @@ void ResolvePlayerEnemyMutualCollision(Character* enemy, Player* player) {
     }
 }
 
+static void ResolveWalkableBoxCollision(const BoundingBox& bounds)
+{
+    float topY = bounds.max.y;
+    float feetY = player.position.y - player.height * 0.5f;
+
+    constexpr float tolerance = 2.0f;
+
+    // Find closest point on box in XZ.
+    float closestX = Clamp(player.position.x,
+                           bounds.min.x, bounds.max.x);
+
+    float closestZ = Clamp(player.position.z,
+                           bounds.min.z, bounds.max.z);
+
+    float dx = player.position.x - closestX;
+    float dz = player.position.z - closestZ;
+
+    bool overBox =
+        dx * dx + dz * dz < player.radius * player.radius;
+
+    if (!overBox) return;
+
+    // Landing on or standing on the box.
+    if (player.previousFeetY >= topY - tolerance &&
+        feetY <= topY + tolerance &&
+        player.velocity.y <= 0.0f)
+    {
+        player.position.y = topY + player.height * 0.5f;
+        player.velocity.y = 0.0f;
+        player.grounded = true;
+        player.groundY = topY;
+    }
+    // Colliding with the side of the box.
+    else if (feetY < topY - tolerance &&
+             player.position.y + player.height * 0.5f > bounds.min.y)
+    {
+        Vector3 horizontalPos = player.position;
+        horizontalPos.y = bounds.min.y;
+
+        ResolveBoxSphereCollision(
+            bounds,
+            horizontalPos,
+            player.radius
+        );
+
+        player.position.x = horizontalPos.x;
+        player.position.z = horizontalPos.z;
+    }
+}
+
 
 
 
@@ -258,11 +308,11 @@ void launcherCollision(){
     }
 }
 
-void DungeonBoxCollision(){
-    for (Box& box : boxes){
-        if (CheckCollisionBoxSphere(box.bounds, player.position, player.radius)){
-            ResolveBoxSphereCollision(box.bounds, player.position, player.radius);
-        }
+void DungeonBoxCollision()
+{
+    for (Box& box : boxes)
+    {
+        ResolveWalkableBoxCollision(box.bounds);
     }
 }
 
@@ -395,30 +445,36 @@ void WallCollision(){
     }
 }
 
-void pillarCollision() {
-    for (const PillarInstance& pillar : pillars){
-        ResolveBoxSphereCollision(pillar.bounds, player.position, player.radius);
-        for (Character* enemy : enemyPtrs){
-            ResolveBoxSphereCollision(pillar.bounds, enemy->position, enemy->radius);
+void pillarCollision()
+{
+    for (const PillarInstance& pillar : pillars)
+    {
+        ResolveWalkableBoxCollision(pillar.bounds);
+
+        for (Character* enemy : enemyPtrs)
+        {
+            ResolveBoxSphereCollision(
+                pillar.bounds, enemy->position, enemy->radius
+            );
         }
-
     }
-
-
 }
 
-void barrelCollision(){
-    
-    for (const BarrelInstance& barrel : barrelInstances) {
-        if (!barrel.destroyed){ //walk through broke barrels
-            ResolveBoxSphereCollision(barrel.bounds, player.position, player.radius);
-            for (Character* enemy : enemyPtrs){
-                ResolveBoxSphereCollision(barrel.bounds, enemy->position, enemy->radius);
-            }
-        }
-        
-    }
+void barrelCollision()
+{
+    for (const BarrelInstance& barrel : barrelInstances)
+    {
+        if (barrel.destroyed) continue;
 
+        ResolveWalkableBoxCollision(barrel.bounds);
+
+        for (Character* enemy : enemyPtrs)
+        {
+            ResolveBoxSphereCollision(
+                barrel.bounds, enemy->position, enemy->radius
+            );
+        }
+    }
 }
 
 void ChestCollision(){

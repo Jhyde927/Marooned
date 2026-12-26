@@ -16,7 +16,8 @@ namespace GameSettings
     inline constexpr float minMouseSensitivity = 0.01f;
     inline constexpr float maxMouseSensitivity = 0.10f;
 
-    inline float fovY = 45.0f;
+    //inline float fovY = 45.0f;
+    inline float fovY = 50.0f;
 
     inline constexpr float minFovY = 30.0f;
     inline constexpr float maxFovY = 80.0f;

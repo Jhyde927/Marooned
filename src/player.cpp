@@ -621,7 +621,9 @@ void HandlePlayerMovement(float deltaTime){
     HandleJumpButton(GetTime());
     
     TryQueuedJump();
-    
+
+    player.previousFeetY = player.position.y - player.height * 0.5f;
+
     player.position = Vector3Add(player.position, Vector3Scale(player.velocity, dt)); //apply movement
     
 }
@@ -1544,7 +1546,6 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
 
     //PLAYER MOVEMENT KEYBOARD INPUT
-    //if (controlPlayer){
     HandleKeyboardInput(camera);
 
     // === Player movement/state update ===
@@ -1899,7 +1900,7 @@ void Player::TakeDamage(int amount){
 void DrawWeapons(const Player& player, Camera& camera) {
     if (!player.showWeapon) return;
         //draw weapon
-    if (controlPlayer) {
+    if (CameraSystem::Get().IsPlayerControlled()) {
         switch (player.activeWeapon) {
             case WeaponType::Blunderbuss:
                 weapon.Draw(camera);

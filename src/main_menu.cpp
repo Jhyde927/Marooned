@@ -164,8 +164,9 @@ static inline void DrawControlsText(Font font, Rectangle r)
         "Shift: Sprint\n"
         "E: Interact\n"
         "1-4: Weapons\n"
-        "F: Use Health Potion\n"
-        "G: Use Mana Potion\n"
+        "Enter: Use Powerup\n"
+        "J: Open Journal\n"
+        
         "Esc: Back / Menu\n";
 
     float fontSize = 32.0f;

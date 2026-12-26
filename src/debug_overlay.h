@@ -10,6 +10,8 @@ struct DebugOverlayInfo {
     float elapsedTime = 0.0f;
     bool freeCam = false;
     bool useVsync = false;
+    bool useBloom = false;
+    bool useDDALighting = false;
     int showCeiling = true;
     int levelIndex = 0;
     const char* levelName = "None";
@@ -34,6 +36,8 @@ struct DebugOverlayInfo {
     float drawDistance = 0.0f;
     float fovY = 0.0f;
 
+
+
     // Rendering stats
     int visibleInstances = 0;
     int totalInstances = 0;
@@ -54,6 +58,8 @@ struct DebugOverlayInfo {
 
     Vector3 lookForward;
     float rotationY;
+
+
 };
 
 void DrawDebugOverlay(const DebugOverlayInfo& info);

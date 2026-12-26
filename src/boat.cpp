@@ -30,7 +30,7 @@ void UpdateBoat(Boat& boat, float deltaTime) {
 
 
     // Turning
-    if (controlPlayer) {
+    if (CameraSystem::Get().IsPlayerControlled()) { 
         if (IsKeyDown(KEY_D)) boat.rotationY -= boat.turnSpeed * deltaTime;
         if (IsKeyDown(KEY_A)) boat.rotationY += boat.turnSpeed * deltaTime;
 

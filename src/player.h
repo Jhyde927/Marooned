@@ -48,6 +48,7 @@ struct Player {
     Inventory inventory;
     Vector3 lookForward;
 
+
     
     PlayerState state = PlayerState::Normal;
     bool hasGoldKey   = false;
@@ -64,6 +65,8 @@ struct Player {
 
     float lastGroundedTime = 0.0f;
     float lastJumpPressedTime = -999.0f;
+
+    float previousFeetY = 0.0f;
 
     Vector3 grappleTarget = {0,0,0};   // where you're being pulled to
     float   grappleSpeed = 3000.0f;

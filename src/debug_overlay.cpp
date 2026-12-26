@@ -89,7 +89,7 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     const float titleFontSize = 20.0f * scale;
 
     const int columns = 2;
-    const int rowsPerColumn = 13;
+    const int rowsPerColumn = 14;
 
     const int panelW = static_cast<int>(575 * scale); // was 720
     const int panelX = screenW - panelW - static_cast<int>(20 * scale) + static_cast<int>(1 * scale);
@@ -147,7 +147,7 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
 
     DrawTextExShadowed(
         terminal,
-        TextFormat("MAROONED DEBUG    Textures ~%.1f MiB    Meshes ~%.1f MiB",
+        TextFormat("MAROONED DEBUG  |  VRAM ~ Textures %.1f MiB   Meshes %.1f MiB",
                 R.GetTextureMiB(),
                 R.GetMeshMiB() + GetTerrainMeshMiB(terrain)),
         startX,
@@ -228,6 +228,8 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     );
     DrawRow("Terrain", buffer);
 
+    DrawRow("Bloom", info.useBloom ? "true" : "false");
+
     std::snprintf(buffer, sizeof(buffer), "%.0f%%", info.skyTransition * 100.0f);
     DrawRow("SKY", buffer);
 
@@ -257,4 +259,6 @@ void DrawDebugOverlay(const DebugOverlayInfo& info) {
     DrawRow("Look Fwd", buffer, labelWidth - 40);
 
     DrawRow("Yaw", TextFormat("%.2f", info.rotationY));
+
+    DrawRow("DDA Lighting", info.useDDALighting ? "true" : "false");
 }

@@ -259,15 +259,10 @@ void RenderFrame(Camera3D& camera, Player& player, float dt) {
         } else {
 
             //health mana stam bars UI
-            if (controlPlayer) DrawUI();
+            if (CameraSystem::Get().IsPlayerControlled()) DrawUI();
 
             //draw mini map
             if (isDungeon && GameSettings::drawMinimap) miniMap.DrawMiniMap();
-
-            // journalUI.DrawJournalPrompt();
-            // if (journalUI.IsOpen()){
-            //     journalUI.Draw();
-            // }
 
             if (journalShopUI.IsOpen())
             {

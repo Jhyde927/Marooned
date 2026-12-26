@@ -49,7 +49,6 @@ TreeShadowMask gTreeShadowMask;
 int levelIndex = 0; //current level, levels[levelIndex]
 int previousLevelIndex = 0;
 bool first = true; //for first player start position
-bool controlPlayer = false;
 bool isDungeon = false;
 unsigned char* heightmapPixels = nullptr;
 Player player = {};
@@ -1847,6 +1846,8 @@ void FireMagicMissiles(Vector3 startPosition, Vector3 forwardDirection, Vector3 
         missile.carriesLight = (i == 0);
         missile.qDamage = damageMultiplier;
 
+        SoundManager::GetInstance().PlaySoundAtPosition("missileLaunch", missile.position, player.position, 0.0f, 3000.0f);
+
     }
     
 }
@@ -2030,6 +2031,8 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.elapsedTime = ElapsedTime;
     overlayInfo.freeCam = freeCam;
     overlayInfo.useVsync = GameSettings::useVsync;
+    overlayInfo.useBloom = GameSettings::useBloom;
+    overlayInfo.useDDALighting = GameSettings::useDDALighting;
     overlayInfo.showCeiling = drawCeiling;
     overlayInfo.fps = GetFPS();
     overlayInfo.maxFrameTimeMs = GetMaxFrameTimeMs();
@@ -2052,6 +2055,9 @@ void UpdateOverlayInfo(DebugOverlayInfo& overlayInfo){
     overlayInfo.lightmapHeight = gDynamic.tex.height;
     overlayInfo.skyTransition = ShaderSetup::gSky.skyTransition;
     overlayInfo.activeEnemies = enemyPtrs.size();
+
+
+
 
     // Nearest living enemy
     const Character* nearest = GetNearestEnemy(player.position);
