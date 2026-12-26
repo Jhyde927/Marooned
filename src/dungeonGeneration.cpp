@@ -2152,20 +2152,23 @@ void GenerateBarrels(float baseY) {
                     pos.y + 200.0f,
                     pos.z + halfSize
                 };
-                //Decide what the barrel will drop. 
+
+                // Decide what the barrel will drop.
                 int roll = GetRandomValue(0, 99);
+
                 bool willContainPotion = false;
                 bool willContainMana = false;
                 bool willContainGold = false;
-                //barrels only drop one thing at a time. 
+
+                // Barrels only drop one thing at a time.
                 if (roll < 25) {
-                    willContainPotion = true;     // 0 - 24 → 25%
-                } else if (roll < 40) {
-                    willContainMana = true;       // 25 - 34 → 10%
+                    willContainPotion = true;     // 0-24  → 25%
+                } else if (roll < 32) {
+                    willContainMana = true;       // 25-31 → 7%
                 } else if (roll < 90) {
-                    willContainGold = true;       // 35 - 84 → 50%
+                    willContainGold = true;       // 32-89 → 58%
                 }
-                // 85 - 99 → 15% chance barrel contains nothing
+                // 90-99 → 10% chance barrel contains nothing
                 
                 barrelInstances.push_back({
                     pos,
@@ -2185,46 +2188,12 @@ void GenerateBarrels(float baseY) {
 
 ChestTreasure GetChestTreasure(int levelIndex, int chestIndex)
 {
-    (void) chestIndex; //for later use. 
-    //Chest Index depends on the scan order we iterate the png. Right to left, Top to bottom. This way we can,
-    //set different parameters for specific chests. Like rotation or treasure. 
-    switch (levelIndex)
-    {
-        case 3:
-        {
-            return ChestTreasure::Gold; //secret gold chest
+    (void)levelIndex;
+    (void)chestIndex;
 
-        }
+    // Future special treasure assignments go here.
 
-        case 7:
-        {
-            return ChestTreasure::Gold; // level 7 give 16 more gold. 
-        }
-
-        case 9:
-        {
-            return ChestTreasure::Gold; // gold chest at the end of Dungeon8 (index 9)
-        }
-
-
-        case 10:
-        {
-            //big gold drop. 
-            return ChestTreasure::Gold;
-            
-
-        }
-        case 12:
-        {
-            //level 11 is index 12
-            return ChestTreasure::MagicMissile;
-        }
-
-        default:
-        {
-            return ChestTreasure::GoldKey;
-        }
-    }
+    return ChestTreasure::Gold;
 }
 
 void DropChestTreasure(const ChestInstance& chest)
@@ -2685,6 +2654,31 @@ void UpdateDungeonEvents(){
 
 void ConfigureHermitForLevel(NPC& hermit, bool isDungeonLevel)
 {
+
+    if (CurrentLevelIs("Ship"))
+    {
+        gHermitIntroDone = false;
+        gHermitFollowing = false;
+
+        hermit.canFollow = false;
+        hermit.isInteractable = true;
+        hermit.dialogId = "hermit_4";
+
+        return;
+    }
+
+    if (CurrentLevelIs("Dungeon3") && !hasHarpoon)
+    {
+        gHermitIntroDone = false;
+        gHermitFollowing = false;
+
+        hermit.canFollow = false;
+        hermit.isInteractable = true;
+        hermit.dialogId = "hermit_harpoon";
+
+        return;
+    }
+
     if (isDungeonLevel)
     {
         // In dungeons: no intro dialog, just follow immediately

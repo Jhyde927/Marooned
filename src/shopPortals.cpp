@@ -3,14 +3,14 @@
 #include "character.h"
 #include "portal.h"
 #include "world.h"
+#include "saveGame.h"
 
 
 namespace
 {
     bool dungeon3ZombiesSpawned = false;
     bool dungeon3ShopPortalSpawned = false;
-
-    int shopExitLevelIndex = 0; // Middle Island
+    bool shopExitPortalSpawned = false;
 }
 
 namespace ShopPortals
@@ -18,23 +18,32 @@ namespace ShopPortals
 
     void SetShopExitLevel(int destinationLevelIndex)
     {
-        shopExitLevelIndex = destinationLevelIndex;
+        save.shopExitLevelIndex = destinationLevelIndex;
     }
 
     int GetShopExitLevel()
     {
-        return shopExitLevelIndex;
+        return save.shopExitLevelIndex;
     }
 
     void ResetForLevelLoad()
     {
         dungeon3ZombiesSpawned = false;
         dungeon3ShopPortalSpawned = false;
+        shopExitPortalSpawned = false;
     }
 
     void OnDungeon3ZombiesSpawned()
     {
         dungeon3ZombiesSpawned = true;
+    }
+
+    void SpawnShopExit()
+    {
+        if (shopExitPortalSpawned) return;
+
+        PortalSystem::AddExitPortal("Shop");
+        shopExitPortalSpawned = true;
     }
 
     void Update(const std::vector<Character*>& enemyPtrs)

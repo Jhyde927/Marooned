@@ -481,7 +481,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadTexture("waspSheet",           "assets/sprites/waspSheet.png");
     R.LoadTexture("waspJournal",         "assets/sprites/waspJournal.png");
 
-    R.LoadTexture("shopHarpoon",         "assets/sprites/shopHarpoon.png");
+    //R.LoadTexture("shopHarpoon",         "assets/sprites/shopHarpoon.png");
     R.LoadTexture("shopBlunderbuss",     "assets/sprites/shopBlunderbuss.png");
     R.LoadTexture("shopFireball",        "assets/sprites/shopFireball.png");
     R.LoadTexture("shopIceball",        "assets/sprites/shopIceball.png");

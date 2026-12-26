@@ -7,6 +7,7 @@ struct SaveData
 {
     int version = 1;
     int levelIndex = 0;
+    int shopExitLevelIndex = 0;
 
     // Inventory
     int healthPotions = 0;

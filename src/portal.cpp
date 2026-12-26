@@ -336,8 +336,8 @@ static bool TryStartExitPortalTransition()
             shopExitLevelIndex = 8; //river
         else if (CurrentLevelIs("Dungeon9"))
             shopExitLevelIndex = 11; // Red level
-        else if (CurrentLevelIs("Dungeon12"))
-            shopExitLevelIndex = 14; //zombie level
+        else if (CurrentLevelIs("Dungeon11"))
+            shopExitLevelIndex = 13; // Dungeon12
         else
             return false;
 

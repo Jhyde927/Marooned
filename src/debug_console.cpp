@@ -956,6 +956,8 @@ namespace DebugConsole
     {
         Log("Save Data Reset");
         save = SaveData{};
+        JournalData::Progress::Clear();
+        
         SaveGame::Save(save);
     }
 

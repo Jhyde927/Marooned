@@ -1399,7 +1399,7 @@ namespace MainMenu
         Rectangle rLevelCenter = { rLevel.x + sideW, rLevel.y, rLevel.width - sideW*2.0f, rLevel.height };
 
 
-        Rectangle rPanel = ComputeControlsPanelRect(rStart, rQuit);
+        //Rectangle rPanel = ComputeControlsPanelRect(rStart, rQuit);
 
         // Button labels
         const char* lblStart = "Start";

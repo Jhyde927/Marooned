@@ -55,8 +55,8 @@ namespace JournalData
             {
                 JournalEntryID::FoundHarpoon,
                 "The Harpoon",
-                "I found an attachment for the crossbow. "
-                "It appears to be a harpoon with a rope. "
+                "The old man gave me an attachment for the crossbow. "
+                "Its a harpoon with a length of rope. "
                 "I could pull enemies toward me, or pull myself toward grapple points! "
             },
 
@@ -380,6 +380,14 @@ namespace JournalData
 
         void MarkEntriesSeen()
         {
+            hasNewEntry = false;
+        }
+
+        void Clear()
+        {
+            discoveredJournalEntries.clear();
+            discoveredCreatures.clear();
+            lastDiscoveredCreature.reset();
             hasNewEntry = false;
         }
 

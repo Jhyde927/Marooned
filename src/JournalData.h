@@ -6,6 +6,7 @@
 
 namespace JournalData
 {
+
     enum class JournalEntryID
     {
         WashedAshore     = 0,
@@ -87,6 +88,7 @@ namespace JournalData
 
     namespace Progress
     {
+        void Clear();
         bool HasNewEntry();
         void MarkEntriesSeen();
 

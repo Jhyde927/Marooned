@@ -337,6 +337,13 @@ static void ApplyLevelSetup(LevelData& level){
 
     if (level.name == "Dungeon3") unlockEntrances = true; // unlock entrance 3, lock entrance 1 
 
+    if (level.name == "Dungeon4" && !hasHarpoon){ //if you somehow missed harpoon pickup, give it at the start of 4
+        hasHarpoon = true;
+        JournalData::Progress::DiscoverJournalEntry(
+            JournalData::JournalEntryID::FoundHarpoon
+        );
+    } 
+
 
     if (level.name == "MiddleIsland" && unlockEntrances){ //you have completed dungeon3
         JournalData::Progress::DiscoverJournalEntry(JournalData::JournalEntryID::Resurface);
@@ -1786,9 +1793,6 @@ void InitNPCs() //spawn hermit on island.
     }else{
         hermit.dialogId = "";
     }
-
-    // hermit.dialogId = CurrentLevelIs("River") ? "hermit_2" : "hermit_intro";
-    // if (raft.IsComplete()) hermit.dialogId = "hermit_3";
     
 
     hermit.tint = { 220, 220, 220, 255 }; //darker when not interacting.

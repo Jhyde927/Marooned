@@ -62,7 +62,6 @@ namespace
 void JournalShopUI::Init()
 {
     SetWares({
-        {ShopUpgrade::Harpoon, "Harpoon", "Upgrades your crossbow with a grappling harpoon. Pull yourself across gaps or drag enemies toward you.", "shopHarpoon", 30},
         {ShopUpgrade::DoubleLoad, "Double Load", "Load a second charge into your blunderbuss for a devastating double shot.", "shopBlunderbuss", 40},
         {ShopUpgrade::Fireball, "Fireball", "Launch an explosive ball of fire that scorches enemies caught in the blast.", "shopFireball", 50},
         {ShopUpgrade::Iceball, "Iceball", "Launch a ball of ice that freezes enemies caught in the blast.", "shopIceball", 60},
@@ -129,9 +128,6 @@ void JournalShopUI::PurchaseSelectedWare()
 
     switch (ware.upgrade)
     {
-        case ShopUpgrade::Harpoon:
-            unlocked = &hasHarpoon;
-            break;
 
         case ShopUpgrade::DoubleLoad:
             unlocked = &hasDoubleShot;

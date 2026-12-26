@@ -17,6 +17,7 @@
 #include "saveGame.h"
 #include "dungeonMods.h"
 #include "debug_console.h"
+#include "shopPortals.h"
 
 WeaponBar gWeaponBar;
 std::vector<SlashEffect> gSlashEffects;
@@ -56,6 +57,17 @@ void InitDialogs()
     );
 
     dialogManager.AddDialog(
+        "hermit_harpoon",
+        {
+            "Ahh, there you are!",
+            "I found this washed up on shore.",
+            "Thought you might have some use for it.",
+            "Attach it to your crossbow and press RMB to fire a harpoon."
+        }
+    );
+
+
+    dialogManager.AddDialog(
         "hermit_2",
         {
         "Your still alive?",
@@ -73,11 +85,41 @@ void InitDialogs()
         }
     );
 
+    dialogManager.AddDialog(
+        "hermit_4",
+        {
+            "Well, I've got good news and bad news.",
+            "The good news is we were picked up by a ship.",
+            "The bad news is... they're pirates.",
+            "I don't think they intend to let us go.",
+            "Perhaps You could persuade them otherwise?",
+            "I'll wait here."
+        }
+    );
+
+    dialogManager.AddDialog(
+        "hermit_5",
+        {
+            "Ha! You actually did it!",
+            "The ship is ours!",
+            "And to think... we were going to cross the sea on that little raft.",
+            "Well, Captain...",
+            "Where to?"
+        }
+    );
+
     dialogManager.AddDialog("hermit_follow",{"I'll follow you."});
 
     dialogManager.AddDialog("hermit_patrol", {"I'll return to camp."});
 
     dialogManager.AddDialog("hermit_stay", {"I'll stay here."});
+
+    dialogManager.AddDialog(
+        "hermit_wait",
+        {
+            "I'll wait here."
+        }
+    );
 
 }
 
@@ -180,7 +222,6 @@ void StartHermitSpeech(float length){
 
 void UpdateInteractionNPC()
 {
-    static bool canSpawn = true;
     if (journalShopUI.IsOpen()) return; //stop interaction if jouranl is open. 
 
     // ---- 1) If dialog is active, handle ONLY dialog logic this frame ----
@@ -214,7 +255,36 @@ void UpdateInteractionNPC()
                 {
                     SoundManager::GetInstance().StopSpeech(gActiveNpcIndex);
 
+                    if (speaker.dialogId == "hermit_harpoon" && !hasHarpoon)
+                    {
+                        hasHarpoon = true;
+
+                        SoundManager::GetInstance().Play("ratchet");
+
+                        JournalData::Progress::DiscoverJournalEntry(
+                            JournalData::JournalEntryID::FoundHarpoon
+                        );
+                    }
+
+
                     gHermitIntroDone = true;
+
+                    if (CurrentLevelIs("Ship"))
+                    {
+                        if (speaker.dialogId == "hermit_5")
+                        {
+                            // Roll credits here
+                        }
+                        else
+                        {
+                            speaker.dialogId = "hermit_wait";
+                        }
+
+                        speaker.canFollow = false;
+                        speaker.isInteractable = true;
+                        gHermitFollowing = false;
+                    }
+
                     speaker.turretState = HermitTurretState::Idle;
                     speaker.target = nullptr;
                     speaker.aimTimer = 0.0f;
@@ -222,16 +292,8 @@ void UpdateInteractionNPC()
                 }
                 else if (speaker.type == NPCType::ShopKeeper)
                 {
-                    
                     journalShopUI.Open();
-
-                    if (canSpawn){
-                        canSpawn = false;
-                        PortalSystem::AddExitPortal("Shop");
-
-                    }
-
-                    
+                    ShopPortals::SpawnShopExit();
                 }
 
             speaker.state = NPCState::Idle;
@@ -260,11 +322,10 @@ void UpdateInteractionNPC()
     int hermitId = GetHermitIndex();
     if (PlayerNearHermit(hermitId))
     {
-        if (gHermitIntroDone)
+        if (gHermitIntroDone && !CurrentLevelIs("Ship")) //dont follow player on ship
         {
-
             ToggleHermitFollow(hermitId);
-            return; // consume E
+            return;
         }
         // else: fall through and start dialog normally (first time)
     }
@@ -278,6 +339,13 @@ void UpdateInteractionNPC()
 
         if (npc.CanInteract(player.position))
         {
+            if (npc.type == NPCType::Hermit &&
+                CurrentLevelIs("Ship") &&
+                gKraken.isDead)
+            {
+                npc.dialogId = "hermit_5";
+            }
+
             dialogManager.StartDialog(npc.dialogId);
             gActiveNpcIndex = i;
 

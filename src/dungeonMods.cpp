@@ -81,7 +81,7 @@ std::vector<LevelData> LoadModLevels() {
          "assets/heightmaps/blank.png",
          file.path().string().c_str(),
          playerPosition,
-         0.0f,
+         180.0f, //starting player rot for bridgeTest is default now. facing south. 
          {0,0,0},
          0,
          true,
@@ -89,7 +89,7 @@ std::vector<LevelData> LoadModLevels() {
          (int)modData.size(),
          0,
          {},
-         false, //NO ceiling for void map testing, Set this back to TRUE <-----
+         name != "bridgeTest", // hasCeiling, 
       };
       UnloadImage(level);
    }

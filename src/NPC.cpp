@@ -122,9 +122,35 @@ void NPC::Update(float dt, const std::vector<Character*>& enemyPtrs)
 // -------------------------------------------------------------
 void NPC::UpdateHermitBrain(float dt, const std::vector<Character*>& enemyPtrs)
 {
+    if (CurrentLevelIs("Ship")) //stationary hermit on ship level. 
+    {
+        ClearNav();
+        canFollow = false;
+        patrolHasGoal = false;
+        position.y = GetCenterDungeonPosY();
+
+        Vector3 toPlayer = Vector3Subtract(player.position, position);
+        rotationY = atan2f(toPlayer.x, toPlayer.z) * RAD2DEG;
+
+        animIntent = AnimIntent::Idle;
+        return;
+    }
+
     // ---- PRE-INTRO: stationary defender ----
     if (!gHermitIntroDone)
     {
+        if (isDungeon)
+        {
+            position.y = GetCenterDungeonPosY();
+
+            if (!target)
+            {
+                Vector3 toPlayer = Vector3Subtract(player.position, position);
+                rotationY = atan2f(toPlayer.x, toPlayer.z) * RAD2DEG;
+            }
+        }
+
+
         // Never move
         ClearNav();
         patrolHasGoal = false;

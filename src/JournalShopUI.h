@@ -9,7 +9,6 @@
 
 enum class ShopUpgrade
 {
-    Harpoon,
     DoubleLoad,
     Fireball,
     Iceball,

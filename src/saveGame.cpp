@@ -68,6 +68,8 @@ namespace SaveGame
 
     void LoadJournalData()
     {
+        JournalData::Progress::Clear();
+
         for (int value : save.discoveredJournal)
         {
             JournalData::Progress::DiscoverJournalEntry(
@@ -223,6 +225,8 @@ SaveData SaveGame::Load()
                 data.version = std::stoi(value);
             else if (key == "levelIndex")
                 data.levelIndex = std::stoi(value);
+            else if (key == "shopExitLevelIndex")
+                data.shopExitLevelIndex = std::stoi(value);
             else if (key == "healthPotions")
                 data.healthPotions = std::stoi(value);
             else if (key == "manaPotions")
@@ -310,6 +314,7 @@ void SaveGame::Save(const SaveData& data)
 
     file << "version=" << data.version << '\n';
     file << "levelIndex=" << data.levelIndex << '\n';
+    file << "shopExitLevelIndex=" << data.shopExitLevelIndex << '\n';
 
     file << "healthPotions=" << data.healthPotions << '\n';
     file << "manaPotions=" << data.manaPotions << '\n';
