@@ -7,6 +7,7 @@
 #include "NPC.h"
 #include "dialogManager.h"
 
+
 extern float levelLoadProgress;
 
 struct SlashEffect

@@ -16,6 +16,7 @@
 #include "shaderSetup.h"
 #include "saveGame.h"
 #include "dungeonMods.h"
+#include "debug_console.h"
 
 WeaponBar gWeaponBar;
 std::vector<SlashEffect> gSlashEffects;
@@ -637,14 +638,6 @@ void UpdateMenu(Camera& camera, float dt)
         return;
     }
 
-    if (IsKeyPressed(KEY_F8))
-    {
-        save = SaveData{};
-        SaveGame::Save(save);
-
-        TraceLog(LOG_INFO, "Save data reset");
-    }
-
     // MUST use the same constants as in main_menu.cpp
     float baseY = 375.0f;
     float gapY  = 75.0f;
@@ -654,7 +647,7 @@ void UpdateMenu(Camera& camera, float dt)
 
     MainMenu::Layout layout = gMenu.showOptions ? MainMenu::ComputeOptionsLayout(menuX, baseY, gapY, btnW, btnH) : 
     MainMenu::ComputeLayout(menuX, baseY, gapY, btnW, btnH);
-    int oCount = gMenu.showOptions ? 6 : 5;
+    int oCount = gMenu.showOptions ? 8 : 5;
     MainMenu::Action a = MainMenu::Update(gMenu, dt, oCount, levelIndex, (int)levels.size(), layout);
     
 
@@ -681,6 +674,33 @@ void UpdateMenu(Camera& camera, float dt)
         
     }else if (a == MainMenu::Action::ToggleMods){
         ToggleMods();
+        return;
+
+    }else if (a == MainMenu::Action::DeleteSave){
+        if (levelLoaded) return;
+
+        DebugConsole::CommandClearSave();
+
+        // Keep all mod levels available
+        if (GameSettings::useMods)
+        {
+            SaveGame::UnlockAllLevels();
+        }
+
+        // Refresh player and journal
+        SaveGame::LoadPlayerData();
+        SaveGame::LoadJournalData();
+
+        // Return level selection to the beginning
+        levelIndex = save.levelIndex;
+
+        // Refresh level previews
+        gMenu.currentPreview = nullptr;
+        gMenu.showPreview = false;
+
+        MainMenu::gLevelPreviews = BuildLevelPreviews(true);
+        MainMenu::SetCurrentPreview(levelIndex);
+
         return;
     }
     

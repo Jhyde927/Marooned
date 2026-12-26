@@ -34,7 +34,9 @@ namespace GameSettings
     //Lighting mode
     inline bool useDDALighting = false;
 
+
     //Bloom shader amount
+    inline bool useBloom = false;
     inline float outdoorBloomStrength = 0.1f;
     inline float dungeonBloomStrength = 0.15f;
 

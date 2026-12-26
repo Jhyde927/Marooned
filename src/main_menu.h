@@ -25,6 +25,8 @@ namespace MainMenu
         bool sensitivitySliderDragging = false;
         bool drawDistanceSliderDragging = false;
         bool FOVSliderDragging = false;
+
+        bool confirmDeleteSave = false;
     };
 
     enum class Action
@@ -36,6 +38,7 @@ namespace MainMenu
         Options,
         ToggleFullscreen,
         ToggleMods,
+        DeleteSave,
         Quit,
         Back
     };
@@ -43,7 +46,7 @@ namespace MainMenu
 
     struct Layout
     {
-        Rectangle selectable[6]; // Start, Level, Controls, Fullscreen, Quit, 
+        Rectangle selectable[8]; // Start, Level, Controls, Fullscreen, Quit, 
     };
 
     struct ControlsPanel

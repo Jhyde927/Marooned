@@ -8,6 +8,7 @@
 #include "rlgl.h"
 #include "game_settings.h"
 #include "saveGame.h"
+#include <cstring>
 
 void CycleDiscoveredLevel(int& levelIndex, int direction, int levelsCount)
 {
@@ -98,10 +99,20 @@ static Rectangle GetSliderTrack(Rectangle r)
     return Rectangle{
         r.x + 18.0f,
         r.y + r.height * 0.5f - 5.0f,
-        r.width - 36.0f,
+        r.width - 36.0f - 55.0f,
         10.0f
     };
 }
+
+// static Rectangle GetSliderTrack(Rectangle r)
+// {
+//     return Rectangle{
+//         r.x + 18.0f,
+//         r.y + r.height * 0.5f - 5.0f,
+//         r.width - 36.0f,
+//         10.0f
+//     };
+// }
 
 static void HandleSliderMouse(Rectangle r, float& value, float minValue, float maxValue, bool &dragging, int &dragCount)
 {
@@ -301,27 +312,36 @@ MainMenu::Layout MainMenu::ComputeLayout(float menuX, float baseY, float gapY, f
     return L;
 }
 
-MainMenu::Layout MainMenu::ComputeOptionsLayout(float menuX, float baseY, float gapY, float btnW, float btnH)
+MainMenu::Layout MainMenu::ComputeOptionsLayout(
+    float menuX, float baseY, float gapY, float btnW, float btnH)
 {
     (void)gapY;
+    (void)btnH;
+
     float cx = menuX + btnW * 0.5f;
 
     Layout L{};
 
     float sliderW = btnW;
     float sliderH = 44.0f;
+    float buttonH = 50.0f;
 
-    // Tighter vertical spacing than before
-    L.selectable[0] = MakeButtonRect(cx, baseY + 50.0f,  sliderW, sliderH); // Mouse Sensitivity
-    L.selectable[1] = MakeButtonRect(cx, baseY + 150.0f, sliderW, sliderH); // Draw Distance
-    L.selectable[2] = MakeButtonRect(cx, baseY + 250.0f, sliderW, sliderH); // FOV
-    L.selectable[3] = MakeButtonRect(cx, baseY + 300.0f, sliderW, sliderH); // VSync checkbox
-    L.selectable[4] = MakeButtonRect(cx, baseY + 350.0f, btnW, btnH);
-    L.selectable[5] = MakeButtonRect(cx, baseY + 410.0f, btnW, btnH);       // Back
+    // Sliders
+    L.selectable[0] = MakeButtonRect(cx, baseY + 20.0f, sliderW, sliderH);
+    L.selectable[1] = MakeButtonRect(cx, baseY + 90.0f, sliderW, sliderH);
+    L.selectable[2] = MakeButtonRect(cx, baseY + 160.0f, sliderW, sliderH);
+
+    // Checkboxes
+    L.selectable[3] = MakeButtonRect(cx, baseY + 210.0f, btnW, 44.0f); // VSync
+    L.selectable[4] = MakeButtonRect(cx, baseY + 254.0f, btnW, 44.0f); // DDA
+    L.selectable[5] = MakeButtonRect(cx, baseY + 298.0f, btnW, 44.0f); // Bloom
+
+    // Buttons
+    L.selectable[6] = MakeButtonRect(cx, baseY + 352.0f, btnW, buttonH); // Delete Save
+    L.selectable[7] = MakeButtonRect(cx, baseY + 410.0f, btnW, buttonH); // Back
 
     return L;
 }
-
 
 static inline void DrawMenuButtonRounded(Rectangle r, bool selected, float alphaMul = 1.0f, bool title = false)
 {
@@ -617,15 +637,6 @@ static void DrawLevelPreviewPanel(const Rectangle& panelRect, const PreviewInfo*
 
     DrawTexturePro(tex, src, dst, {0,0}, 0.0f, WHITE);
 
-    // Optional tiny footer line (shows kind)
-    // const char* kindStr =
-    //     (preview->kind == PreviewKind::DungeonMap) ? "Dungeon layout PNG" :
-    //     (preview->kind == PreviewKind::OverworldHeightmap) ? "Overworld heightmap" :
-    //     "Preview";
-
-    // Vector2 footerPos = { panelRect.x + 18.0f, panelRect.y + panelRect.height -64.0f };
-    // Font& pieces = R.GetFont("Pieces");
-    //DrawTextEx(pieces, kindStr, footerPos, 36.0f, 1.0f, BLACK);
 }
 
 
@@ -795,35 +806,19 @@ static void DrawCheckbox(Font font,
     }
 }
 
-static void DrawSlider(Font font, Rectangle r, const char* label, float value, float minValue, float maxValue, bool selected, bool showValue = true)
+static void DrawSlider(Font font, Rectangle r, const char* label,
+                       float value, float minValue, float maxValue,
+                       bool selected, bool showValue = true)
 {
-    // Label centered above
+    // Label centered above slider
     Rectangle labelRect = {
         r.x,
-        r.y - 58.0f,
+        r.y - 28.0f,
         r.width,
         34.0f
     };
 
     DrawCarvedText(font, label, labelRect, 34.0f, 1.0f, false, selected);
-
-    // Value centered below label / above slider
-    if (showValue)
-    {
-        Rectangle valueRect = {
-            r.x,
-            r.y - 28.0f,
-            r.width,
-            26.0f
-        };
-
-        char valueText[32];
-        snprintf(valueText, sizeof(valueText), "%.3f", value);
-
-        //snprintf(valueText, sizeof(valueText), "%.0fk", value / 1000.0f);
-
-        DrawCarvedText(font, valueText, valueRect, 24.0f, 1.0f, false, selected);
-    }
 
     // Track
     Rectangle track = GetSliderTrack(r);
@@ -842,11 +837,90 @@ static void DrawSlider(Font font, Rectangle r, const char* label, float value, f
         30.0f
     };
 
-    DrawRectangleRounded(knob, 0.35f, 12, selected ? Color{242, 212, 164, 255}
-                                                   : Color{214, 182, 132, 255});
+    DrawRectangleRounded(knob, 0.35f, 12,
+        selected ? Color{242, 212, 164, 255}
+                 : Color{214, 182, 132, 255});
 
-    DrawRectangleRoundedLines(knob, 0.35f, 12, {100, 70, 40, 255});
+    DrawRectangleRoundedLines(
+        knob, 0.35f, 12, {100, 70, 40, 255}
+    );
+
+    // Numerical value to the right of slider
+    if (showValue)
+    {
+        Rectangle valueRect = {
+            track.x + track.width + 16.0f,
+            r.y,
+            55.0f,
+            r.height
+        };
+
+        char valueText[32];
+
+        if (std::strcmp(label, "FOV") == 0)
+            snprintf(valueText, sizeof(valueText), "%.0f", value);
+        else if (std::strcmp(label, "Draw Distance") == 0)
+            snprintf(valueText, sizeof(valueText), "%.0fk", value / 1000.0f);
+        else
+            snprintf(valueText, sizeof(valueText), "%.3f", value);
+
+        DrawCarvedText(font, valueText, valueRect,
+                    20.0f, 1.0f, false, selected);
+    }
 }
+
+// static void DrawSlider(Font font, Rectangle r, const char* label, float value, float minValue, float maxValue, bool selected, bool showValue = true)
+// {
+//     // Label centered above
+//     Rectangle labelRect = {
+//         r.x,
+//         r.y - 58.0f,
+//         r.width,
+//         34.0f
+//     };
+
+//     DrawCarvedText(font, label, labelRect, 34.0f, 1.0f, false, selected);
+
+//     // Value centered below label / above slider
+//     if (showValue)
+//     {
+//         Rectangle valueRect = {
+//             r.x,
+//             r.y - 28.0f,
+//             r.width,
+//             26.0f
+//         };
+
+//         char valueText[32];
+//         snprintf(valueText, sizeof(valueText), "%.3f", value);
+
+//         //snprintf(valueText, sizeof(valueText), "%.0fk", value / 1000.0f);
+
+//         DrawCarvedText(font, valueText, valueRect, 24.0f, 1.0f, false, selected);
+//     }
+
+//     // Track
+//     Rectangle track = GetSliderTrack(r);
+
+//     DrawRectangleRounded(track, 0.5f, 12, {80, 55, 35, 220});
+
+//     float t = Normalize01(value, minValue, maxValue);
+//     t = Clamp(t, 0.0f, 1.0f);
+
+//     float knobX = track.x + track.width * t;
+
+//     Rectangle knob = {
+//         knobX - 12.0f,
+//         track.y - 10.0f,
+//         24.0f,
+//         30.0f
+//     };
+
+//     DrawRectangleRounded(knob, 0.35f, 12, selected ? Color{242, 212, 164, 255}
+//                                                    : Color{214, 182, 132, 255});
+
+//     DrawRectangleRoundedLines(knob, 0.35f, 12, {100, 70, 40, 255});
+// }
 
 // -------- API --------
 
@@ -935,6 +1009,11 @@ namespace MainMenu
             if (idx >= 0 && idx < 4) s.pressFlash[idx] = 0.1f; // 100ms 
         };
 
+        if (s.selectedOption != 6)
+        {
+            s.confirmDeleteSave = false;
+        }
+
         auto ActivateSelected = [&]() -> Action
         {
             if (s.showOptions)
@@ -958,8 +1037,27 @@ namespace MainMenu
                     case 4:
                         GameSettings::useDDALighting = !GameSettings::useDDALighting;
                         return Action::None;
-                    
+
                     case 5:
+                        GameSettings::useBloom = !GameSettings::useBloom;
+                        return Action::None;
+
+                    case 6:
+                    {
+                        if (levelLoaded) return Action::None;
+
+                        if (!s.confirmDeleteSave)
+                        {
+                            s.confirmDeleteSave = true;
+                            return Action::None;
+                        }
+
+                        s.confirmDeleteSave = false;
+                        return Action::DeleteSave;
+                    }
+
+                    case 7:
+                        s.confirmDeleteSave = false;
                         return Action::Back;
                 }
 
@@ -980,6 +1078,7 @@ namespace MainMenu
                 case 2: 
                     s.showMenu = false;
                     s.showOptions = true;
+                    s.confirmDeleteSave = false;
                     s.showPreview = false;
                     optionsInputLockTimer = 0.15f;
                     return Action::Options;
@@ -1375,14 +1474,18 @@ namespace MainMenu
             Rectangle rFov         = optL.selectable[2];
             Rectangle rVsync       = optL.selectable[3];
             Rectangle rDDA         = optL.selectable[4];
-            Rectangle rBack        = optL.selectable[5];
+            Rectangle rBloom       = optL.selectable[5];
+            Rectangle rDeleteSave  = optL.selectable[6];
+            Rectangle rBack        = optL.selectable[7];
 
             bool selSensitivity = (s.selectedOption == 0);
             bool selDrawDist    = (s.selectedOption == 1);
             bool selFov         = (s.selectedOption == 2);
             bool selVsync       = (s.selectedOption == 3);
             bool selDDA         = (s.selectedOption == 4);
-            bool selBack        = (s.selectedOption == 5);
+            bool selBloom       = (s.selectedOption == 5);
+            bool selDeleteSave  = (s.selectedOption == 6);
+            bool selBack        = (s.selectedOption == 7);
 
             DrawSlider(
                 pieces,
@@ -1401,8 +1504,7 @@ namespace MainMenu
                 GameSettings::maxDrawDist,
                 GameSettings::minDrawDist,
                 GameSettings::maxDrawDistLimit,
-                selDrawDist,
-                false
+                selDrawDist
             );
 
             DrawSlider(
@@ -1416,6 +1518,7 @@ namespace MainMenu
                 true
             );
 
+            // VSync
             DrawCheckbox(
                 pieces,
                 rVsync,
@@ -1424,9 +1527,53 @@ namespace MainMenu
                 selVsync
             );
 
-            DrawCheckbox(pieces, rDDA, "DDA Lighting", GameSettings::useDDALighting, selDDA);
+            // DDA Lighting
+            DrawCheckbox(
+                pieces,
+                rDDA,
+                "DDA Lighting",
+                GameSettings::useDDALighting,
+                selDDA
+            );
+
+            // Bloom
+            DrawCheckbox(
+                pieces,
+                rBloom,
+                "Use Bloom",
+                GameSettings::useBloom,
+                selBloom
+            );
+
+            // Delete Save
+            const char* deleteText = s.confirmDeleteSave
+                ? "Are You Sure?"
+                : "Delete Save";
+
+            DrawMenuButtonRounded(rDeleteSave, selDeleteSave);
+
+            DrawCarvedText(
+                pieces,
+                deleteText,
+                rDeleteSave,
+                menuFontSizeF / 2,
+                menuSpacing,
+                false,
+                selDeleteSave
+            );
+
+            // Back
             DrawMenuButtonRounded(rBack, selBack);
-            DrawCarvedText(pieces, "Back", rBack, menuFontSizeF/2, menuSpacing, false, selBack);
+
+            DrawCarvedText(
+                pieces,
+                "Back",
+                rBack,
+                menuFontSizeF / 2,
+                menuSpacing,
+                false,
+                selBack
+            );
 
             // Optional controls panel on the side
             Rectangle rPanel = ComputeControlsPanelRect(rStart, rQuit);
@@ -1439,13 +1586,6 @@ namespace MainMenu
             Rectangle rPreview = ComputePreviewPanelRect(rStart);
             DrawLevelPreviewPanel(rPreview, s.currentPreview);
         }
-
-        // if (s.showPreview && s.currentPreview)
-        // {
-
-        //     DrawLevelPreviewPanel(rPanel, s.currentPreview);
-        // }
-
 
         if (s.showMenu){
 

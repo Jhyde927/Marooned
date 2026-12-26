@@ -33,6 +33,8 @@ int main() {
     InitBootScreen(screenWidth, screenHeight);
 
     InitAudioDevice();
+    SetAudioStreamBufferSizeDefault(8192); //ambient audio was stuttering on laptop, maybe this fixes that. 
+
     //SetTargetFPS(60); //using vsync instead.
 
     //linux icon

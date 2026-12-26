@@ -520,7 +520,12 @@ namespace ShaderSetup
         assert(bs.shader && "BloomShader must be initialized before applying params");
         Shader& sh = *bs.shader;
 
-        SetShaderValue(sh, bs.loc_bloomStrength,   &bs.bloomStrength, SHADER_UNIFORM_FLOAT);
+        const float strength = GameSettings::useBloom //use bloom is useBloom is true
+            ? bs.bloomStrength
+            : 0.0f;
+
+        SetShaderValue(sh, bs.loc_bloomStrength, &strength, SHADER_UNIFORM_FLOAT);
+
         SetShaderValue(sh, bs.loc_exposure,        &bs.exposure,      SHADER_UNIFORM_FLOAT);
         SetShaderValue(sh, bs.loc_toneMapOperator, &bs.toneOp,        SHADER_UNIFORM_INT);
         SetShaderValue(sh, bs.loc_resolution,      &bs.resolution,    SHADER_UNIFORM_VEC2);
@@ -727,15 +732,22 @@ namespace ShaderSetup
         SetShaderValue(sh, bs.loc_letterboxSoftness,
                     &bs.letterboxSoftness, SHADER_UNIFORM_FLOAT);
 
-        const float baseBloom = isDungeon
-            ? GameSettings::dungeonBloomStrength
-            : GameSettings::outdoorBloomStrength;
+        float bloomStrength = 0.0f;
 
-        
-        const float lowHealth = Clamp((20.0f - player.currentHealth) / 20.0f, 0.0f, 1.0f);
-        const float bloomStrength = baseBloom + 5.0f * lowHealth;
+        if (GameSettings::useBloom)
+        {
+            const float baseBloom = isDungeon
+                ? GameSettings::dungeonBloomStrength
+                : GameSettings::outdoorBloomStrength;
 
-        SetShaderValue(sh, gBloom.loc_bloomStrength, &bloomStrength, SHADER_UNIFORM_FLOAT);
+            const float lowHealth = Clamp(
+                (20.0f - player.currentHealth) / 20.0f, 0.0f, 1.0f);
+
+            bloomStrength = baseBloom + 5.0f * lowHealth;
+        }
+
+        SetShaderValue(sh, bs.loc_bloomStrength,
+                    &bloomStrength, SHADER_UNIFORM_FLOAT);
 
 
     }
