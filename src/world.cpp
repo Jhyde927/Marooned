@@ -171,6 +171,7 @@ void InitMenuLevel(LevelData& level){
     ClearLevel();
     isDungeon = false;
     InitShaders();
+    ShaderSetup::ApplyLevelDefaultSky(); 
     heightmap = LoadImage(level.heightmapPath.c_str());
     ImageFormat(&heightmap, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE);
     UpdateLoadingScreen(.80, "Building Terrain From Heightmap");
@@ -186,8 +187,6 @@ void InitMenuLevel(LevelData& level){
     UpdateLoadingScreen(.10, "Setting Shader Values");
     R.SetShaderValues();
 
-    //R.SetBloomShaderValues();
-    //ShaderSetup::InitBloomShader(R.GetShader("bloomShader"), ShaderSetup::gBloom);
     if (!isDungeon) R.SetTerrainShaderValues();
 
     CinematicDesc cd = CameraSystem::Get().MakeStartupMenuCinematic();
@@ -1790,6 +1789,9 @@ void InitNPCs() //spawn hermit on island.
     hermit.interactRadius = 400.0f;
 
     if (CurrentLevelIs("River")){
+        gHermitIntroDone = false;
+        gHermitFollowing = false;
+        hermit.canFollow = false;
         hermit.dialogId = "hermit_2";
     }else if (CurrentLevelIs("MiddleIsland")){
         hermit.dialogId = raft.IsComplete() ? "hermit_3" : "hermit_intro";

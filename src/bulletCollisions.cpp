@@ -10,6 +10,8 @@
 #include "spiderEgg.h"
 #include "collisions.h"
 #include <limits>
+#include "elevator.h"
+#include "bridge.h"
 
 namespace BulletCollisionDetail
 {
@@ -25,6 +27,17 @@ struct Contact
     Vector3 normal;
     std::size_t index;
 };
+
+BoundingBox GetPlatformBounds(Vector3 pos)
+{
+    const float half = tileSize * 0.5f;
+    const float thickness = 20.0f;
+
+    return {
+        {pos.x - half, pos.y - thickness, pos.z - half},
+        {pos.x + half, pos.y,             pos.z + half}
+    };
+}
 
 bool IsMagicBall(const Bullet& b)
 {
@@ -139,6 +152,34 @@ void AddWorld(std::vector<Contact>& hits, const Bullet& b)
                 });
             }
         }
+
+        // Static elevated floors
+        for (const BoundingBox& box : elevatedFloorColliders)
+        {
+            AddBox(hits, Kind::Wall, 0, b, box);
+        }
+
+        // Moving elevators
+        for (const Elevator& elevator : elevators)
+        {
+            AddBox(hits, Kind::Wall, 0, b,
+                GetPlatformBounds(elevator.position));
+        }
+
+        // Extendable bridges
+        for (const Bridge& bridge : bridges)
+        {
+            for (const BridgeTile& tile : bridge.tiles)
+            {
+                // Skip hidden tiles
+                if (tile.position.y < floorHeight - 900.0f)
+                    continue;
+
+                AddBox(hits, Kind::Wall, 0, b,
+                    GetPlatformBounds(tile.position));
+            }
+        }
+
         const float ceiling = ceilingHeight - b.radius;
         if (drawCeiling && end.y >= ceiling)
         {

@@ -255,7 +255,7 @@ public:
     void PlayDamageSounds();
     void SpawnFlyingGib(Vector3 spawnPos, DecalType type, const std::string& textureName, bool emitBlood);
     void ChangeState(CharacterState next);
-    bool MoveAlongPath(std::vector<Vector3>& path, Vector3& pos, float& yawDeg,float speed, float dt, float arriveEps = 100.0f, Vector3 repulsion = {});
+    bool MoveAlongPath(std::vector<Vector3>& path, Vector3& pos, float& yawDeg,float speed, float dt, float arriveEps = 25.0f, Vector3 repulsion = {});
     void UpdatePatrol(float deltaTime);
     void UpdateRunaway(float deltaTime);
     void UpdateRunawaySteering(float dt);

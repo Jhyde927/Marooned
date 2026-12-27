@@ -122,7 +122,7 @@ void NPC::Update(float dt, const std::vector<Character*>& enemyPtrs)
 // -------------------------------------------------------------
 void NPC::UpdateHermitBrain(float dt, const std::vector<Character*>& enemyPtrs)
 {
-    if (CurrentLevelIs("Ship")) //stationary hermit on ship level. 
+    if (CurrentLevelIs("Ship") || CurrentLevelIs("Dungeon3"))
     {
         ClearNav();
         canFollow = false;

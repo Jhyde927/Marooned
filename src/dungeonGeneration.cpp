@@ -61,6 +61,8 @@ std::vector<WindowCollider> windowColliders;
 std::vector<Box> boxes;
 std::vector<ShipMast> masts;
 std::vector<BridgeTile> bridgeTiles;
+std::vector<BoundingBox> elevatedFloorColliders;
+
 
 std::vector<Fire> fires;
 static std::vector<DoorDelayedAction> gDoorDelayed;
@@ -139,6 +141,32 @@ void UpdateDoorDelayedActions(float dt)
         Door& door = doors[di];
 
         door.isOpen = a.open;
+
+            // Wait until enemies have cleared the doorway
+        if (!a.open)
+        {
+            bool occupied = false;
+
+            for (Character* enemy : enemyPtrs)
+            {
+                if (!enemy || enemy->isDead) continue;
+
+                if (CheckCollisionBoxSphere(
+                        door.collider,
+                        enemy->position,
+                        enemy->radius))
+                {
+                    occupied = true;
+                    break;
+                }
+            }
+
+            if (occupied)
+            {
+                a.t = 0.1f;
+                continue;
+            }
+        }
 
         // Keep doorway in sync
         if (di >= 0 && di < (int)doorways.size())
@@ -1014,7 +1042,7 @@ void GenerateElevators()
 void GenerateFloorTiles(float baseY)
 {
     lavaTiles.clear();
-
+    elevatedFloorColliders.clear();
     voidMask.assign(dungeonWidth * dungeonHeight, 0);
     lavaMask.assign(dungeonWidth * dungeonHeight, 0);
     elevatedMask.assign(dungeonWidth * dungeonHeight, 0);
@@ -1102,7 +1130,36 @@ void GenerateFloorTiles(float baseY)
                 pos.y += elevationHeight * elevatedMask[Idx(x,y)];
 
                 AddFloorInstanceSource(pos, FloorType::Normal);
+
+                const float half = tileSize * 0.5f;
+                const float thickness = 20.0f;
+                const float top = floorHeight + elevationHeight;
+
+                elevatedFloorColliders.push_back({
+                    {pos.x - half, top - thickness, pos.z - half},
+                    {pos.x + half, top,             pos.z + half}
+                });
+
                 continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::bug))) //omit floor tile for lightning bugs surrounded by void. 
+            {
+                if (x > 0 && x < dungeonWidth - 1 &&
+                    y > 0 && y < dungeonHeight - 1)
+                {
+                    bool surroundedByVoid =
+                        GetImageColor(dungeonImg, x - 1, y).a == 0 &&
+                        GetImageColor(dungeonImg, x + 1, y).a == 0 &&
+                        GetImageColor(dungeonImg, x, y - 1).a == 0 &&
+                        GetImageColor(dungeonImg, x, y + 1).a == 0;
+
+                    if (surroundedByVoid)
+                    {
+                        voidMask[Idx(x, y)] = 255;
+                        continue;
+                    }
+                }
             }
 
 
@@ -2672,14 +2729,14 @@ void ConfigureHermitForLevel(NPC& hermit, bool isDungeonLevel)
         return;
     }
 
-    if (CurrentLevelIs("Dungeon3") && !hasHarpoon)
+    if (CurrentLevelIs("Dungeon3"))
     {
-        gHermitIntroDone = false;
+        gHermitIntroDone = hasHarpoon;
         gHermitFollowing = false;
 
         hermit.canFollow = false;
         hermit.isInteractable = true;
-        hermit.dialogId = "hermit_harpoon";
+        hermit.dialogId = hasHarpoon ? "hermit_wait" : "hermit_harpoon";
 
         return;
     }

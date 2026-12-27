@@ -150,6 +150,18 @@ namespace SaveGame
         hasMissile = save.magicMissileUnlocked;
         hasLightning = save.lightningUnlocked;
 
+        // Equip an unlocked spell when loading a save. in order of greatness.
+        if (hasLightning)
+            magicStaff.magicType = MagicType::ChainLightning;
+        else if (hasMissile)
+            magicStaff.magicType = MagicType::MagicMissile;
+        else if (hasIce)
+            magicStaff.magicType = MagicType::Iceball;
+        else if (hasFireball)
+            magicStaff.magicType = MagicType::Fireball;
+        else
+            hasStaff = false;
+
 
         raft.hasBody = save.raftBodyUnlocked;
         raft.hasMast = save.raftMastUnlocked;

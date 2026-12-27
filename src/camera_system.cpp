@@ -408,7 +408,7 @@ void CameraSystem::StartCutscene(const CutsceneDesc& desc)
     // Important: cutscene owns cinematic mode now
     cineKind = CinematicKind::Cutscene;
     cutsceneActive = true;
-    cutsceneT = 0.0f;
+    cutsceneT = -desc.startDelay;
 
     // Optional but cleaner: disable orbit state
     cineActive = false;

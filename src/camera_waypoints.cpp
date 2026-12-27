@@ -92,11 +92,12 @@ namespace Cutscenes {
 
     }
 
-    void StartIslandIntro(){
+    void StartIslandIntro()
+    {
         CutsceneDesc intro;
         GameSettings::useFog = false;
-        //Vector3 oceanStart = {15422.0f, 2000.0f, -12663.0f};
-        Vector3 skyStart = {11038.0f, 10006.0f, -11489.0f};
+
+        Vector3 skyStart = {12000.0f, 3300.0f, -12200.0f};
 
         Vector3 playerForward = player.lookForward;
 
@@ -105,25 +106,22 @@ namespace Cutscenes {
             Vector3Scale(playerForward, 10000.0f)
         );
 
-        intro.startPos = skyStart;//{ -10845.8, 2000.0, 2969.99 };
+        intro.startPos = skyStart;
         intro.endPos = player.position;
         intro.endTarget = playerViewTarget;
 
-
-        // This is what the camera looks at for most of the cutscene.
-        intro.target   = { 0.0f, 200.0f, 0.0f };
+        intro.target = player.position;
         intro.lockTarget = true;
 
-        intro.duration = 15.0f;
-        intro.arcHeight = 2500.0f;
+        intro.startDelay = 4.0f;
+        intro.duration = 10.0f;
         intro.pathType = CutscenePathType::Line;
-        intro.returnToPlayerOnFinish = true;
 
+        intro.returnToPlayerOnFinish = true;
         intro.mergeToPlayerViewAtEnd = true;
-        intro.mergeStartT = 0.7f;
+        intro.mergeStartT = 0.6f;
 
         CameraSystem::Get().StartCutscene(intro);
-
     }
 
 

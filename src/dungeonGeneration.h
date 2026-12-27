@@ -351,6 +351,7 @@ extern std::vector<uint8_t> voidMask;
 extern std::vector<uint8_t> ceilingMask;
 extern std::vector<unsigned char> elevatedMask;
 extern std::vector<int> elevatorMask;
+extern std::vector<BoundingBox> elevatedFloorColliders;
 
 extern std::vector<LightSample> frameLights;
 extern std::vector<LauncherTrap> launchers;

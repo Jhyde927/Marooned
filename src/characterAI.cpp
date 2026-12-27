@@ -436,7 +436,7 @@ void Character::UpdateGiantSpiderAI(float deltaTime, Player& player) {
                     rotationY,
                     chaseSpeed,
                     deltaTime,
-                    100.0f
+                    25.0f
                 );
             }
 
@@ -794,7 +794,7 @@ void Character::UpdateBatAI(float deltaTime, Player& player){
                     rotationY,
                     skeleSpeed,
                     deltaTime,
-                    100.0f,
+                    25.0f,
                     repel
                 );
             }
@@ -1715,8 +1715,21 @@ void Character::UpdateBugAI(float dt)
 
     bugBobPhase += dt * 5.0f;
 
-    const float bobHeight = state == CharacterState::Chase ? 30.0f : 8.0f; //smaller bob on hover. 
-    float targetY = bugHoverY + std::sin(bugBobPhase) * bobHeight;
+    const float bobHeight =
+        state == CharacterState::Chase ? 30.0f : 8.0f;
+
+    float hoverY = bugHoverY;
+
+    // Match the player's elevation when pursuing them
+    if (hasGoal && isDungeon)
+    {
+        float playerFeetY = player.position.y - player.height * 0.5f;
+        float elevation = std::max(0.0f, playerFeetY - floorHeight);
+
+        hoverY += elevation;
+    }
+
+    float targetY = hoverY + std::sin(bugBobPhase) * bobHeight;
 
     if (isDungeon)
     {
@@ -1726,13 +1739,16 @@ void Character::UpdateBugAI(float dt)
             targetY = std::min(targetY, ceilingHeight - radius);
     }
 
-    desiredVelocity.y = Clamp((targetY - position.y) * 8.0f, -220.0f, 220.0f);
+    desiredVelocity.y = Clamp(
+        (targetY - position.y) * 8.0f, -1000.0f, 1000.0f);
 
     velocity = Vector3Lerp(
-        velocity, desiredVelocity, Clamp(steeringRate * dt, 0.0f, 1.0f));
-    position = Vector3Add(position, Vector3Scale(velocity, dt));
-}
+        velocity, desiredVelocity,
+        Clamp(steeringRate * dt, 0.0f, 1.0f));
 
+    position = Vector3Add(position, Vector3Scale(velocity, dt));
+
+}
 
 void Character::UpdateSkeletonAI(float deltaTime, Player& player) {
     float distanceSq = Vector3DistanceSqr(position, player.position);
@@ -1851,7 +1867,7 @@ void Character::UpdateSkeletonAI(float deltaTime, Player& player) {
                 Vector3 repel =
                     ComputeRepulsionForce(enemyPtrs, 300, 500);
 
-                float speed = 100.0f;
+                float arriveEps = 25.0f;
 
                 // Move along current path.
                 MoveAlongPath(
@@ -1860,7 +1876,7 @@ void Character::UpdateSkeletonAI(float deltaTime, Player& player) {
                     rotationY,
                     skeleSpeed,
                     deltaTime,
-                    speed,
+                    arriveEps,
                     repel
                 );
             }
@@ -2808,7 +2824,7 @@ void Character::UpdateWizardAI(float deltaTime, Player& player) {
                     rotationY,
                     skeleSpeed,
                     deltaTime,
-                    100.0f,
+                    25.0f,
                     repel
                 );
 
@@ -3058,7 +3074,7 @@ void Character::UpdateWizardAI(float deltaTime, Player& player) {
             // Advance along path (with repulsion)
             if (!currentWorldPath.empty() && state != CharacterState::Stagger) {
                 Vector3 repel = ComputeRepulsionForce(enemyPtrs, 300, 500); // your existing call
-                MoveAlongPath(currentWorldPath, position, rotationY, skeleSpeed, deltaTime, 100.0f, repel);
+                MoveAlongPath(currentWorldPath, position, rotationY, skeleSpeed, deltaTime, 25.0f, repel);
 
                 // Reached the end but still no LOS? stop chasing
                 if (currentWorldPath.empty() && !canSee) {
@@ -3396,7 +3412,7 @@ void Character::UpdatePirateAI(float deltaTime, Player& player) {
                     rotationY,
                     skeleSpeed,
                     deltaTime,
-                    100.0f,
+                    25.0f,
                     repel
                 );
             }
@@ -3666,7 +3682,7 @@ void Character::UpdatePirateAI(float deltaTime, Player& player) {
             // Advance along path (with repulsion)
             if (!currentWorldPath.empty() && state != CharacterState::Stagger) {
                 Vector3 repel = ComputeRepulsionForce(enemyPtrs, 300, 500); // your existing call
-                MoveAlongPath(currentWorldPath, position, rotationY, skeleSpeed, deltaTime, 100.0f, repel);
+                MoveAlongPath(currentWorldPath, position, rotationY, skeleSpeed, deltaTime, 25.0f, repel);
 
                 // Reached the end but still no LOS? stop chasing
                 if (currentWorldPath.empty() && !canSee) {
@@ -4076,6 +4092,11 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
     Vector3 moveFwd = Vector3Scale(dir, step);
 
     // Repulsion (units per second)
+    // Limit repulsion to 60% of movement speed
+    float maxRepulsion = speed * 0.6f;
+
+    repulsion = Vector3ClampValue(repulsion, 0.0f, maxRepulsion);
+
     Vector3 moveRep = Vector3Scale(repulsion, deltaTime);
 
     // Apply both
@@ -4097,49 +4118,6 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
 
     return false;
 }
-// bool Character::MoveAlongPath(std::vector<Vector3>& path,
-//                               Vector3& pos, float& yawDeg,
-//                               float speed, float deltaTime,
-//                               float arriveEps,
-//                               Vector3 repulsion)  
-// {
-//     if (path.empty()) return false;
-
-//     const Vector3 target = path.front();
-//     Vector3 delta = Vector3Subtract(target, pos);
-//     const float dist = sqrtf(delta.x*delta.x + delta.y*delta.y + delta.z*delta.z);
-//     if (dist <= arriveEps) {
-//         path.erase(path.begin());
-//         return path.empty();
-//     }
-
-//     const float step = fminf(speed * deltaTime, dist);
-//     Vector3 dir = { delta.x / dist, delta.y / dist, delta.z / dist };
-
-//     // Forward move toward waypoint
-//     Vector3 moveFwd = Vector3Scale(dir, step);
-
-//     // repulsion (scaled by dt so it's “units per second”)
-//     Vector3 moveRep = Vector3Scale(repulsion, deltaTime);
-
-//     // Apply both
-//     Vector3 move = Vector3Add(moveFwd, moveRep);
-//     pos = Vector3Add(pos, move);
-
-//     // Yaw from actual motion if we had any; fallback to forward dir
-//     const float mxz2 = move.x*move.x + move.z*move.z;
-//     if (mxz2 > 1e-4f) {
-//         yawDeg = RAD2DEG * atan2f(move.x, move.z);
-//     } else {
-//         yawDeg = RAD2DEG * atan2f(dir.x, dir.z);
-//     }
-
-//     //Don't snap bats to target.y, they bob up and down in update
-//     if (type != CharacterType::Bat) pos.y = target.y;
-//     if (type == CharacterType::Captain) pos.y = 220.0f;
-
-//     return false;
-// }
 
 void Character::SetPathTo(const Vector3& goalWorld) {
     Vector2 start = WorldToImageCoords(position);

@@ -68,6 +68,8 @@ struct CutsceneDesc {
     float mergeStartT = 0.75f;
 
     Vector3 endTarget{0,0,0};
+
+    float startDelay = 0.0f;
 };
 
 struct CameraWaypoint {

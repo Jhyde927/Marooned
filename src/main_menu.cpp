@@ -1045,7 +1045,7 @@ namespace MainMenu
 
                     case 6:
                     {
-                        if (levelLoaded) return Action::None;
+                        //if (levelLoaded) return Action::None;
 
                         if (!s.confirmDeleteSave)
                         {

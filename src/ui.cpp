@@ -70,18 +70,18 @@ void InitDialogs()
     dialogManager.AddDialog(
         "hermit_2",
         {
-        "Your still alive?",
-        "We got to get out of here.",
-        "I'll follow you."
+            "You're still alive?",
+            "We got to get out of here.",
+            "I'll follow you."
         }
     );
 
     dialogManager.AddDialog(
         "hermit_3",
         {
-        "You have found all the pieces!",
-        "The raft has been completed",
-        "I'll take my chances with the sea, over these lizards"
+            "You have found all the pieces!",
+            "The raft has been completed",
+            "I'll take my chances with the sea, over these lizards"
         }
     );
 
@@ -269,7 +269,7 @@ void UpdateInteractionNPC()
 
                     gHermitIntroDone = true;
 
-                    if (CurrentLevelIs("Ship"))
+                    if (CurrentLevelIs("Ship") || CurrentLevelIs("Dungeon3"))
                     {
                         if (speaker.dialogId == "hermit_5")
                         {
@@ -322,7 +322,9 @@ void UpdateInteractionNPC()
     int hermitId = GetHermitIndex();
     if (PlayerNearHermit(hermitId))
     {
-        if (gHermitIntroDone && !CurrentLevelIs("Ship")) //dont follow player on ship
+        if (gHermitIntroDone &&
+            !CurrentLevelIs("Ship") &&
+            !CurrentLevelIs("Dungeon3")) //stationary hermit on dungeon3 and ship
         {
             ToggleHermitFollow(hermitId);
             return;
@@ -750,26 +752,37 @@ void UpdateMenu(Camera& camera, float dt)
         return;
 
     }else if (a == MainMenu::Action::DeleteSave){
-        if (levelLoaded) return;
 
         DebugConsole::CommandClearSave();
 
-        // Keep all mod levels available
+        if (levelLoaded)
+        {
+            player.carriedBox = nullptr;
+            player.isCarrying = false;
+
+            levelLoaded = false;
+            playerInit = false;
+            gCurrentLevelIndex = 0;
+            previousLevelIndex = 0;
+            pendingLevelIndex = -1;
+
+            InitMenuLevel(campaignLevels[0]);
+        }
+
         if (GameSettings::useMods)
         {
             SaveGame::UnlockAllLevels();
         }
 
-        // Refresh player and journal
         SaveGame::LoadPlayerData();
         SaveGame::LoadJournalData();
 
-        // Return level selection to the beginning
         levelIndex = save.levelIndex;
 
-        // Refresh level previews
         gMenu.currentPreview = nullptr;
         gMenu.showPreview = false;
+        gMenu.showOptions = false;
+        gMenu.showMenu = true;
 
         MainMenu::gLevelPreviews = BuildLevelPreviews(true);
         MainMenu::SetCurrentPreview(levelIndex);

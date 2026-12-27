@@ -4,8 +4,6 @@
 
 std::vector<Bridge> bridges;
 
-
-
 void SetBridgeActivated(Bridge& bridge, bool activated)
 {
     if (bridge.activated == activated) return;
