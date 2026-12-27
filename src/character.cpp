@@ -548,6 +548,135 @@ void Character::UpdateAltitude(float dt, float groundY, float desiredAltitude)
     }
 }
 
+void Character::RecoverFromUnwalkableTile(float deltaTime)
+{
+    constexpr float recoverySpeed = 400.0f;
+    constexpr float recoveryTimeout = 3.0f;
+    constexpr int searchRadius = 2;
+
+    if (!isDungeon || isDead ||
+        type == CharacterType::Bug ||
+        type == CharacterType::Pterodactyl ||
+        overLava || overVoid)
+    {
+        offPathTimer = 0.0f;
+        return;
+    }
+
+    const auto& grid =
+        (type == CharacterType::Bat) ? walkableBat : walkable;
+
+    if (grid.empty() || grid[0].empty()) return;
+
+    const int width = static_cast<int>(grid.size());
+    const int height = static_cast<int>(grid[0].size());
+
+    Vector2 tile = WorldToImageCoords(position);
+
+    int tx = static_cast<int>(tile.x);
+    int ty = static_cast<int>(tile.y);
+
+    auto IsValidTile = [&](int x, int y)
+    {
+        return x >= 0 && x < width &&
+               y >= 0 && y < height &&
+               grid[x][y];
+    };
+
+    // Already on a walkable tile.
+    if (IsValidTile(tx, ty))
+    {
+        offPathTimer = 0.0f;
+        return;
+    }
+
+    offPathTimer += deltaTime;
+
+    Vector3 closestPos = position;
+    float closestDistSq = 1e30f;
+    bool found = false;
+
+    // WorldToImageCoords returns {-1, -1} outside the map.
+    bool outsideMap = tx < 0 || ty < 0;
+
+    int minX = outsideMap ? 0 : std::max(0, tx - searchRadius);
+    int maxX = outsideMap ? width - 1 : std::min(width - 1, tx + searchRadius);
+    int minY = outsideMap ? 0 : std::max(0, ty - searchRadius);
+    int maxY = outsideMap ? height - 1 : std::min(height - 1, ty + searchRadius);
+
+    // Search for the nearest walkable tile.
+    for (int x = minX; x <= maxX; x++)
+    {
+        for (int y = minY; y <= maxY; y++)
+        {
+            if (!IsValidTile(x, y)) continue;
+
+            Vector3 candidate =
+                GetDungeonWorldPos(x, y, tileSize, dungeonEnemyHeight);
+
+            // Horizontal recovery only.
+            candidate.y = position.y;
+
+            float distSq = Vector3DistanceSqr(position, candidate);
+
+            if (distSq < closestDistSq)
+            {
+                closestDistSq = distSq;
+                closestPos = candidate;
+                found = true;
+            }
+        }
+    }
+
+    // Apply corrective movement.
+    if (found)
+    {
+        position = Vector3MoveTowards(
+            position,
+            closestPos,
+            recoverySpeed * deltaTime
+        );
+
+        // Check whether we successfully recovered.
+        Vector2 newTile = WorldToImageCoords(position);
+
+        if (IsValidTile(static_cast<int>(newTile.x),
+                        static_cast<int>(newTile.y)))
+        {
+            offPathTimer = 0.0f;
+            return;
+        }
+    }
+
+    // Last resort.
+    if (offPathTimer >= recoveryTimeout)
+    {
+        bool isBoss =
+            type == CharacterType::GiantSpider ||
+            type == CharacterType::Trex ||
+            type == CharacterType::Captain;
+
+        if (isBoss)
+        {
+            if (found)
+            {
+                position = closestPos;
+                currentWorldPath.clear();
+                pathCooldownTimer = 0.0f;
+            }
+        }
+        else
+        {
+            // Don't let stuck zombies resurrect inside walls.
+            if (type == CharacterType::Zombie)
+                canRes = false;
+
+            TakeDamage(currentHealth);
+        }
+
+        offPathTimer = 0.0f;
+    }
+}
 
 
 
@@ -618,6 +747,9 @@ void Character::Update(float deltaTime, Player& player ) {
     
     //Run AI state machine depending on characterType
     UpdateAI(deltaTime,player);
+
+    // Recover enemies pushed into unwalkable tiles
+    RecoverFromUnwalkableTile(deltaTime);
 
     if (type == CharacterType::Bat && deathTimer <= 0.0f){
         // Advance phase

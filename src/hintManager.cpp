@@ -84,7 +84,7 @@ void HintManager::Update(float dt) {
         {
             powerUpHintTimer = 0.0f;
 
-            if (overrideMessage == "Press Enter to Use Powerup")
+            if (overrideMessage == "PRESS ENTER TO USE POWERUP")
             {
                 Clear();
             }

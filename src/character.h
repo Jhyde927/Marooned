@@ -205,6 +205,9 @@ public:
     float missileCastRemaining = 0.0f;
     float missileBurstTimer = 0.0f;
 
+    //fail safe
+    float offPathTimer = 0.0f;
+
     FacingMode facingMode = FacingMode::Approaching;
     CharacterType type;
     SpawnSource spawnSource = SpawnSource::Map;
@@ -235,7 +238,8 @@ public:
     void UpdateBugAI(float dt);
     void UpdatePlayerVisibility(const Vector3& playerPos, float dt, float epsilon);
     bool FindRepositionTarget(const Player& player, const Vector3& selfPos, Vector3& outTarget);
-    //void AlertNearbySkeletons(Vector3 alertOrigin, float radius);
+    void RecoverFromUnwalkableTile(float deltaTime);
+
     void AlertNearbySkeletons(const Vector3& alertOrigin, float radius);
     void UpdateRaptorVisibility(const Player& player, float dt);
     void UpdatePatrolSteering(float dt);

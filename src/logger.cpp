@@ -2,11 +2,22 @@
 #include "raylib.h"
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 
 namespace
 {
     void CustomLog(int level, const char* format, std::va_list args)
     {
+        // Ignore known GLTF model warnings
+        if (level == LOG_WARNING)
+        {
+            if (std::strstr(format, "No more than 2 texture coordinates"))
+                return;
+
+            if (std::strstr(format, "can only load one skin"))
+                return;
+        }
+
         const char* label;
 
         switch (level)

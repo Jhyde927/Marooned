@@ -4072,7 +4072,7 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
     // Skip reached waypoints without losing a frame of movement.
     while (!path.empty())
     {
-        if (Vector3Distance(path.front(), pos) > arriveEps)
+        if (DistXZ(path.front(), pos) > arriveEps)
             break;
 
         path.erase(path.begin());
@@ -4083,6 +4083,11 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
 
     const Vector3 target = path.front();
     Vector3 delta = Vector3Subtract(target, pos);
+
+    // Bats control their own altitude.
+    if (type == CharacterType::Bat)
+        delta.y = 0.0f;
+
     const float dist = Vector3Length(delta);
 
     const float step = fminf(speed * deltaTime, dist);
