@@ -70,6 +70,7 @@ struct CutsceneDesc {
     Vector3 endTarget{0,0,0};
 
     float startDelay = 0.0f;
+    bool easeOut = false;
 };
 
 struct CameraWaypoint {

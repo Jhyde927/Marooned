@@ -97,13 +97,36 @@ namespace Cutscenes {
         CutsceneDesc intro;
         GameSettings::useFog = false;
 
-        Vector3 skyStart = {12000.0f, 3300.0f, -12200.0f};
+        intro.pathType = CutscenePathType::ArcSide;
+        intro.arcHeight = 1000.0f;
 
-        Vector3 playerForward = player.lookForward;
+        Vector3 forward = player.lookForward;
+        forward.y = 0.0f;
+        forward = Vector3Normalize(forward);
+
+        Vector3 up = { 0.0f, 1.0f, 0.0f };
+
+        float distance = 11000.0f;
+
+        // Compensate for the sideways arc.
+        float angle = atanf(PI * intro.arcHeight / distance);
+
+        Vector3 travelDir = Vector3RotateByAxisAngle(
+            forward,
+            up,
+            angle
+        );
+
+        Vector3 skyStart = Vector3Subtract(
+            player.position,
+            Vector3Scale(travelDir, distance)
+        );
+
+        skyStart.y = 3300.0f;
 
         Vector3 playerViewTarget = Vector3Add(
             player.position,
-            Vector3Scale(playerForward, 10000.0f)
+            Vector3Scale(player.lookForward, 10000.0f)
         );
 
         intro.startPos = skyStart;
@@ -113,9 +136,8 @@ namespace Cutscenes {
         intro.target = player.position;
         intro.lockTarget = true;
 
-        intro.startDelay = 4.0f;
-        intro.duration = 10.0f;
-        intro.pathType = CutscenePathType::Line;
+        intro.startDelay = 0.0f;
+        intro.duration = 16.0f;
 
         intro.returnToPlayerOnFinish = true;
         intro.mergeToPlayerViewAtEnd = true;

@@ -199,7 +199,7 @@ Vector3 CameraSystem::GetCutscenePathPosition(float t) const
 
     Vector3 pos = LerpVec3(cutscene.startPos, cutscene.endPos, e);
 
-    float arc = sinf(t * PI) * cutscene.arcHeight;
+    float arc = sinf(e * PI) * cutscene.arcHeight;
 
     switch (cutscene.pathType)
     {
@@ -442,7 +442,13 @@ void CameraSystem::UpdateCutsceneCam(float dt)
 
     t = Clamp01(t);
 
-    Vector3 pos = GetCutscenePathPosition(t);
+    float moveT = t;
+
+    if (cutscene.easeOut) {
+        moveT = 1.0f - (1.0f - t) * (1.0f - t);
+    }
+
+    Vector3 pos = GetCutscenePathPosition(moveT);
 
     cinematicRig.cam.position = pos;
 
@@ -463,7 +469,10 @@ void CameraSystem::UpdateCutsceneCam(float dt)
 
             mergeT = mergeT * mergeT * (3.0f - 2.0f * mergeT);
 
-            cinematicRig.cam.position = Vector3Lerp(pos, cutscene.endPos, mergeT);
+            if (!cutscene.easeOut){
+                cinematicRig.cam.position = Vector3Lerp(pos, cutscene.endPos, mergeT);
+            }
+
             desiredTarget = Vector3Lerp(cutscene.target, cutscene.endTarget, mergeT);
         }
 
