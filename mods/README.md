@@ -1,7 +1,9 @@
 # Mod support
-Modding is done by creating PNG files where certain colors are tied to certain game elements. To be able to play your own map in the game, simply put it in the `mods/` folder and restart the game.
+Each pixel in a mod's PNG map represents one dungeon tile. Place your map in `mods/`, add its name to `mods/order.txt`, and enable **Use Mods** in the main menu before starting a level.
 
-To create a new map, use some other map as a template or create a new 32x32, 48x48 or 64x64 PNG image (other formats will not work!). You can quickly test your mod by pressing `F7` while in the main menu. All mods will be reloaded.
+Use an existing map as a template or create a square PNG at 16×16, 32×32, 48×48 or 64×64 pixels. Save it with a lowercase `.png` extension.
+
+To test edits to the current map, save the PNG, open the console with `~`, type `restart` and press Enter. Restart the game to refresh the map list after adding or renaming maps.
 
 ## Common issues
 If there's an issue with the map, it simply won't load. There are multiple issues that could occur when creating a map:
@@ -16,13 +18,13 @@ There's a small chance that the image failed to load. This shouldn't normally ha
 All maps should be either 16x16, 32x32, 48x48 or 64x64 pixels in size. No other sizes are allowed.
 
 ### Image contains multiple or no players or no exits
-A map should contain a single player and at least a single exit.
+Place exactly one green player pixel (`0, 255, 0`) and at least one orange next level door (`255, 128, 0`). A teal exit alone will fail validation.
 
 ### Map is missing elements
 Probably a color mismatch. Colors must match perfectly. If the color is not recognized, it's defaulted to a floor and that could explain some missing elements. See full color map [here](#color-map).
 
 ## order.txt
-Defines in what order are mods displayed. Mod names must match perfectly and be separated by new lines. The order of mods goes top to bottom. Here's an example:
+List each map once in play order, one filename per line without the `.png` extension. Match capitalization exactly. Unlisted maps are appended in an unspecified order.
 > mods/
 ```
 mod1.png
@@ -37,17 +39,19 @@ mod1
 ```
 
 ## Color Map
-There are two palettes ([marooned.gpl](marooned.gpl) and [marooned.aseprite](marooned.aseprite)) ready for usage. They contain all of the colors used in game.
+There are two palettes ([marooned.gpl](marooned.gpl) and [marooned.aseprite](marooned.aseprite)) ready for usage. Use the RGB values below for colors missing from your palette.
 
 Use the exact RGB values with full opacity. Only exception is void, which should have 0 alpha. If the color is not in the map, then the tile will be floor by default.
 
 - [Walls and Floors](#walls-and-floors)
+- [Bridges and elevators](#bridges-and-elevators)
 - [Player, doors and portals](#player-doors-and-portals)
 - [Enemies and NPCs](#enemies-and-npcs)
 - [Pickups and containers](#pickups-and-containers)
 - [Lighting](#lighting)
 - [Traps, switches and markers](#traps-switches-and-markers)
 - [Props and ship pieces](#props-and-ship-pieces)
+- [Bridge and elevator mapping guide](#bridge-and-elevator-mapping-guide)
 
 ## Walls and Floors
 
@@ -63,6 +67,19 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 | wooden wall half | `137, 77, 40` | `#894D28` | Medium brown |
 | shop wall | `13, 1, 1` | `#0D0101` |  |
 | wood floor | `196, 155, 96` | `#C49B60` | Tan |
+
+## Bridges and elevators
+
+| Name | RGB | Hex | Notes |
+| --- | --- | --- | --- |
+| bridge tile | `255, 180, 0` | `#FFB400` | Golden amber |
+| bridge start | `255, 195, 65` | `#FFC341` | Honey amber. First tile to rise. |
+| bridge anchor | `255, 120, 40` | `#FF7828` | Orange. Reads the bridge ID. |
+| bridge ID (void) | `95, 40, 55` | `#5F2837` | Dark rose. Diagonal marker around the anchor. |
+| bridge ID | `190, 80, 110` | `#BE506E` | Dusty rose. Diagonal marker around the switch. |
+| elevated floor | `60, 160, 160` | `#3CA0A0` | Dark teal |
+| elevated bridge | `0, 235, 210` | `#00EBD2` | Bright turquoise |
+| elevator | `160, 255, 235` | `#A0FFEB` | Pale mint |
 
 ## Player, doors and portals
 
@@ -105,7 +122,7 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 | spawner | `255, 64, 128` | `#FF4080` | Bright orange-pink |
 | ice wizard | `0, 211, 211` | `#00D3D3` | Wizard blue |
 | arcane wizard | `200, 0, 243` | `#C800F3` |  |
-| lighting wizard | `64, 160, 255` | `#40A0FF` | Electric blue |
+| lightning wizard | `64, 160, 255` | `#40A0FF` | Electric blue |
 | bug | `126, 255, 37` | `#7EFF25` | Electric lime |
 
 ## Pickups and containers
@@ -117,7 +134,7 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 | gold key | `255, 200, 0` | `#FFC800` | Gold |
 | chest | `0, 128, 255` | `#0080FF` | Sky blue |
 | magic staff | `128, 0, 0` | `#800000` | Dark red |
-| blunderbus | `204, 204, 255` | `#CCCCFF` | Periwinkle |
+| blunderbuss | `204, 204, 255` | `#CCCCFF` | Periwinkle |
 | silver key | `180, 190, 205` | `#B4BECD` | Cool silver |
 | mana potion | `0, 0, 128` | `#000080` | Dark blue |
 | harpoon | `96, 128, 160` | `#6080A0` | Gunmetal blue |
@@ -133,6 +150,7 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 | --- | --- | --- | --- |
 | light | `255, 255, 0` | `#FFFF00` | Yellow |
 | invisible light | `255, 255, 100` | `#FFFF64` | Light yellow |
+| invisible void light | `255, 245, 120` | `#FFF578` | Pale yellow. Lights a void tile. |
 | lava glow | `178, 34, 34` | `#B22222` | Firebrick |
 | blue light | `100, 149, 237` | `#6495ED` | Cornflower blue |
 | yellow light | `255, 216, 0` | `#FFD800` | Safety yellow |
@@ -153,6 +171,7 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 | fire switch | `255, 99, 71` | `#FF6347` | Tomato |
 | switch ID | `0, 102, 85` | `#006655` | Payne’s green |
 | switch | `178, 190, 181` | `#B2BEB5` | Ash gray |
+| crystal switch | `138, 43, 226` | `#8A2BE2` | Blue violet. Toggle with Chain Lightning. |
 | grapple point | `70, 100, 130` | `#466482` | Steel blue |
 
 ## Props and ship pieces
@@ -171,7 +190,7 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 
 
 
-# Marooned — Bridge and Elevator Mapping Guide
+# Bridge and Elevator Mapping Guide
 
 ## 1. Bridges
 
@@ -224,6 +243,8 @@ Use different marker colors depending on placement.
 **Matching IDs connect switches to bridges.** Up to 15 distinct bridge
 IDs are available per level.
 
+For example, to connect bridge 3, paint both upper corners around its anchor with `BridgeIDVoid` and both upper corners around its switch with `BridgeID`.
+
 ## 3. Pressure Plates and Switches
 
 | Tile | RGB | Behavior |
@@ -272,5 +293,4 @@ platform.
 
 ---
 
-**Remember:** Diagonal markers determine bridge IDs. Orthogonal markers
-determine switch types and door lock associations.
+**Remember** to use diagonal corners for bridge IDs. A bridge ID takes priority over door markers. For door switches, count `switch ID` pixels directly above, below, left or right. One selects silver, two select skeleton and three or four select event doors. With no markers, a standard switch controls gold doors and a crystal controls all elevators.
