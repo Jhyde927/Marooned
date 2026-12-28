@@ -353,6 +353,8 @@ extern std::vector<unsigned char> elevatedMask;
 extern std::vector<int> elevatorMask;
 extern std::vector<BoundingBox> elevatedFloorColliders;
 
+extern std::vector<Vector3> ceilingTiles;
+
 extern std::vector<LightSample> frameLights;
 extern std::vector<LauncherTrap> launchers;
 extern std::vector<PillarInstance> pillars;
@@ -399,6 +401,8 @@ void GenerateElevators();
 void ResolveBridgeSwitches();
 void GenerateFloorTiles(float baseY);
 void GenerateWallTiles(float baseY);
+
+void GenerateCeilings();
 //void GenerateCeilingTiles(float ceilingOffsetY);
 void GenerateBarrels(float baseY);
 void GenerateSpiderWebs(float baseY);
@@ -496,6 +500,7 @@ void CloseDoor(int doorIndex, bool eventLock = false);
 void DrawFlatDoor(Texture2D tex, Vector3 hinge,float width,float height, float rotYClosed,bool isOpen, Color tint);
 std::vector<BoundingBox> GatherWallBoxesNear(Vector3 desired);
 BoundingBox MakeEntranceDoorBoundingBox(Vector3 position, float rotationY);
+Mesh GenerateCeilingMesh();
 void UpdateDungeonEvents();
 Door* GetClosestDoor(Vector3 position);
 void ConfigureElite(Character& enemy, int normalHealth, int eliteHealth, float normalScale, float eliteScale, bool elitesAllowed);

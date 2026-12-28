@@ -168,3 +168,109 @@ Use the exact RGB values with full opacity. Only exception is void, which should
 | cannonballs | `77, 77, 77` | `#4D4D4D` | Single cannonball |
 | table | `127, 0, 0` | `#7F0000` | Red |
 | bar top | `139, 90, 43` | `#8B5A2B` | Medium wood |
+
+
+
+# Marooned — Bridge and Elevator Mapping Guide
+
+## 1. Bridges
+
+Paint a continuous path of bridge tiles across the void. All horizontally
+and vertically connected bridge tiles belong to the same bridge.
+
+| Tile | RGB | Purpose |
+|---|---|---|
+| BridgeTile | `255, 180, 0` | Standard bridge tile |
+| BridgeStart | `255, 195, 65` | First tile to rise |
+| BridgeAnchor | `255, 120, 40` | Identifies the bridge |
+| BridgeIDVoid | `95, 40, 55` | Bridge identification marker |
+
+- Replace one bridge tile with `BridgeStart` to control the direction of
+  extension. The bridge retracts in reverse order.
+- Replace another tile with `BridgeAnchor` to assign a bridge ID.
+- Both special tiles function as ordinary moving bridge tiles.
+
+Bridges can have arbitrary shapes and widths.
+
+## 2. Connecting Switches to Bridges
+
+Bridge IDs are determined by the diagonal neighbors surrounding a
+`BridgeAnchor` or switch pixel.
+
+| | | |
+|---|---|---|
+| **2** | | **1** |
+| | **Anchor / Switch** | |
+| **8** | | **4** |
+
+Add the values of the marked corners together to determine the ID.
+
+| Marked corners | Bridge ID |
+|---|---:|
+| Top right | 1 |
+| Top left | 2 |
+| Both top corners | 3 |
+| Bottom right | 4 |
+| Top right + bottom right | 5 |
+| All four corners | 15 |
+
+Use different marker colors depending on placement.
+
+| Marker | RGB | Placement |
+|---|---|---|
+| BridgeIDVoid | `95, 40, 55` | Around the bridge anchor |
+| BridgeID | `190, 80, 110` | Around the switch |
+
+**Matching IDs connect switches to bridges.** Up to 15 distinct bridge
+IDs are available per level.
+
+## 3. Pressure Plates and Switches
+
+| Tile | RGB | Behavior |
+|---|---|---|
+| Switch | `178, 190, 181` | Standard pressure plate |
+| SwitchFire | `255, 99, 71` | Fireball activation marker |
+| SwitchInvis | `159, 226, 191` | Invisible trigger marker |
+| CrystalSwitch | `138, 43, 226` | Lightning-activated crystal |
+
+- **Pressure plate:** Remains active while occupied by the player or a box.
+- **Fireball switch:** Place a `SwitchFire` marker directly above, below,
+  left, or right of a standard switch.
+- **Invisible trigger:** Place a `SwitchInvis` marker directly beside a
+  standard switch.
+- **Crystal switch:** Place the Blue Violet pixel directly and assign a
+  bridge ID using diagonal markers. Each lightning strike toggles the bridge.
+
+## 4. Elevated Platforms and Bridges
+
+| Tile | RGB | Purpose |
+|---|---|---|
+| ElevatedFloor | `60, 160, 160` | Permanent elevated floor |
+| ElevatedBridge | `0, 235, 210` | Retractable elevated bridge |
+
+Paint elevated floors like ordinary floor tiles.
+
+Elevated bridges follow the same rules as normal bridges, including
+`BridgeStart`, `BridgeAnchor`, and identification markers. At least one
+connected `ElevatedBridge` pixel is required for the entire bridge to
+inherit the elevated height.
+
+## 5. Elevators
+
+| Tile | RGB |
+|---|---|
+| Elevator | `160, 255, 235` |
+
+Place an elevator pixel between a ground-level platform and an elevated
+platform.
+
+- Elevators automatically cycle between ground and elevated height by default.
+- Place a `CrystalSwitch` without any bridge or door identification markers
+  to enable manual elevator control.
+- Shooting the crystal with lightning raises or lowers **all elevators in
+  the level**, following a 1.5-second activation delay.
+
+---
+
+**Remember:** Diagonal markers determine bridge IDs. Orthogonal markers
+determine switch types and door lock associations.

@@ -23,6 +23,8 @@ public:
          const std::vector<std::string>& slotOrder, int x, int y, int slotSize, bool hasGoldKey, bool hasSilverKey,
           bool hasSkeletonKey) const;
 
+    void Clear();
+
 private:
     std::map<std::string, int> items;
 };

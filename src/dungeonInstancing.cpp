@@ -20,10 +20,14 @@ std::vector<DungeonInstanceSource> gDungeonInstanceSources;
 DungeonInstancingBatch gGrayFloorInstancing;
 DungeonInstancingBatch gWoodFloorInstancing;
 
+DungeonInstancingBatch gCeilingInstancing;
+
 DungeonInstancingBatch gStoneWallInstancing;
 DungeonInstancingBatch gWoodWallInstancing;
 DungeonInstancingBatch gWoodHalfWallInstancing;
 DungeonInstancingBatch gShopWallInstancing;
+
+
 
 void UpdateDungeonInstancingDebugCounts()
 {
@@ -239,6 +243,10 @@ static void PushVisibleTransformToCorrectBatch(const DungeonInstanceSource& src)
         case DungeonInstanceKind::ShopWall:
             gShopWallInstancing.transforms.push_back(src.transform);
             break;
+
+        case DungeonInstanceKind::Ceiling:
+            gCeilingInstancing.transforms.push_back(src.transform);
+            break;
     }
 }
 
@@ -270,6 +278,7 @@ void ClearDungeonInstancingSources()
     gGrayFloorInstancing.transforms.clear();
     gWoodFloorInstancing.transforms.clear();
     gShopWallInstancing.transforms.clear();
+    gCeilingInstancing.transforms.clear();
 }
 
 void InitDungeonInstancing()
@@ -286,6 +295,13 @@ void InitDungeonInstancing()
         "woodFloor",
         "floorInstancedLightingShader",
         DungeonInstanceKind::FloorWood
+    );
+
+    InitDungeonInstancingBatch(
+        gCeilingInstancing,
+        "ceilingTile",
+        "floorInstancedLightingShader",
+        DungeonInstanceKind::Ceiling
     );
 
     InitDungeonInstancingBatch(
@@ -361,10 +377,28 @@ void AddFloorInstanceSource(Vector3 position, FloorType floorType)
     gDungeonInstanceSources.push_back(src);
 }
 
+void AddCeilingInstanceSource(Vector3 position)
+{
+    DungeonInstanceSource src;
+
+    src.position = position;
+
+    src.transform = MatrixTranslate(
+        position.x,
+        position.y,
+        position.z
+    );
+
+    src.kind = DungeonInstanceKind::Ceiling;
+
+    gDungeonInstanceSources.push_back(src);
+}
+
 void BuildVisibleDungeonInstanceTransforms(Camera& camera, float maxDrawDist)
 {
     gGrayFloorInstancing.transforms.clear();
     gWoodFloorInstancing.transforms.clear();
+    gCeilingInstancing.transforms.clear(); // IMPORTANT
 
     gStoneWallInstancing.transforms.clear();
     gWoodWallInstancing.transforms.clear();
@@ -401,4 +435,9 @@ void DrawDungeonInstancedWalls()
     DrawDungeonInstancingBatch(gWoodWallInstancing);
     DrawDungeonInstancingBatch(gWoodHalfWallInstancing);
     DrawDungeonInstancingBatch(gShopWallInstancing);
+}
+
+void DrawDungeonInstancedCeilings()
+{
+    DrawDungeonInstancingBatch(gCeilingInstancing);
 }

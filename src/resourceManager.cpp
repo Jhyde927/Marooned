@@ -581,6 +581,19 @@ void ResourceManager::LoadAllResources() {
     R.AddModelFromMesh("waterModel", GenMeshCylinder(16000.0f, 1.0f, 128));
     R.AddModelFromMesh("ceilingPlane", GenMeshPlane(1.0f, 1.0f, 1, 1)); //we can scale it later. 
     R.AddModelFromMesh("shadowQuad",GenMeshPlane(1.0f, 1.0f, 1, 1)); //still used for enemy shadows
+
+    R.AddModelFromMesh("ceilingTile", GenerateCeilingMesh());
+
+    Model& ceilingTile = R.GetModel("ceilingTile");
+
+    ceilingTile.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture =
+        R.GetTexture("ceilingTexture");
+
+    ceilingTile.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
+
+    SetTextureWrap(R.GetTexture("ceilingTexture"), TEXTURE_WRAP_REPEAT);
+
+    
     
     //shaders
     R.LoadShader("terrainShader",  "assets/shaders/height_color.vs",       "assets/shaders/height_color.fs");

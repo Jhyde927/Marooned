@@ -3051,6 +3051,9 @@ void Character::UpdateWizardAI(float deltaTime, Player& player) {
 
             if (foundSpot) {
                 foundSpot = false;
+
+                target.y = position.y; // Preserve wizard elevation
+
                 Vector3 dir = Vector3Normalize(Vector3Subtract(target, position));
                 Vector3 move = Vector3Scale(dir, skeleSpeed * deltaTime);
                 position = Vector3Add(position, move);
@@ -4084,8 +4087,12 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
     const Vector3 target = path.front();
     Vector3 delta = Vector3Subtract(target, pos);
 
-    // Bats control their own altitude.
-    if (type == CharacterType::Bat)
+    // Preserve existing altitude.
+    const bool preserveHeight =
+        type == CharacterType::Bat ||
+        type == CharacterType::Wizard; //testing
+
+    if (preserveHeight)
         delta.y = 0.0f;
 
     const float dist = Vector3Length(delta);
@@ -4104,8 +4111,11 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
 
     Vector3 moveRep = Vector3Scale(repulsion, deltaTime);
 
-    // Apply both
     Vector3 move = Vector3Add(moveFwd, moveRep);
+
+    if (preserveHeight)
+        move.y = 0.0f;
+
     pos = Vector3Add(pos, move);
 
     // Yaw from actual motion, fallback to forward direction
@@ -4118,7 +4128,7 @@ bool Character::MoveAlongPath(std::vector<Vector3>& path,
     }
 
     // Don't snap bats to target.y, they bob up and down in update
-    if (type != CharacterType::Bat) pos.y = target.y;
+    if (!preserveHeight) pos.y = target.y;
     if (type == CharacterType::Captain) pos.y = 220.0f;
 
     return false;

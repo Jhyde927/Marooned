@@ -214,8 +214,10 @@ static void UpdateGameplaySystems(Camera3D& camera, Player& player, float dt)
     UpdateDungeonTileFlags(player, dt);
     ApplyEnemyLavaDPS();
 
-    if (GameSettings::showTutorial)
+    if (GameSettings::showTutorial){
         UpdateHintManager(dt);
+    }
+
 
     UpdateInteractionNPC();
 }

@@ -6,6 +6,8 @@
 #include "powerUps.h"
 
 
+
+
 std::vector<std::string> slotOrder = {
     "HealthPotion",
     "ManaPotion",
@@ -21,6 +23,11 @@ std::map<std::string, Texture2D> itemTextures;
 void Inventory::SetupItemTextures() {
     itemTextures["HealthPotion"] = R.GetTexture("healthPotTexture");
     itemTextures["ManaPotion" ] = R.GetTexture("manaPotion");
+}
+
+void Inventory::Clear()
+{
+    items.clear();
 }
 
 

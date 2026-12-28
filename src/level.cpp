@@ -432,7 +432,7 @@ std::vector<LevelData> campaignLevels = {
         "assets/heightmaps/blank.png",
         "assets/maps/bigShip.png",
         {5475.0f, 300.0f, -5665.0f}, //original player start position
-        -90.0f,
+        90.0f, //player rot
         {0.0f, 0.0f, 0.0f},
         0, 
         true, //ship is technically a dungeon

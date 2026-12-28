@@ -101,7 +101,7 @@ void HandleMouseLook()
 
     player.rotation.y -= mouseDelta.x * sensitivity;
     player.rotation.x -= mouseDelta.y * sensitivity;
-    player.rotation.x = Clamp(player.rotation.x, -30.0f, 30.0f);
+    player.rotation.x = Clamp(player.rotation.x, -89.0f, 89.0f);
 
     float yaw = player.rotation.y * DEG2RAD;
     float pitch = player.rotation.x * DEG2RAD;
@@ -119,19 +119,6 @@ void HandleMouseLook()
     });
 }
 
-// void HandleMouseLook()
-// {
-//     const bool look = CameraSystem::Get().GetMode() == CamMode::Player ||  CameraSystem::Get().GetMode() == CamMode::ThirdPerson;
-//     if (!look) return;
-//     Vector2 mouseDelta = GetMouseDelta();
-
-//     player.rotation.y -= mouseDelta.x * GameSettings::mouseSensitivity;
-//     player.rotation.x -= mouseDelta.y * GameSettings::mouseSensitivity;
-//     player.rotation.x = Clamp(player.rotation.x, -30.0f, 30.0f);
-
-//     float yaw = DEG2RAD * player.rotation.y;
-//     player.forward = Vector3Normalize({ sinf(yaw), 0.0f, cosf(yaw) });
-// }
 
 
 float Expo(float x)

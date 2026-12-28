@@ -27,6 +27,7 @@
 #include "load_timer.h"
 #include "shopPortals.h"
 #include "elevator.h"
+#include <cstring>
 
 
 Texture2D ceilingVoidMaskTex;
@@ -45,7 +46,7 @@ std::vector<LauncherTrap> launchers;
 //std::vector<FloorTile> floorTiles; //no floor tile struct anymore, we push straight to intancing. 
 std::vector<FloorTile> lavaTiles;
 std::vector<WallInstance> wallInstances;
-std::vector<CeilingTile> ceilingTiles;
+//std::vector<CeilingTile> ceilingTiles;
 std::vector<BarrelInstance> barrelInstances;
 std::vector<SpiderWebInstance> spiderWebs;
 std::vector<ChestInstance> chestInstances;
@@ -63,6 +64,7 @@ std::vector<ShipMast> masts;
 std::vector<BridgeTile> bridgeTiles;
 std::vector<BoundingBox> elevatedFloorColliders;
 
+std::vector<Vector3> ceilingTiles;
 
 std::vector<Fire> fires;
 static std::vector<DoorDelayedAction> gDoorDelayed;
@@ -86,6 +88,70 @@ using namespace dungeonColors;
 
 // Epsilon for float compares
 static inline bool NearlyEq(float a, float b, float eps = 1e-4f) { return fabsf(a - b) < eps; }
+
+
+Mesh GenerateCeilingMesh()
+{
+    Mesh mesh{};
+
+    const float half = tileSize * 0.5f;
+
+    mesh.vertexCount = 4;
+    mesh.triangleCount = 2;
+
+    // Allocate memory for mesh data
+    mesh.vertices = static_cast<float*>(
+        MemAlloc(mesh.vertexCount * 3 * sizeof(float)));
+
+    mesh.normals = static_cast<float*>(
+        MemAlloc(mesh.vertexCount * 3 * sizeof(float)));
+
+    mesh.texcoords = static_cast<float*>(
+        MemAlloc(mesh.vertexCount * 2 * sizeof(float)));
+
+    mesh.indices = static_cast<unsigned short*>(
+        MemAlloc(mesh.triangleCount * 3 * sizeof(unsigned short)));
+
+    // Vertices centered around the origin
+    const float vertices[] = {
+        -half, 0.0f, -half,  // A
+         half, 0.0f, -half,  // B
+         half, 0.0f,  half,  // C
+        -half, 0.0f,  half   // D
+    };
+
+    // Downward-facing normals
+    const float normals[] = {
+        0.0f, -1.0f, 0.0f,
+        0.0f, -1.0f, 0.0f,
+        0.0f, -1.0f, 0.0f,
+        0.0f, -1.0f, 0.0f
+    };
+
+    // Texture coordinates
+    const float texcoords[] = {
+        0.0f, 0.0f,
+        1.0f, 0.0f,
+        1.0f, 1.0f,
+        0.0f, 1.0f
+    };
+
+    // Same winding as our working DrawTriangle3D version
+    const unsigned short indices[] = {
+        0, 1, 2,
+        0, 2, 3
+    };
+
+    std::memcpy(mesh.vertices, vertices, sizeof(vertices));
+    std::memcpy(mesh.normals, normals, sizeof(normals));
+    std::memcpy(mesh.texcoords, texcoords, sizeof(texcoords));
+    std::memcpy(mesh.indices, indices, sizeof(indices));
+
+    // Upload static mesh to GPU
+    UploadMesh(&mesh, false);
+
+    return mesh;
+}
 
 void DebugOpenAllDoors(){
     for (Door& door : doors){
@@ -1037,6 +1103,33 @@ void GenerateElevators()
     }
 }
 
+void GenerateCeilings()
+{
+    ceilingTiles.clear();
+
+    for (int y = 0; y < dungeonHeight; y++)
+    {
+        for (int x = 0; x < dungeonWidth; x++)
+        {
+            int idx = Idx(x, y);
+
+            if (ceilingMask[idx] != 0)
+                continue;
+
+            
+            float ceilingY = floorHeight + wallHeight + 100.0f;
+
+            Vector3 position = {
+                x * tileSize,
+                ceilingY,
+                y * tileSize
+            };
+
+            AddCeilingInstanceSource(position);
+        }
+    }
+}
+
 
 
 void GenerateFloorTiles(float baseY)
@@ -1047,9 +1140,7 @@ void GenerateFloorTiles(float baseY)
     lavaMask.assign(dungeonWidth * dungeonHeight, 0);
     elevatedMask.assign(dungeonWidth * dungeonHeight, 0);
 
-
-
-    // --- PASS A: build floor/lava and voidMask ---
+    // --- PASS A: build floor/lava and voidMask/elevatedMask ---
     for (int y = 0; y < dungeonHeight; y++) {
         for (int x = 0; x < dungeonWidth; x++) {
             Color pixel = GetImageColor(dungeonImg, x, y);
@@ -1067,8 +1158,26 @@ void GenerateFloorTiles(float baseY)
             }
 
             if (EqualsRGB(pixel, ColorOf(Code::quadDamage)))
-{
+{               //elevated quad damage
                 if (HasOrthogonalNeighborWithColor(dungeonPixels, dungeonWidth, dungeonHeight, x, y, ColorOf(Code::ElevatedFloor)))
+                {
+                    elevatedMask[Idx(x,y)] = 1;
+                    pos.y += elevationHeight;
+                }
+
+                AddFloorInstanceSource(pos, FloorType::Normal);
+                continue;
+            }
+
+            if (EqualsRGB(pixel, ColorOf(Code::quadDamage)) ||
+                EqualsRGB(pixel, ColorOf(Code::Wizard)) ||
+                EqualsRGB(pixel, ColorOf(Code::iceWizard)) ||
+                EqualsRGB(pixel, ColorOf(Code::arcaneWizard)) ||
+                EqualsRGB(pixel, ColorOf(Code::lightningWizard)))
+            {
+                if (HasOrthogonalNeighborWithColor(
+                    dungeonPixels, dungeonWidth, dungeonHeight,
+                    x, y, ColorOf(Code::ElevatedFloor)))
                 {
                     elevatedMask[Idx(x,y)] = 1;
                     pos.y += elevationHeight;
@@ -1184,6 +1293,8 @@ void GenerateFloorTiles(float baseY)
                 
         }
     }
+
+    GenerateCeilings();
 
 
 
@@ -3055,6 +3166,9 @@ void GenerateWizardsFromImage(float baseY) {
             // Look for magenta pixels (148, 0, 211) → wizard spawn
             if (EqualsRGB(current, ColorOf(Code::Wizard)) || iceWizard || arcaneWizard || lightningWizard) {
                 Vector3 spawnPos = GetDungeonWorldPos(x, y, tileSize, baseY);
+                spawnPos.y += elevationHeight * elevatedMask[Idx(x,y)]; //elevated wizards
+
+
                 std::string sheet; //iceWizard ? "IceWizardSheet" : "wizardSheet";
 
                 if (iceWizard){
@@ -3761,6 +3875,10 @@ void DrawDungeonGeometry(Camera& camera, float maxDrawDist){
     BuildVisibleDungeonInstanceTransforms(camera, GameSettings::maxDrawDist);
     DrawDungeonInstancedFloors();
     DrawDungeonInstancedWalls();
+    if (drawCeiling && isDungeon)
+    {
+        DrawDungeonInstancedCeilings();
+    }
 
     //Doorways
     for (const DoorwayInstance& d : doorways) { 
@@ -3790,8 +3908,6 @@ void DrawDungeonGeometry(Camera& camera, float maxDrawDist){
         
     }
 
-
-
     //Lava floor
     for (const FloorTile& lavaTile : lavaTiles){
         if (!IsInViewCone(vp, lavaTile.position) && !debugInfo) continue;
@@ -3801,11 +3917,14 @@ void DrawDungeonGeometry(Camera& camera, float maxDrawDist){
     }
 
     //Ceilings
+
+    // if (drawCeiling)
+    //     DrawCeilings();
     //rlEnableBackfaceCulling();
-    float scale = dungeonWidth * tileSize;
-    if (drawCeiling && isDungeon){
-        DrawModelEx(R.GetModel("ceilingPlane"), Vector3 {scale/2, ceilingHeight, scale/2}, {0,1,0}, 0.0f, Vector3{scale, scale, scale}, WHITE); 
-    }
+    // float scale = dungeonWidth * tileSize;
+    // if (drawCeiling && isDungeon){
+    //     DrawModelEx(R.GetModel("ceilingPlane"), Vector3 {scale/2, ceilingHeight, scale/2}, {0,1,0}, 0.0f, Vector3{scale, scale, scale}, WHITE); 
+    // }
     
     //Ship
     for (const ShipMast mast : masts) {
@@ -4063,6 +4182,7 @@ void ClearDungeon() {
     decals.clear();
     eggs.clear();
     frameLights.clear();
+    fires.clear();
     lavaMask.clear();
     launchers.clear();
     lavaTiles.clear();

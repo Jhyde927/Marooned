@@ -10,7 +10,7 @@ struct SaveData
     int shopExitLevelIndex = 0;
 
     // Inventory
-    int healthPotions = 0;
+    int healthPotions = 1;
     int manaPotions = 0;
     int gold = 0;
 

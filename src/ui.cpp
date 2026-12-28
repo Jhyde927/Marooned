@@ -662,12 +662,16 @@ static void ToggleMods()
 
     GameSettings::useMods = !GameSettings::useMods;
 
+    // Reset runtime progression
+    ClearCollected();
+
     // Load the appropriate save file.
     save = SaveGame::Load();
 
     if (GameSettings::useMods)
     {
         SaveGame::UnlockAllLevels();
+
     }
 
     SaveGame::LoadPlayerData();

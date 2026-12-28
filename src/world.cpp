@@ -24,7 +24,6 @@
 #include "portal.h"
 #include "switch_tile.h"
 #include "raft.h"
-#include "shaderSetup.h"
 #include "game_settings.h"
 #include "vegetation_instanced.h"
 #include "debug_console.h"
@@ -35,6 +34,7 @@
 #include "particle.h"
 #include "collisions.h"
 #include "shopPortals.h"
+#include "rlgl.h"
 
 
 GameState currentGameState = GameState::Menu;
@@ -861,10 +861,14 @@ void ClearCollected(){
 
     //clear power ups
     player.quadDamage = false;
-    
+
+    //clear inventory
+    player.inventory.Clear();
+    player.inventory.AddItem("HealthPotion");
+
     player.previousWeapon = WeaponType::Sword;
     player.activeWeapon = WeaponType::Crossbow;
-    player.currentWeaponIndex = 0;
+    player.currentWeaponIndex = 1;
 
     player.gold = 0;
 }
@@ -1699,6 +1703,24 @@ void EventLockAllDoors(bool lock){
         }else{
             door.eventLocked = false;
         }
+    }
+}
+
+
+
+void DrawCeilings()
+{
+    const float half = tileSize * 0.5f;
+
+    for (const Vector3& pos : ceilingTiles)
+    {
+        Vector3 a = { pos.x - half, pos.y, pos.z - half };
+        Vector3 b = { pos.x + half, pos.y, pos.z - half };
+        Vector3 c = { pos.x + half, pos.y, pos.z + half };
+        Vector3 d = { pos.x - half, pos.y, pos.z + half };
+
+        DrawTriangle3D(a, b, c, GRAY);
+        DrawTriangle3D(a, c, d, GRAY);
     }
 }
 

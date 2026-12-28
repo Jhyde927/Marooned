@@ -136,6 +136,7 @@ namespace SaveGame
 
     void LoadPlayerData(){
 
+        player.inventory.Clear();
         player.inventory.AddItemAmount("HealthPotion", save.healthPotions);
         player.inventory.AddItemAmount("ManaPotion", save.manaPotions);
         player.gold = save.gold;

@@ -14,6 +14,7 @@ enum class DungeonInstanceKind
 {
     FloorGray,
     FloorWood,
+    Ceiling,
 
     WallStone,
     WallWood,
@@ -48,6 +49,8 @@ extern std::vector<DungeonInstanceSource> gDungeonInstanceSources;
 extern DungeonInstancingBatch gGrayFloorInstancing;
 extern DungeonInstancingBatch gWoodFloorInstancing;
 
+extern DungeonInstancingBatch gCeilingInstancing;
+
 extern DungeonInstancingBatch gStoneWallInstancing;
 extern DungeonInstancingBatch gWoodWallInstancing;
 extern DungeonInstancingBatch gWoodHalfWallInstancing;
@@ -65,3 +68,6 @@ Matrix MakeFloorTransform(const Vector3& pos);
 
 void DrawDungeonInstancedFloors();
 void DrawDungeonInstancedWalls();
+
+void AddCeilingInstanceSource(Vector3 position);
+void DrawDungeonInstancedCeilings();

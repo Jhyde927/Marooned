@@ -176,6 +176,7 @@ void UpdateCollectables(float deltaTime);
 void DrawBullets(Camera& camera);
 void DrawOverworldProps();
 void DrawCannons();
+void DrawCeilings();
 void UpdateCannons(float deltaTime);
 void EventLockAllDoors(bool lock);
 void DrawReticle(WeaponType& weaponType);

@@ -237,10 +237,10 @@ namespace Cutscenes {
         const float lookY = 260.0f;    // tweak
 
         Vector3 p0 = DungeonTileCenter(27, 29, dungeonWidth, dungeonHeight, tileSize, camY);
-        Vector3 p1 = DungeonTileCenter(24,  21, dungeonWidth, dungeonHeight, tileSize, camY);
-        Vector3 p2 = DungeonTileCenter(17,  21, dungeonWidth, dungeonHeight, tileSize, camY-100);
+        Vector3 p1 = DungeonTileCenter(24,  22, dungeonWidth, dungeonHeight, tileSize, camY);
+        Vector3 p2 = DungeonTileCenter(17,  22, dungeonWidth, dungeonHeight, tileSize, camY-100);
 
-        Vector3 middleDeck = DungeonTileCenter(24, 21, dungeonWidth, dungeonHeight, tileSize, lookY);
+        Vector3 middleDeck = DungeonTileCenter(24, 22, dungeonWidth, dungeonHeight, tileSize, lookY);
         Vector3 krakenPos = gKraken.startPos;//DungeonTileCenter(2, 7, dungeonWidth, dungeonHeight, tileSize, lookY);
 
         WaypointCutsceneDesc desc;
@@ -262,26 +262,72 @@ namespace Cutscenes {
 
         CameraWaypoint w2;
         w2.position = p2;
-        Vector3 krakenOffset = {krakenPos.x, krakenPos.y + 200, krakenPos.z};
+        Vector3 krakenOffset = {
+            krakenPos.x,
+            krakenPos.y + 200.0f,
+            krakenPos.z
+        };
         w2.target = krakenOffset;
-        w2.durationToNext = 3.0f;
+        w2.durationToNext = 5.0f;
         desc.points.push_back(w2);
 
-        //w3
+        // Pull backward and upward
+        Vector3 backward = Vector3Subtract(p2, krakenPos);
+        backward.y = 0.0f;
+        backward = Vector3Normalize(backward);
+
+        const float pullBack = 1600.0f;
+        const float rise = 800.0f;
 
         CameraWaypoint w3;
-        w3.position = p1;
-        w3.target = krakenPos;
+        w3.position = Vector3Add(p2, Vector3Scale(backward, pullBack));
+        w3.position.y += rise;
+
+        w3.target = {
+            krakenPos.x,
+            krakenPos.y + 700.0f,
+            krakenPos.z
+        };
+
         w3.durationToNext = 3.0f;
         desc.points.push_back(w3);
 
-        CameraWaypoint w4;
-        w4.position = playerCamPos;
-        w4.target = playerCamTarget;
-        w4.durationToNext = 0.0f;
+        // Hold the wide shot for 4 seconds
+        CameraWaypoint w4 = w3;
+        w4.durationToNext = 0.6f;
         desc.points.push_back(w4);
 
+        // Quickly return to player
+        CameraWaypoint w5;
+        w5.position = playerCamPos;
+        w5.target = playerCamTarget;
+        w5.durationToNext = 0.0f;
+        desc.points.push_back(w5);
+
         camSys.StartWaypointCutscene(desc);
+
+        // CameraWaypoint w2;
+        // w2.position = p2;
+        // Vector3 krakenOffset = {krakenPos.x, krakenPos.y + 200, krakenPos.z};
+        // w2.target = krakenOffset;
+        // w2.durationToNext = 3.0f;
+        // desc.points.push_back(w2);
+
+        // //w3
+
+        // CameraWaypoint w3;
+        // w3.position = p1;
+        // w3.target = krakenPos;
+        // w3.durationToNext = 3.0f;
+        // desc.points.push_back(w3);
+
+        // CameraWaypoint w4;
+        // w4.position = playerCamPos;
+        // w4.target = playerCamTarget;
+        // w4.durationToNext = 0.0f;
+        // desc.points.push_back(w4);
+
+        // camSys.StartWaypointCutscene(desc);
     }
 
 
