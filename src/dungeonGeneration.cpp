@@ -1113,8 +1113,8 @@ void GenerateCeilings()
         {
             int idx = Idx(x, y);
 
-            if (ceilingMask[idx] != 0)
-                continue;
+            // if (ceilingMask[idx] != 0)
+            //     continue;
 
             
             float ceilingY = floorHeight + wallHeight + 100.0f;
@@ -1280,19 +1280,19 @@ void GenerateFloorTiles(float baseY)
     // --- PASS B: build ceilingMask (start as "no ceiling over void") ---
     ceilingMask.assign(dungeonWidth * dungeonHeight, 0);
 
-    for (int y = 0; y < dungeonHeight; y++) {
-        for (int x = 0; x < dungeonWidth; x++) {
-            int idx = Idx(x,y);
-            const bool isVoid = (voidMask[idx] != 0);
-            // discard over void
-            ceilingMask[idx] = IsVoidTile(voidMask, x, y) ? 255 : 0;
+    // for (int y = 0; y < dungeonHeight; y++) {
+    //     for (int x = 0; x < dungeonWidth; x++) {
+    //         int idx = Idx(x,y);
+    //         const bool isVoid = (voidMask[idx] != 0);
+    //         // discard over void
+    //         ceilingMask[idx] = IsVoidTile(voidMask, x, y) ? 255 : 0;
 
-            // discard over isolated platforms
-            if (!isVoid && IsPlatformIslandTile(x, y, voidMask))
-                ceilingMask[idx] = 255;
+    //         // discard over isolated platforms
+    //         if (!isVoid && IsPlatformIslandTile(x, y, voidMask))
+    //             ceilingMask[idx] = 255;
                 
-        }
-    }
+    //     }
+    // }
 
     GenerateCeilings();
 
