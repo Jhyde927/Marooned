@@ -512,6 +512,7 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("boatModel",              "assets/Models/boat.glb");
     R.LoadModel("blunderbuss",            "assets/Models/blunderbus.glb");
     R.LoadModel("floorTileGray",          "assets/Models/floorTileGray.glb");
+    R.LoadModel("floorTile",              "assets/Models/floorTile.glb");
     R.LoadModel("doorWayGray",            "assets/Models/doorWayGray.glb");
     R.LoadModel("wallSegment",            "assets/Models/wallSegment.glb");
     R.LoadModel("barrelModel",            "assets/Models/barrel.glb");
@@ -579,7 +580,7 @@ void ResourceManager::LoadAllResources() {
     R.AddModelFromMesh("skyModel", GenMeshCube(1.0f, 1.0f, 1.0f));
     // R.AddModelFromMesh("waterModel",GenMeshPlane(50000, 50000, 1, 1));
     R.AddModelFromMesh("waterModel", GenMeshCylinder(16000.0f, 1.0f, 128));
-    R.AddModelFromMesh("ceilingPlane", GenMeshPlane(1.0f, 1.0f, 1, 1)); //we can scale it later. 
+    //R.AddModelFromMesh("ceilingPlane", GenMeshPlane(1.0f, 1.0f, 1, 1)); //we can scale it later. 
     R.AddModelFromMesh("shadowQuad",GenMeshPlane(1.0f, 1.0f, 1, 1)); //still used for enemy shadows
 
     R.AddModelFromMesh("ceilingTile", GenerateCeilingMesh());
@@ -606,7 +607,6 @@ void ResourceManager::LoadAllResources() {
     R.LoadShader("lavaShader",     "assets/shaders/lava_world.vs",         "assets/shaders/lava_world.fs");
     R.LoadShader("treeShader",     "assets/shaders/treeShader.vs",         "assets/shaders/treeShader.fs");
     R.LoadShader("portalShader",   "assets/shaders/portal.vs",             "assets/shaders/portal.fs");
-    R.LoadShader("ceilingShader",  "assets/shaders/ceiling.vs",            "assets/shaders/ceiling.fs");
     R.LoadShader("ghostShader",    "assets/shaders/ghost_raft.vs",         "assets/shaders/ghost_raft.fs");
     R.LoadShader("floorInstancedLightingShader", "assets/shaders/floor_instanced_lighting.vs", "assets/shaders/floor_instanced_lighting.fs");
     R.LoadShader("tree_instanced", "assets/shaders/tree_instanced.vs",     "assets/shaders/tree_instanced.fs");
@@ -724,7 +724,6 @@ void ResourceManager::SetTerrainShaderValues(){
 void ResourceManager::SetLightingShaderValues()
 {
     Shader& lightingShader = R.GetShader("lightingShader");
-    ShaderSetup::InitCeilingShader(ShaderSetup::gCeiling);
 
     // Tell raylib about emission sampler location (you use texture4)
     lightingShader.locs[SHADER_LOC_MAP_EMISSION] =

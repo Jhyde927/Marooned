@@ -344,8 +344,7 @@ struct DoorDelayedAction
     float t         = 0.0f;   // seconds remaining
 };
 
-extern Texture2D ceilingMaskTex;
-extern Texture2D ceilingVoidMaskTex;
+
 extern std::vector<uint8_t> lavaMask;
 extern std::vector<uint8_t> voidMask;
 extern std::vector<uint8_t> ceilingMask;
@@ -353,7 +352,7 @@ extern std::vector<unsigned char> elevatedMask;
 extern std::vector<int> elevatorMask;
 extern std::vector<BoundingBox> elevatedFloorColliders;
 
-extern std::vector<Vector3> ceilingTiles;
+//extern std::vector<Vector3> ceilingTiles;
 
 extern std::vector<LightSample> frameLights;
 extern std::vector<LauncherTrap> launchers;
@@ -437,8 +436,6 @@ Vector2 GetDungeonCornerOffset(int tileX, int tileY, float inset);
 
 int Idx(int x, int y); 
 
-void CreateCeilingMaskTexture(int w, int h);
-void UpdateCeilingMaskTextureFromCPU();
 bool IsPlatformIslandTile(int x, int y, const std::vector<uint8_t>& voidMaskLocal);
 
 void UpdateDungeonTileFlags(Player& player, float dt);

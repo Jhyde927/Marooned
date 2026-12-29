@@ -14,7 +14,6 @@ namespace ShaderSetup
     TreeShader        gTree;
     SkyShader         gSky;
     GhostShader       gGhost;
-    CeilingShader     gCeiling;
     SkyCycle          gSkyCycle;
     AlphaCutoutShader gAlpha;
     ShadowShader      gShadow;
@@ -138,89 +137,6 @@ namespace ShaderSetup
         //    float cut = 0.1f;
         as.alphaCutoff = 0.1f;
         SetShaderValue(sh, as.loc_alphaCutoff, &as.alphaCutoff, SHADER_UNIFORM_FLOAT);
-
-    }
-
-    //Ceiling
-
-    static void SetGridBounds(float outGrid[4])
-    {
-        outGrid[0] = gDynamic.minX;
-        outGrid[1] = gDynamic.minZ;
-        outGrid[2] = gDynamic.sizeX != 0.0f ? 1.0f / gDynamic.sizeX : 0.0f;
-        outGrid[3] = gDynamic.sizeZ != 0.0f ? 1.0f / gDynamic.sizeZ : 0.0f;
-    }
-
-    static void CacheCeilingLocations(CeilingShader& cs)
-    {
-        assert(cs.shader && "Ceiling shader must be set");
-
-        Shader& sh = *cs.shader;
-
-        cs.loc_grid = GetShaderLocation(sh, "gridBounds");
-        cs.loc_dynStr = GetShaderLocation(sh, "dynStrength");
-        cs.loc_amb = GetShaderLocation(sh, "ambientBoost");
-        cs.loc_gridSize = GetShaderLocation(sh, "u_GridSize");
-        cs.loc_tiling = GetShaderLocation(sh, "u_TilingXZ");
-
-    }
-
-    void InitCeilingShader(CeilingShader& cs){
-        cs.shader = &R.GetShader("ceilingShader");
-
-        Shader& sh = *cs.shader;
-        Model&  ceilingPlane  = R.GetModel("ceilingPlane");
-
-        CacheCeilingLocations(cs);
-
-        // ---- A) Tell raylib how to feed built-ins for this shader ----
-        sh.locs[SHADER_LOC_MATRIX_MVP]    = GetShaderLocation(sh, "mvp");
-        sh.locs[SHADER_LOC_MATRIX_MODEL]  = GetShaderLocation(sh, "matModel");
-        sh.locs[SHADER_LOC_COLOR_DIFFUSE] = GetShaderLocation(sh, "colDiffuse");
-
-        sh.locs[SHADER_LOC_MAP_DIFFUSE]   = GetShaderLocation(sh, "texture0");
-        sh.locs[SHADER_LOC_MAP_EMISSION]  = GetShaderLocation(sh, "texture4");
-        sh.locs[SHADER_LOC_MAP_OCCLUSION] = GetShaderLocation(sh, "texture3");
-
-        // ---- B) Assign shader to ceiling model ----
-        ceilingPlane.materials[0].shader = sh;
-
-        // ---- C) Bind textures used by ceiling shader ----
-        // Diffuse (ceiling tiles)
-        ceilingPlane.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = R.GetTexture("ceilingTexture");
-        ceilingPlane.materials[0].maps[MATERIAL_MAP_DIFFUSE].color   = WHITE;
-        SetTextureWrap(ceilingPlane.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture, TEXTURE_WRAP_REPEAT);
-
-        // Emission (dynamic lightmap)
-        ceilingPlane.materials[0].maps[MATERIAL_MAP_EMISSION].texture = gDynamic.tex;
-
-        // Occlusion (void mask)
-        ceilingPlane.materials[0].maps[MATERIAL_MAP_OCCLUSION].texture = ceilingMaskTex;
-        SetTextureFilter(ceilingPlane.materials[0].maps[MATERIAL_MAP_OCCLUSION].texture, TEXTURE_FILTER_POINT);
-        SetTextureWrap(ceilingPlane.materials[0].maps[MATERIAL_MAP_OCCLUSION].texture, TEXTURE_WRAP_CLAMP);
-
-        SetGridBounds(cs.grid);
-
-        cs.gridSize = { (float)dungeonWidth, (float)dungeonHeight };
-        cs.tiling   = { (float)dungeonWidth * 0.5f, (float)dungeonHeight * 0.5f };
-
-        float dynStrength  = lightConfig.dynStrength;
-        float ambientBoost = lightConfig.ambient;
-
-        if (cs.loc_grid >= 0)
-            SetShaderValue(sh, cs.loc_grid, cs.grid, SHADER_UNIFORM_VEC4);
-
-        if (cs.loc_dynStr >= 0)
-            SetShaderValue(sh, cs.loc_dynStr, &dynStrength, SHADER_UNIFORM_FLOAT);
-
-        if (cs.loc_amb >= 0)
-            SetShaderValue(sh, cs.loc_amb, &ambientBoost, SHADER_UNIFORM_FLOAT);
-
-        if (cs.loc_gridSize >= 0)
-            SetShaderValue(sh, cs.loc_gridSize, &cs.gridSize, SHADER_UNIFORM_VEC2);
-
-        if (cs.loc_tiling >= 0)
-            SetShaderValue(sh, cs.loc_tiling, &cs.tiling, SHADER_UNIFORM_VEC2);
 
     }
 

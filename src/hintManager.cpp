@@ -242,7 +242,7 @@ void HintManager::UpdateTutorial(){
         powerUpHintShown = true;
         powerUpHintTimer = 5.0f;
 
-        SetMessage("Press Enter to Use Powerup");
+        SetMessage("PRESS ENTER TO USE POWERUP");
     }
 
 

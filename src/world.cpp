@@ -34,7 +34,6 @@
 #include "particle.h"
 #include "collisions.h"
 #include "shopPortals.h"
-#include "rlgl.h"
 
 
 GameState currentGameState = GameState::Menu;
@@ -301,23 +300,6 @@ void ChangeLevel(int idx)
 
 
 
-void EnsureCeilingMaskTexture(int dungeonWidth, int dungeonHeight)
-{
-    if (ceilingMaskTex.id != 0 &&
-        ceilingMaskTex.width  == dungeonWidth &&
-        ceilingMaskTex.height == dungeonHeight)
-    {
-        return;
-    }
-
-    if (ceilingMaskTex.id != 0)
-    {
-        UnloadTexture(ceilingMaskTex);
-        ceilingMaskTex = Texture2D{ 0, 0, 0, 0, 0 };
-    }
-
-    CreateCeilingMaskTexture(dungeonWidth, dungeonHeight);
-}
 
 static void ApplyLevelSetup(LevelData& level){
     if (level.name == "River"){
@@ -450,7 +432,6 @@ void InitLevel(LevelData& level, Camera& camera) {
         if (!CurrentLevelIs("Ship")) ShaderSetup::gSky.skyTransition = 1.0f;
         ApplyLevelLighting(level.name);
         GenerateLightSources(floorHeight);
-        EnsureCeilingMaskTexture(dungeonWidth, dungeonHeight);
 
         UpdateLoadingScreen(.10, "Generating Floors");
         GenerateFloorTiles(floorHeight);
@@ -458,8 +439,6 @@ void InitLevel(LevelData& level, Camera& camera) {
         GenerateElevators();
         GenerateSwitches(floorHeight);
         ResolveBridgeSwitches();
-
-        UpdateCeilingMaskTextureFromCPU();  // uploads ceilingMask to GPU once
         UpdateLoadingScreen(.25, "Generating walls");
         GenerateWallTiles(wallHeight); //model is 400 tall with origin at it's center, so wallHeight is floorHeight + model height/2. 270
         GenerateSecrets(wallHeight);
@@ -710,7 +689,6 @@ void InitDungeonLights(){
     BuildDynamicLightmapFromFrameLights(frameLights); // build dynamic light map once for good luck.
 
     R.SetLightingShaderValues();
-    //R.SetCeilingShaderValues();
 
 }
 
@@ -1708,21 +1686,21 @@ void EventLockAllDoors(bool lock){
 
 
 
-void DrawCeilings()
-{
-    const float half = tileSize * 0.5f;
+// void DrawCeilings()
+// {
+//     const float half = tileSize * 0.5f;
 
-    for (const Vector3& pos : ceilingTiles)
-    {
-        Vector3 a = { pos.x - half, pos.y, pos.z - half };
-        Vector3 b = { pos.x + half, pos.y, pos.z - half };
-        Vector3 c = { pos.x + half, pos.y, pos.z + half };
-        Vector3 d = { pos.x - half, pos.y, pos.z + half };
+//     for (const Vector3& pos : ceilingTiles)
+//     {
+//         Vector3 a = { pos.x - half, pos.y, pos.z - half };
+//         Vector3 b = { pos.x + half, pos.y, pos.z - half };
+//         Vector3 c = { pos.x + half, pos.y, pos.z + half };
+//         Vector3 d = { pos.x - half, pos.y, pos.z + half };
 
-        DrawTriangle3D(a, b, c, GRAY);
-        DrawTriangle3D(a, c, d, GRAY);
-    }
-}
+//         DrawTriangle3D(a, b, c, GRAY);
+//         DrawTriangle3D(a, c, d, GRAY);
+//     }
+// }
 
 
 

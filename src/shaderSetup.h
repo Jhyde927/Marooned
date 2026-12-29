@@ -58,20 +58,7 @@ namespace ShaderSetup
 
     struct CeilingShader 
     {
-        Shader* shader = nullptr;
 
-        int loc_grid     = -1;
-        int loc_dynStr   = -1;
-        int loc_amb      = -1;
-        int loc_gridSize = -1;
-        int loc_tiling   = -1;
-
-        float grid[4] = {0, 0, 0, 0};
-        float dynStrength  = 0.0f;
-        float ambientBoost = 0.0f;
-
-        Vector2 gridSize = { 0.0f, 0.0f };
-        Vector2 tiling   = { 1.0f, 1.0f };
 
     };
 
@@ -332,7 +319,6 @@ namespace ShaderSetup
     extern TreeShader gTree;
     extern SkyShader gSky;
     extern GhostShader gGhost;
-    extern CeilingShader gCeiling;
     extern AlphaCutoutShader gAlpha;
     extern ShadowShader gShadow;
     extern WeaponOutlineFx gOutline;
@@ -365,8 +351,6 @@ namespace ShaderSetup
     //dungeon billboard cutout shader. 
     void InitAlphaCutout(AlphaCutoutShader& as);
 
-    //Ceiling lighting
-    void InitCeilingShader(CeilingShader& cs); //we need an update for dynamic lights. 
 
     //Ghost Shader
     void InitGhostShader(GhostShader& gs);

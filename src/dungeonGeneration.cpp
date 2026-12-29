@@ -30,8 +30,6 @@
 #include <cstring>
 
 
-Texture2D ceilingVoidMaskTex;
-Texture2D ceilingMaskTex;
 std::vector<uint8_t> voidMask;
 std::vector<uint8_t> ceilingMask; 
 std::vector<uint8_t> lavaMask; // width*height, 1 = lava, 0 = not
@@ -64,7 +62,7 @@ std::vector<ShipMast> masts;
 std::vector<BridgeTile> bridgeTiles;
 std::vector<BoundingBox> elevatedFloorColliders;
 
-std::vector<Vector3> ceilingTiles;
+//std::vector<Vector3> ceilingTiles;
 
 std::vector<Fire> fires;
 static std::vector<DoorDelayedAction> gDoorDelayed;
@@ -689,19 +687,6 @@ float GetDungeonFloorHeight(float imageX, float imageY)
     return floorHeight + elevationHeight * elevatedMask[index];
 }
 
-static std::vector<Color> ceilingMaskRGBA;
-
-void CreateCeilingMaskTexture(int w, int h)
-{
-    Image img = GenImageColor(w, h, BLACK);
-    ceilingMaskTex = LoadTextureFromImage(img);
-    UnloadImage(img);
-
-    SetTextureFilter(ceilingMaskTex, TEXTURE_FILTER_POINT);
-    SetTextureWrap(ceilingMaskTex, TEXTURE_WRAP_CLAMP);
-}
-
-
 
 inline bool InBounds(int x, int y) {
     return x >= 0 && y >= 0 && x < dungeonWidth && y < dungeonHeight;
@@ -731,18 +716,6 @@ bool IsPlatformIslandTile(int x, int y, const std::vector<uint8_t>& voidMaskLoca
     return voidCount >= 4; //lowest it can be before holes in normal ceilings
 }
 
-void UpdateCeilingMaskTextureFromCPU()
-{
-    ceilingMaskRGBA.resize(dungeonWidth * dungeonHeight);
-
-    for (int i = 0; i < dungeonWidth * dungeonHeight; ++i)
-    {
-        unsigned char v = ceilingMask[i]; // 0 or 255
-        ceilingMaskRGBA[i] = Color{ v, v, v, 255 };
-    }
-
-    UpdateTexture(ceilingMaskTex, ceilingMaskRGBA.data());
-}
 
 void UpdateBridges(float dt)
 {
@@ -1105,13 +1078,13 @@ void GenerateElevators()
 
 void GenerateCeilings()
 {
-    ceilingTiles.clear();
+    //ceilingTiles.clear();
 
     for (int y = 0; y < dungeonHeight; y++)
     {
         for (int x = 0; x < dungeonWidth; x++)
         {
-            int idx = Idx(x, y);
+            //int idx = Idx(x, y);
 
             // if (ceilingMask[idx] != 0)
             //     continue;
@@ -4170,9 +4143,7 @@ BoundingBox MakeDoorBoundingBox(Vector3 position, float rotationY, float halfWid
 
 void ClearDungeon() {
     wallRunColliders.clear();
-    //floorTiles.clear();
     wallInstances.clear();
-    ceilingTiles.clear();
     pillars.clear();
     barrelInstances.clear();
     dungeonLights.clear();

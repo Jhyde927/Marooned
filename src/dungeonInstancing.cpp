@@ -175,6 +175,7 @@ static void InitDungeonInstancingBatch(
 
     Model& model = R.GetModel(modelKey);
 
+
     if (model.meshCount <= 0 || model.meshes == nullptr)
     {
         TraceLog(LOG_ERROR, "Model %s has no meshes", modelKey);
@@ -285,7 +286,7 @@ void InitDungeonInstancing()
 {
     InitDungeonInstancingBatch(
         gGrayFloorInstancing,
-        "floorTileGray",
+        "floorTile",
         "floorInstancedLightingShader",
         DungeonInstanceKind::FloorGray
     );
