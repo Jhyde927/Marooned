@@ -2009,11 +2009,13 @@ void DrawPlayerDebug(const Player& player) {
 
 void DrawPlayer(const Player& player, Camera& camera) {
     (void)camera;
-    if (CameraSystem::Get().GetMode() == CamMode::Free || CameraSystem::Get().GetMode() == CamMode::ThirdPerson){
-        //DrawCapsule(player.position, Vector3 {player.position.x, player.height/2, player.position.z}, 5, 4, 4, RED);
-
+    if (CameraSystem::Get().GetMode() == CamMode::Free ||
+        CameraSystem::Get().GetMode() == CamMode::ThirdPerson ||
+        raft.raftDepartureActive)
+    {
         DrawBoundingBox(player.GetBoundingBox(), RED);
     }
+
     
     //DrawPlayerDebug(player);
 

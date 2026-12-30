@@ -73,12 +73,19 @@ void RenderMenuFrame(Camera3D& camera) {
 
         if (!isDungeon){
 
-            DrawTerrainGrid(terrain, camera, GameSettings::maxDrawDist); //draw the chunks
+            if (!raft.raftDepartureActive){ //hide terrain and trees for final cutscene. 
+
+                DrawTerrainGrid(terrain, camera, GameSettings::maxDrawDist); //draw the chunks
+                VegetationInstanced::Draw(camera);
+                DrawOverworldProps();
+            }
+
+
             DrawBoat(player_boat);
             HandleWaves(camera); //update water plane bob. 
-            VegetationInstanced::Draw(camera);
+
             DrawWaterPlane();
-            DrawOverworldProps();
+
 
         }
         rlDisableDepthMask();
@@ -149,22 +156,25 @@ void RenderFrame(Camera3D& camera, Player& player, float dt) {
         
 
         if (!isDungeon) {
+            if (!raft.raftDepartureActive){ //hide terrain and trees for final cutscene. 
+                
+                DrawTerrainGrid(terrain, camera, GameSettings::maxDrawDist); //draw the chunks
+                VegetationInstanced::Draw(camera);
+                DrawOverworldProps();
+                DrawDungeonGeometry(camera, GameSettings::maxDrawDist);
+            }
 
-            //float maxDrawDist = 15000.0f; //lowest it can be before terrain popping in is noticable. 
-
-            DrawTerrainGrid(terrain, camera, GameSettings::maxDrawDist);
 
             DrawBoat(player_boat);
-            VegetationInstanced::Draw(camera);
-            DrawDungeonGeometry(camera, GameSettings::maxDrawDist);
-            DrawOverworldProps();
+
             DrawWaterPlane();
 
             // Transparent ghost raft LAST-ish
-            if (CurrentLevelIs("MiddleIsland") && !CameraSystem::Get().IsCutsceneActive())
+            if (CurrentLevelIs("MiddleIsland") &&
+                (!CameraSystem::Get().IsCutsceneActive() || raft.raftDepartureActive))
             {
                 rlEnableDepthTest();
-                if (!raft.IsComplete()) rlDisableDepthMask();     // transparent object should not block later stuff
+                if (!raft.IsComplete()) rlDisableDepthMask();
                 raft.Draw();
                 rlEnableDepthMask();
             }

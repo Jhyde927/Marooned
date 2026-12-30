@@ -116,6 +116,15 @@ bool HandleFadeLevelSwap(Camera3D& camera)
         player.isCarrying = false;
     }
 
+    if (raft.raftDepartureActive)
+    {
+        raft.raftDepartureActive = false;
+        raft.raftDeparturePending = false;
+
+        raft.position = {5997.0f, 80.0f, -2610.0f};
+        raft.InitBoundingBox();
+    }
+
     InitLevel(GetActiveLevels()[pendingLevelIndex], camera);
 
     if (!restartingLevel)
@@ -274,6 +283,30 @@ void UpdatePlayingFrame(Camera3D& camera, Player& player, float dt, float elapse
     if (!isDungeon) ShaderSetup::UpdateSkyCycle(dt); //day night cycle on island maps only. 
     
     UpdateShadersPerFrame(dt, elapsedTime, camera);
+
+    if (raft.raftDepartureActive)
+    {
+        // Keep NPC idle animations playing
+        for (NPC& npc : gNPCs)
+        {
+            npc.UpdateAnim(dt);
+        }
+
+        GatherTransparentDrawRequests(camera, dt);
+
+        // Cutscene finished, fade out to Ship
+        if (!CameraSystem::Get().IsCutsceneActive() &&
+            gFadePhase == FadePhase::Idle)
+        {
+            previousLevelIndex = levelIndex;
+            pendingLevelIndex = 17;
+
+            StartFadeOutToLevel(pendingLevelIndex);
+        }
+
+        return;
+    }
+
 
     UpdateGameplaySystems(camera, player, dt);
     UpdateGameplayCollisions(camera);

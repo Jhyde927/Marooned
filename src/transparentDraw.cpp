@@ -104,6 +104,8 @@ float GetCharacterOffsetY(const Character* enemy, float billboardSize)
 
 void GatherEnemies(Camera& camera)
 {
+    if (raft.raftDepartureActive) return;
+
     for (Character* enemy : enemyPtrs)
     {
         if (!enemy) continue;
@@ -505,6 +507,7 @@ void GatherWebs(Camera& camera) {
 }
 
 void GatherDoors(Camera& camera) {
+    if (raft.raftDepartureActive) return;
     for (const Door& door : doors) {
         const float width = door.scale.x;
         const float halfW = width * 0.5f;

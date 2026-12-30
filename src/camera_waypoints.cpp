@@ -61,6 +61,41 @@ namespace Cutscenes {
         return finalPosition;
     }
 
+
+    void StartRaftDeparture()
+    {
+        CutsceneDesc intro;
+
+        intro.startPos = {
+            450.0f,
+            300.0f,
+            650.0f
+        };
+
+        intro.endPos = {
+            2000.0f,
+            1800.0f,
+            4500.0f
+        };
+
+        intro.target = {
+            0.0f,
+            200.0f,
+            0.0f
+        };
+
+        intro.lockTarget = true;
+
+        intro.duration = 12.0f;
+        intro.arcHeight = 0.0f;
+        intro.pathType = CutscenePathType::ArcY;
+
+        intro.returnToPlayerOnFinish = false;
+        intro.mergeToPlayerViewAtEnd = false;
+
+        CameraSystem::Get().StartCutscene(intro);
+    }
+
     void StartRiverIntro(){
         CutsceneDesc intro;
 

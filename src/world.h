@@ -184,6 +184,7 @@ Vector3 ResolveSpawnPoint(const LevelData& level, bool isDungeon, bool first, fl
 float GetHeightAtWorldPosition(Vector3 position, Image& heightmap, Vector3 terrainScale);
 void UpdateWorldFrame(float dt, Player& player);
 void StartFadeOutToLevel(int levelIndex);
+void StartFadeOutToRaft();
 void StartFadeOutFromTeleport();
 void StartFadeInFromBlack(); 
 void OpenEventLockedDoors();

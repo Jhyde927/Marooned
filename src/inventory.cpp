@@ -116,7 +116,7 @@ void Inventory::DrawInventoryUIWithIcons(const std::map<std::string, Texture2D>&
             }
 
             const char *key = (itemId == "HealthPotion" ? "F" : "G");
-            DrawTextEx(font, key, {slotRect.x + slotSize - 15, slotRect.y}, 24, 1, WHITE);
+            DrawTextEx(font, key, {slotRect.x + slotSize - 17, slotRect.y}, 24, 1, WHITE);
         }
     }
         // Only show key icon if you have it

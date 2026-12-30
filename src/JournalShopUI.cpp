@@ -189,6 +189,12 @@ void JournalShopUI::PurchaseSelectedWare()
         case ShopUpgrade::QuadDamage:
             return; // Already handled above
 
+        case ShopUpgrade::SuperHealth:
+            return; //handled above
+
+        case ShopUpgrade::Mana:
+            return; //handled above
+
 
     }
 

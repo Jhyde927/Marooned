@@ -1,4 +1,4 @@
-Linux support and testing:
+Linux support, mod support and testing:
 	Daniel Vishnevsky Acerx-AMJ
 
 Models:

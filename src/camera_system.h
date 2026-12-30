@@ -14,6 +14,7 @@ namespace Cutscenes
     void StartIslandWaypointIntro();
     void StartKrakenScene();
     void StartSpiderScene();
+    void StartRaftDeparture();
 }
 
 enum class CamMode { 
@@ -206,10 +207,9 @@ public:
     }
 
     bool IsThirdPersonMode() const { return GetMode() == CamMode::ThirdPerson; }
-
     void StartWaypointCutscene(const WaypointCutsceneDesc& desc);
-
     bool IsCutsceneActive() const { return cutsceneActive; }
+
     bool aspectSquare = false;
 
 

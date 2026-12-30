@@ -108,6 +108,15 @@ void InitDialogs()
         }
     );
 
+    dialogManager.AddDialog(
+        "hermit_outro",
+        {
+            "Thanks for Playing!",
+            "A Game By Joseph Hyde",
+            "Linux support, mod support, and testing by Daniel Vishnevsky (Acerx-AMJ)"
+        }
+    );
+
     dialogManager.AddDialog("hermit_follow",{"I'll follow you."});
 
     dialogManager.AddDialog("hermit_patrol", {"I'll return to camp."});
@@ -278,9 +287,10 @@ void UpdateInteractionNPC()
 
                     if (CurrentLevelIs("Ship") || CurrentLevelIs("Dungeon3"))
                     {
-                        if (speaker.dialogId == "hermit_5")
+                        if (speaker.dialogId == "hermit_5" ||
+                            speaker.dialogId == "hermit_outro")
                         {
-                            // Roll credits here
+                            speaker.dialogId = "hermit_outro";
                         }
                         else
                         {
@@ -351,10 +361,10 @@ void UpdateInteractionNPC()
         {
             if (npc.type == NPCType::Hermit &&
                 CurrentLevelIs("Ship") &&
-                gKraken.isDead)
+                gKraken.isDead &&
+                npc.dialogId != "hermit_outro")
             {
                 npc.dialogId = "hermit_5";
-                
             }
 
             dialogManager.StartDialog(npc.dialogId);
@@ -1015,6 +1025,21 @@ void WeaponBar::Draw(WeaponType activeWeapon) const
         };
 
         DrawTextureEx(tex, p, 0.0f, scale, WHITE);
+
+        if (slot.type == WeaponType::MagicStaff)
+        {
+            //Draw a "T" in the corner of staff icon indicating how to switch spells. 
+            int spellCount = hasFireball + hasIce + hasMissile + hasLightning;
+
+            if (spellCount > 1)
+            {
+                auto& font = R.GetFont("Pieces");
+
+                DrawTextEx(font, "T",
+                    Vector2{box.x + 4.0f, box.y},
+                    27, 1, WHITE);
+            }
+        }
     }
 }
 

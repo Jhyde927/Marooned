@@ -573,9 +573,64 @@ void StartFadeOutToLevel(int levelIndex) {
     fadeValue = std::clamp(fadeValue, 0.0f, 1.0f);
 }
 
+void StartFadeOutToRaft()
+{
+    fadeSpeed = 1.0f;
+    raft.raftDeparturePending = true;
+
+    player.canMove = false;
+
+    gFadePhase = FadePhase::FadingOut;
+    fadeValue = std::clamp(fadeValue, 0.0f, 1.0f);
+}
+
 void StartFadeInFromBlack() {
     gFadePhase = FadePhase::FadingIn;
     fadeValue = 1.0f; // start fully black, then tick down
+}
+
+void BeginRaftDeparture()
+{
+    raft.raftDeparturePending = false;
+    raft.raftDepartureActive = true;
+    raft.showMessage = false;
+
+    // Move raft to the center of the ocean
+    raft.position = {0.0f, 80.0f, 0.0f};
+    raft.InitBoundingBox();
+
+    float deckY = raft.boundingBox.max.y;
+
+    // Position player on raft
+    player.position = {
+        130.0f,
+        deckY + 50.0f,
+        80.0f
+    };
+
+    player.canMove = false;
+
+    // Position Hermit on raft
+    for (NPC& npc : gNPCs)
+    {
+        if (npc.type == NPCType::Hermit)
+        {
+            npc.position = {
+                130.0f,
+                deckY + 100.0f,
+                0.0f
+            };
+
+            npc.isActive = true;
+            break;
+        }
+    }
+
+    Cutscenes::StartRaftDeparture();
+
+    ShaderSetup::gBloom.letterboxTarget = 0.14f;
+
+    StartFadeInFromBlack();
 }
 
 
@@ -597,28 +652,45 @@ void UpdateFade(Camera& camera, float deltaTime) {
             }
         }
 
-
-        if (pendingLevelIndex != -1){ //fade out to next level
-
+        if (raft.raftDeparturePending)
+        {
             fadeValue = fminf(1.0f, fadeValue + fadeSpeed * dt);
-            if (fadeValue >= 1.0f) {
-                gFadePhase = FadePhase::Swapping;   // <-- stop here; main loop will do the swap
+
+            if (fadeValue >= 1.0f)
+            {
+                BeginRaftDeparture();
             }
-
-        }else{ //fade out to spawn point
+        }
+        else if (pendingLevelIndex != -1)
+        {
             fadeValue = fminf(1.0f, fadeValue + fadeSpeed * dt);
-            if (fadeValue >= 1.0f) StartFadeInFromBlack();
+
+            if (fadeValue >= 1.0f)
+            {
+                gFadePhase = FadePhase::Swapping;
+            }
+        }
+        else
+        {
+            // Fade out to spawn point
+            fadeValue = fminf(1.0f, fadeValue + fadeSpeed * dt);
+
+            if (fadeValue >= 1.0f)
+                StartFadeInFromBlack();
         }
 
         break;
 
     case FadePhase::FadingIn:
         fadeValue = fmaxf(0.0f, fadeValue - fadeSpeed * dt);
-        if (fadeValue <= 0.0f){
-            gFadePhase = FadePhase::Idle;
-            player.canMove = true;
 
-        } 
+        if (fadeValue <= 0.0f)
+        {
+            gFadePhase = FadePhase::Idle;
+
+            if (!raft.raftDepartureActive)
+                player.canMove = true;
+        }
 
         break;
 
@@ -746,6 +818,7 @@ void DebugDrawEnemyHitBox(){
 
 void DrawEnemyShadows()
 {
+    if (raft.raftDepartureActive) return;
     Model& shadowModel = R.GetModel("shadowQuad");
 
     // Keep depth testing enabled while drawing without depth writes.
@@ -1166,13 +1239,30 @@ Character* FindEnemyById(int id)
 
 void UpdateRaftInteraction()
 {
-    if (raft.PlayerInRange(player.position, 700.0f) && raft.IsComplete() && !DebugConsole::IsOpen()){
-        if (IsKeyPressed(KEY_E)){
-            int shipLevel = 17;
-            ChangeLevel(shipLevel);
+    if (raft.raftDepartureActive) return;
+    if (raft.raftDeparturePending) return;
+    if (gFadePhase != FadePhase::Idle) return;
+
+    if (raft.PlayerInRange(player.position, 700.0f) &&
+        raft.IsComplete() &&
+        !DebugConsole::IsOpen())
+    {
+        if (IsKeyPressed(KEY_E))
+        {
+            StartFadeOutToRaft();
         }
     }
 }
+
+// void UpdateRaftInteraction()
+// {
+//     if (raft.PlayerInRange(player.position, 700.0f) && raft.IsComplete() && !DebugConsole::IsOpen()){
+//         if (IsKeyPressed(KEY_E)){
+//             int shipLevel = 17;
+//             ChangeLevel(shipLevel);
+//         }
+//     }
+// }
 
 void UpdateNPCs(float deltaTime){
     for (NPC& npc : gNPCs){
@@ -1483,7 +1573,8 @@ void UpdateKraken(float deltaTime){
             for (NPC& npc : gNPCs)
             {
                 if (npc.type == NPCType::Hermit &&
-                    npc.dialogId != "hermit_5")
+                    npc.dialogId != "hermit_5" &&
+                    npc.dialogId != "hermit_outro")
                 {
                     // Move Hermit to the front of the ship
                     npc.position = TileToWorld(23, 4, tileSize, npc.position.y);

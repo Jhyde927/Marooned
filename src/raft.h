@@ -5,6 +5,7 @@
 struct Raft
 {
     Vector3 position = {5997.0f, 80.0f, -2610.0f};
+
     float scale = 100.0f;
 
     bool hasBody  = false;
@@ -13,8 +14,10 @@ struct Raft
     bool hasSail  = false;
 
     bool showMessage = false;
-
     BoundingBox boundingBox;
+
+    bool raftDepartureActive = false;
+    bool raftDeparturePending = false;
 
     void InitBoundingBox();
 
