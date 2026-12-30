@@ -41,18 +41,18 @@ namespace GameSettings
     inline float outdoorBloomStrength = 0.1f;
     inline float dungeonBloomStrength = 0.15f;
 
-    //outdoor props, entrances
-    inline float treefogStartMenu = 8000.0f; 
+    // outdoor props, entrances
+    inline float treefogStartMenu = 12000.0f;
     inline float treeFogStart = 8000.0f;
     inline float treeFogEnd = 20000.0f;
 
-    //terrain
-    inline float terrainFogStartMenu = 9000.0f;
+    // terrain
+    inline float terrainFogStartMenu = 13000.0f;
     inline float terrainFogStart = 6000.0f;
     inline float terrainFogEnd = 23000.0f;
 
-    //trees and grass instanced
-    inline float instancedFogStartMenu = 10000.0f;
+    // trees and grass instanced
+    inline float instancedFogStartMenu = 14000.0f;
     inline float instancedFogStart = 3000.0f;
     inline float instancedFogEnd = 20000.0f;
 

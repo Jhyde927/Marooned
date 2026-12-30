@@ -161,7 +161,7 @@ CinematicDesc CameraSystem::MakeEnterMenuCinematic(bool isDungeon, bool isShip, 
     {
         cd.focus = { 0.0f, 0.0f, 0.0f };
         cd.radius = 12000.0f;
-        cd.height = 3000.0f;
+        cd.height = 2000.0f;
         cd.startAngleDeg = 180.0f;
 
         cd.bobHeight = false;
@@ -963,6 +963,9 @@ void CameraSystem::UpdateOrbitCinematicCam(float dt)
         cinematicRig.cam.position = desiredPos;
     else
         cinematicRig.cam.position = SmoothExpV3(cinematicRig.cam.position, desiredPos, cine.posSmooth, dt);
+
+    //focus.y -= 1000.0f; // TEMP: Tilt camera downward for screenshot
+
 
     if (cine.lookSmooth <= 0.0f)
         cinematicRig.cam.target = focus;

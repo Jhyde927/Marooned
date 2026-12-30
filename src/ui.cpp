@@ -269,6 +269,13 @@ void UpdateInteractionNPC()
 
                     gHermitIntroDone = true;
 
+                    if (CurrentLevelIs("River") &&
+                        speaker.dialogId == "hermit_2")
+                    {
+                        speaker.canFollow = true;
+                        gHermitFollowing = true;
+                    }
+
                     if (CurrentLevelIs("Ship") || CurrentLevelIs("Dungeon3"))
                     {
                         if (speaker.dialogId == "hermit_5")
@@ -324,7 +331,8 @@ void UpdateInteractionNPC()
     {
         if (gHermitIntroDone &&
             !CurrentLevelIs("Ship") &&
-            !CurrentLevelIs("Dungeon3")) //stationary hermit on dungeon3 and ship
+            !CurrentLevelIs("Dungeon3") &&
+            !(CurrentLevelIs("MiddleIsland") && raft.IsComplete()))
         {
             ToggleHermitFollow(hermitId);
             return;
@@ -346,6 +354,7 @@ void UpdateInteractionNPC()
                 gKraken.isDead)
             {
                 npc.dialogId = "hermit_5";
+                
             }
 
             dialogManager.StartDialog(npc.dialogId);

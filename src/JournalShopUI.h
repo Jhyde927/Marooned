@@ -15,6 +15,8 @@ enum class ShopUpgrade
     MagicMissile,
     ChainLightning,
     QuadDamage,
+    SuperHealth,
+    Mana
 };
 
 struct ShopWare

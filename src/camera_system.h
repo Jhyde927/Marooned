@@ -134,7 +134,7 @@ struct CinematicDesc {
     Vector3 focus{0,0,0};        // what we look at / orbit around
 
     float radius = 10000.0f;
-    float height = 4000.0f;
+    float height = 4000.0f; //4000.0f
 
     float orbitSpeedDeg = 3.0f;  // deg/sec
 

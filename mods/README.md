@@ -219,7 +219,7 @@ Bridge IDs are determined by the diagonal neighbors surrounding a
 | | | |
 |---|---|---|
 | **2** | | **1** |
-| | **Anchor / Switch** | |
+| | **Switch** | |
 | **8** | | **4** |
 
 Add the values of the marked corners together to determine the ID.
@@ -292,5 +292,7 @@ platform.
   the level**, following a 1.5-second activation delay.
 
 ---
+
+See bridgeTest level in mods folder for an example on usage. 
 
 **Remember** to use diagonal corners for bridge IDs. A bridge ID takes priority over door markers. For door switches, count `switch ID` pixels directly above, below, left or right. One selects silver, two select skeleton and three or four select event doors. With no markers, a standard switch controls gold doors and a crystal controls all elevators.

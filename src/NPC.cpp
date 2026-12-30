@@ -69,6 +69,8 @@ void NPC::Update(float dt, const std::vector<Character*>& enemyPtrs)
         return;
     }
 
+    
+
     if (type == NPCType::Hermit &&
         raft.IsComplete() &&
         CurrentLevelIs("MiddleIsland") &&

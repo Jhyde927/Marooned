@@ -1477,6 +1477,23 @@ void UpdateKraken(float deltaTime){
     gKraken.Update(deltaTime, player);
     if (gKraken.isDead){
         EventLockAllDoors(false);
+
+        if (CurrentLevelIs("Ship"))
+        {
+            for (NPC& npc : gNPCs)
+            {
+                if (npc.type == NPCType::Hermit &&
+                    npc.dialogId != "hermit_5")
+                {
+                    // Move Hermit to the front of the ship
+                    npc.position = TileToWorld(23, 4, tileSize, npc.position.y);
+                    npc.previousPosition = npc.position;
+                    npc.dialogId = "hermit_5";
+                    npc.isInteractable = true;
+                    break;
+                }
+            }
+        }
     }
 
     for (Tentacle& t : tentacles){

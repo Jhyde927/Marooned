@@ -3048,7 +3048,7 @@ void GenerateSkeletonsFromImage(float baseY) {
 
                 ConfigureElite(
                     skeleton,
-                    200,                // normal health
+                    175,                // normal health
                     500,                // elite health
                     skeleton.baseScale, // normal scale
                     1.2f,               // elite scale
@@ -3087,7 +3087,7 @@ void GeneratePiratesFromImage(float baseY) {
 
                 ConfigureElite(
                     pirate,
-                    400,                // normal health
+                    375,                // normal health
                     800,                // elite health
                     pirate.baseScale, // normal scale
                     1.0f,               // elite scale

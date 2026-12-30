@@ -504,7 +504,25 @@ void ResourceManager::LoadAllResources() {
 
     // Models (registering with string keys)
     R.LoadModel("palmTree",               "assets/Models/bigPalmTree.glb");
-    R.LoadModel("palmTreeInstanced", "assets/Models/bigPalmTree.glb");
+    R.LoadModel("palmTreeInstanced", "assets/Models/bigPalmTree(joined).glb");
+    {
+        const Model& model = R.GetModel("palmTreeInstanced");
+
+        TraceLog(LOG_TRACE, "Palm Tree: %d meshes, %d materials",
+            model.meshCount, model.materialCount);
+
+        for (int i = 0; i < model.meshCount; i++)
+        {
+            TraceLog(LOG_TRACE,
+                "Mesh %d: Material %d, Vertices %d, Triangles %d",
+                i,
+                model.meshMaterial[i],
+                model.meshes[i].vertexCount,
+                model.meshes[i].triangleCount);
+        }
+    }
+
+
     R.LoadModel("bushInstanced",    "assets/Models/grass(stripped).glb");
 
     R.LoadModel("palm2",                  "assets/Models/smallPalmTree.glb");

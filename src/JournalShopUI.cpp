@@ -67,7 +67,9 @@ void JournalShopUI::Init()
         {ShopUpgrade::Iceball, "Iceball", "Launch a ball of ice that freezes enemies caught in the blast.", "shopIceball", 60},
         {ShopUpgrade::MagicMissile, "Magic Missile", "Release three homing missiles that seek out nearby enemies.", "shopMissile", 100},
         {ShopUpgrade::ChainLightning, "Chain Lightning", "Unleash a bolt of lightning that leaps between enemies, losing damage with each jump.", "shopLightning", 100},
-        {ShopUpgrade::QuadDamage, "Quad Damage", "Multiplies all player damage by 4", "quadDamage", 10}
+        {ShopUpgrade::QuadDamage, "Quad Damage", "Multiplies all player damage by 4", "quadDamage", 20},
+        {ShopUpgrade::SuperHealth, "Super Health", "Doubles max health", "overHealth", 10},
+        {ShopUpgrade::Mana, "Mana Potion", "Refills mana to max", "manaPotion", 5},
     });
 }
 
@@ -121,6 +123,33 @@ void JournalShopUI::PurchaseSelectedWare()
         return;
     }
 
+    if (ware.upgrade == ShopUpgrade::SuperHealth)
+    {
+        if (player.currentPowerUp != PowerUpType::None)
+            return;
+
+        if (player.gold < ware.price || ware.price < 0)
+            return;
+
+        player.currentPowerUp = PowerUpType::OverHealth;
+        player.gold -= ware.price;
+
+        SoundManager::GetInstance().Play("cashRegister");
+        return;
+    }
+
+    if (ware.upgrade == ShopUpgrade::Mana)
+    {
+        if (player.gold < ware.price || ware.price < 0)
+            return;
+            
+        player.inventory.AddItem("ManaPotion");
+        player.gold -= ware.price;
+
+        SoundManager::GetInstance().Play("cashRegister");
+        return;
+        
+    }
 
     bool* unlocked = nullptr;
     bool isMagic = false;
@@ -280,7 +309,11 @@ void JournalShopUI::Draw(int playerGold) const
             iconHeight * iconScale
         };
 
-        DrawTexturePro(icon, iconSource, iconDestination, {}, 0.0f, WHITE);
+        BeginShaderMode(R.GetShader("grayscale"));
+        {
+            DrawTexturePro(icon, iconSource, iconDestination, {}, 0.0f, WHITE);
+        }
+        EndShaderMode();
     }
 
     const float margin = 52.0f * scale;

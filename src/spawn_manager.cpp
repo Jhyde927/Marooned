@@ -55,6 +55,18 @@ namespace SpawnManager
             JournalData::Progress::DiscoverCreature(JournalData::CreatureEntryID::kraken);
 
         }
+
+        // Handle skipped Kraken intro
+        if (startCutscene &&
+            !cutSceneFinished &&
+            CameraSystem::Get().GetMode() == CamMode::Player)
+        {
+            cutSceneFinished = true;
+            player.canMove = true;
+            GameSettings::drawMinimap = true;
+            GameSettings::useFog = true;
+        }
+
         // gKraken.trigger is set by door[2] opening. This gets rid of the anti chamber we had where the player could safely respawn. 
         if (cutSceneFinished && !startSpawning){  
             startSpawning = true;

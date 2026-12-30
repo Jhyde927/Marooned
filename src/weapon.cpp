@@ -1305,61 +1305,13 @@ void MagicStaff::FireChainLightning()
     DestroyDestructiblesAlongBolt(origin, targetPoint);
     DamageSpiderEggsAlongBolt(origin, targetPoint, 150.0f);
 
-    float damage = 150.0f;
+    float damageMultiplier = player.quadDamage ? 4.0f : 1.0f;
+    float damage = 150.0f * damageMultiplier;
 
     activeChainLightnings.emplace_back(
         origin, targetPoint, target, damage
     );
 }
-
-
-//void MagicStaff::FireChainLightning()
-// {
-//     Vector3 origin = GetPlayerMuzzlePosition(player);
-//     Vector3 forward = Vector3Normalize(player.lookForward);
-//     Vector3 targetPoint = Vector3Add(origin, Vector3Scale(forward, 3000.0f));
-
-//     const float range = 4000.0f;
-//     const float coneThreshold = cosf(25.0f * DEG2RAD);
-
-//     float bestAlignment = coneThreshold;
-//     Character* target = nullptr;
-
-//     for (Character* enemy : enemyPtrs) {
-//         if (!enemy) continue;
-//         if (enemy->isDead) continue;
-
-//         Vector3 enemyPosition = enemy->position; // Use your enemy's aim point.
-//         Vector3 toEnemy = Vector3Subtract(enemyPosition, player.position);
-//         float distance = Vector3Length(toEnemy);
-
-//         if (distance > range || distance < 0.001f) continue;
-
-//         Vector3 direction = Vector3Scale(toEnemy, 1.0f / distance);
-//         float alignment = Vector3DotProduct(forward, direction);
-
-//         if (alignment <= bestAlignment) continue;
-
-//         //if (!DDAHasLineOfSightWorld(origin, enemyPosition)) continue;
-
-//         if (isDungeon && !DDAHasLineOfSightWorld(origin, enemyPosition)) continue;
-
-//         bestAlignment = alignment;
-//         targetPoint = enemyPosition;
-//         target = enemy;
-//     }
-
-//     if (!target) {
-//         targetPoint = ClipLightningToWorld(origin, targetPoint); //lightning world collision
- 
-//     }
-
-//     DestroyDestructiblesAlongBolt(origin, targetPoint);
-//     DamageSpiderEggsAlongBolt(origin, targetPoint, 150.0f);
-
-//     float damage = 150.0f;
-//     activeChainLightnings.emplace_back(origin, targetPoint, target, damage);
-// }
 
 
 void MagicStaff::Fire(const Camera& camera) {

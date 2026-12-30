@@ -165,7 +165,7 @@ static inline void DrawControlsText(Font font, Rectangle r)
         "E: Interact\n"
         "1-4: Weapons\n"
         "Enter: Use Powerup\n"
-        "J: Open Journal\n"
+        "T: Switch Spell\n"
         
         "Esc: Back / Menu\n";
 
@@ -1352,6 +1352,14 @@ namespace MainMenu
 
         // --- Floating outlined title ---
         DrawStoneOutlinedText(pieces, title, rTitle, titleFontSize, titleSpacing);
+
+        static bool hideMenuUI = false;
+
+        if (IsKeyPressed(KEY_F9))
+            hideMenuUI = !hideMenuUI;
+
+        if (hideMenuUI)
+            return;
 
         const char* levelName = (levels && levelsCount > 0) ? levels[levelIndex].name.c_str() : "None";
         float subtitleFontSize = 80.0f;
