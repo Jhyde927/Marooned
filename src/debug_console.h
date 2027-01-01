@@ -8,12 +8,11 @@
 namespace DebugConsole
 {
 
-
-
     void Init();
     void Update(float dt);
     void Draw();
     void DrawTimer();
+    void UpdateTimer(bool playing);
     void Toggle();
     void Open();
     void Close();

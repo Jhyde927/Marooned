@@ -1467,7 +1467,7 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
 
     // === Swimming Check ===
-    if (player.position.y <= waterHeightY + player.height / 2.0f && !player.onBoard) { //player.height is the mid point not the feet. 
+    if (player.position.y <= waterHeightY + player.height / 2.0f && !player.onBoard && !player.isFallingIntoVoid) { //player.height is the mid point not the feet. 
         player.isSwimming = true;
         player.canRun = false;
         UpdateSwimSounds(deltaTime);
@@ -1513,8 +1513,6 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
     if (player.dead) {
         // Reset position and state
-
-
         player.position = player.startPosition + Vector3 {0, 100, 0}; //high off ground 
         player.rotation.y = player.startRotationY;
         player.velocity = {}; 
@@ -1522,6 +1520,12 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
         player.dead = false;
         player.canMove = true;
         player.godMode = false;
+
+        player.isFallingIntoVoid = false;
+        player.overVoid = false;
+        player.overLava = false;
+        player.isSwimming = false;
+
         CameraSystem::Get().SetMode(CamMode::Player);
 
         //Unlock boss arena door on death. Keep it closed to contain the spider. 
@@ -1595,35 +1599,45 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
 
     if (!isDungeon)
     {
-        player.centerGroundY =
-            GetHeightAtWorldPosition(
-                player.position,
-                heightmap,
-                terrainScale);
+        constexpr float waterRadius = 16000.0f;
 
-        player.groundY = player.centerGroundY;
+        const float distSqr =
+            player.position.x * player.position.x +
+            player.position.z * player.position.z;
 
-        if (raft.IsComplete() &&
-            IsOverPlatformXZ(player.position, raft.boundingBox))
+        player.overVoid = distSqr > waterRadius * waterRadius;
+        player.overLava = false;
+
+        if (!player.overVoid)
         {
-            float raftDeckY = raft.boundingBox.max.y;
+            player.centerGroundY =
+                GetHeightAtWorldPosition(
+                    player.position,
+                    heightmap,
+                    terrainScale);
 
-            // Prevent walking into the side from teleporting onto the raft.
-            bool playerIsAboveDeck =
-                player.position.y >= raftDeckY;
+            player.groundY = player.centerGroundY;
 
-            if (playerIsAboveDeck)
+            if (raft.IsComplete() &&
+                IsOverPlatformXZ(player.position, raft.boundingBox))
             {
-                player.groundY = std::max(
-                    player.groundY,
-                    raftDeckY);
+                float raftDeckY = raft.boundingBox.max.y;
+
+                bool playerIsAboveDeck =
+                    player.position.y >= raftDeckY;
+
+                if (playerIsAboveDeck)
+                {
+                    player.groundY = std::max(
+                        player.groundY,
+                        raftDeckY);
+                }
             }
         }
-
-        // Dungeon-only flags should not carry over onto island maps.
-        player.overVoid = false;
-        player.overLava = false;
-        player.isFallingIntoVoid = false;
+        else
+        {
+            player.isSwimming = false;
+        }
     }
 
 
@@ -1772,12 +1786,12 @@ void UpdatePlayer(Player& player, float deltaTime, Camera& camera) {
     // Dungeon void-fall latch
     // ============================================================
 
-    if (isDungeon && player.overVoid)
+    if (player.overVoid)
     {
         player.isFallingIntoVoid = true;
     }
 
-    if (isDungeon && player.isFallingIntoVoid)
+    if (player.isFallingIntoVoid)
     {
         player.grounded = false;
 

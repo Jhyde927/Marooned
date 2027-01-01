@@ -93,6 +93,12 @@ TorchColorCombo GetTorchColorComboForLevel(std::string_view levelName)
 void ApplyLevelLighting(std::string_view levelName)
 {
 
+    if (levelName == "Ship"){
+        lightConfig.ambient = 0.4f;
+    }else{
+        lightConfig.ambient = 0.1f;
+    }
+
     TorchColorCombo combo = GetTorchColorComboForLevel(levelName);
 
     lightConfig.edgeColor = combo.edgeColor;

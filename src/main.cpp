@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "logger.h"
+#include "debug_console.h"
 
 //As above, so below.
 
@@ -99,6 +100,7 @@ int main() {
         Camera3D& camera = CameraSystem::Get().Active();
 
         UpdateFade(camera, deltaTime);
+        DebugConsole::UpdateTimer(currentGameState == GameState::Playing); //dont update speedrun timer in menu.
 
         if (HandleFadeLevelSwap(camera)) {
             continue;

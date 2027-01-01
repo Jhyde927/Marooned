@@ -583,6 +583,10 @@ Vector2 GetRandomReachableTile(const Vector2& start, const Character* self, int 
         if (!walkable[rx][ry]) continue;
         if (IsTileOccupied(rx, ry, self)) continue;
 
+        // Don't choose barrels as patrol destinations
+        if (EqualsRGB(dungeonPixels[ry * dungeonWidth + rx],
+                    ColorOf(Code::Barrel))) continue;
+
         Vector2 target = {(float)rx, (float)ry};
         if (!LineOfSightRaycast(start, target, dungeonImg, 100, 0.0f)) continue;
         

@@ -622,6 +622,13 @@ void BeginRaftDeparture()
             };
 
             npc.isActive = true;
+
+            // Force idle animation
+            npc.state = NPCState::Idle;
+            npc.animIntent = AnimIntent::Idle;
+            npc.animMode = NPCAnimMode::None;
+            npc.ResetAnim(0, 0, 1, 0.10f);
+
             break;
         }
     }
@@ -708,10 +715,10 @@ void UpdateFade(Camera& camera, float deltaTime) {
 
 void InitOverworldWeapons(){
     if (unlockEntrances){ //unlock staff by hermit position on far island, if you've visited dungeon3
-        Vector3 spos = {-5790.0f, 250.0f, 5907.0f};
-        // worldWeapons.push_back(CollectableWeapon(WeaponType::MagicStaff, spos, R.GetModel("staffModel")));
-        Collectable p = {CollectableType::Harpoon, spos, R.GetTexture("harpoon"), 80};
-        collectables.push_back(p);
+        // Vector3 spos = {-5790.0f, 250.0f, 5907.0f};
+        // // worldWeapons.push_back(CollectableWeapon(WeaponType::MagicStaff, spos, R.GetModel("staffModel")));
+        // Collectable p = {CollectableType::Harpoon, spos, R.GetTexture("harpoon"), 80};
+        // collectables.push_back(p);
     }
 
 }

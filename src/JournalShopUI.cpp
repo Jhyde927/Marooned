@@ -62,9 +62,9 @@ namespace
 void JournalShopUI::Init()
 {
     SetWares({
-        {ShopUpgrade::DoubleLoad, "Double Load", "Load a second charge into your blunderbuss for a devastating double shot.", "shopBlunderbuss", 40},
-        {ShopUpgrade::Fireball, "Fireball", "Launch an explosive ball of fire that scorches enemies caught in the blast.", "shopFireball", 50},
-        {ShopUpgrade::Iceball, "Iceball", "Launch a ball of ice that freezes enemies caught in the blast.", "shopIceball", 60},
+        {ShopUpgrade::DoubleLoad, "Double Load", "Load a second charge into your blunderbuss for a devastating double shot.", "shopBlunderbuss", 30},
+        {ShopUpgrade::Fireball, "Fireball", "Launch an explosive ball of fire that scorches enemies caught in the blast.", "shopFireball", 40},
+        {ShopUpgrade::Iceball, "Iceball", "Launch a ball of ice that freezes enemies caught in the blast.", "shopIceball", 50},
         {ShopUpgrade::MagicMissile, "Magic Missile", "Release three homing missiles that seek out nearby enemies.", "shopMissile", 100},
         {ShopUpgrade::ChainLightning, "Chain Lightning", "Unleash a bolt of lightning that leaps between enemies, losing damage with each jump.", "shopLightning", 100},
         {ShopUpgrade::QuadDamage, "Quad Damage", "Multiplies all player damage by 4", "quadDamage", 20},

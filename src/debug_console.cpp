@@ -1,5 +1,4 @@
 #include "debug_console.h"
-
 #include <sstream>
 #include <algorithm>
 #include "world.h"
@@ -34,6 +33,8 @@ namespace DebugConsole
 
     static bool timerRunning = false;
     static double timerStart = 0.0;
+    double timerPauseStart = 0.0;
+    bool timerPaused = false;
 
     
     static int gIgnoreTextInputFrames = 0;
@@ -580,9 +581,28 @@ namespace DebugConsole
     }
 
 
+    void UpdateTimer(bool playing)
+    {
+        if (!timerRunning)
+            return;
+
+        if (!playing && !timerPaused)
+        {
+            timerPauseStart = GetTime();
+            timerPaused = true;
+        }
+        else if (playing && timerPaused)
+        {
+            timerStart += GetTime() - timerPauseStart;
+            timerPaused = false;
+        }
+    }
+
 
     void DrawTimer()
     {
+        
+
         if (!timerRunning)
             return;
 
