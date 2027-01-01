@@ -503,30 +503,7 @@ void ResourceManager::LoadAllResources() {
 
 
     // Models (registering with string keys)
-    R.LoadModel("palmTree",               "assets/Models/bigPalmTree.glb");
     R.LoadModel("palmTreeInstanced", "assets/Models/bigPalmTree(joined).glb");
-    {
-        const Model& model = R.GetModel("palmTreeInstanced");
-
-        TraceLog(LOG_TRACE, "Palm Tree: %d meshes, %d materials",
-            model.meshCount, model.materialCount);
-
-        for (int i = 0; i < model.meshCount; i++)
-        {
-            TraceLog(LOG_TRACE,
-                "Mesh %d: Material %d, Vertices %d, Triangles %d",
-                i,
-                model.meshMaterial[i],
-                model.meshes[i].vertexCount,
-                model.meshes[i].triangleCount);
-        }
-    }
-
-
-    R.LoadModel("bushInstanced",    "assets/Models/grass(stripped).glb");
-
-    R.LoadModel("palm2",                  "assets/Models/smallPalmTree.glb");
-    R.LoadModel("bush",                   "assets/Models/grass(stripped).glb");
     R.LoadModel("boatModel",              "assets/Models/boat.glb");
     R.LoadModel("blunderbuss",            "assets/Models/blunderbus.glb");
     R.LoadModel("floorTileGray",          "assets/Models/floorTileGray.glb");
@@ -547,12 +524,11 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("crossbow",               "assets/Models/crossbow.glb");
     R.LoadModel("crossbowRest",           "assets/Models/crossbowRest.glb");
     R.LoadModel("bolt",                   "assets/Models/bolt.glb");
-    R.LoadModel("windowedWall",           "assets/Models/windowedWall.glb");
+    //R.LoadModel("windowedWall",           "assets/Models/windowedWall.glb");
     R.LoadModel("windowWay",              "assets/Models/windowHoleSquare.glb");
     R.LoadModel("box",                    "assets/Models/box.glb");
     R.LoadModel("healthPotion",           "assets/Models/healthPotion.glb");
     R.LoadModel("raft",                   "assets/Models/raft.glb");
-
     R.LoadModel("magicMissile",           "assets/Models/missileModel.glb");
     R.LoadModel("crystalSwitch",          "assets/Models/crystalSwitch.glb");
 
@@ -561,11 +537,6 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("raftMast",               "assets/Models/raftMast.glb");
     R.LoadModel("raftBoom",               "assets/Models/raftBoom.glb");
     R.LoadModel("raftSail",               "assets/Models/raftSail.glb");
-
-    // remove from assets folder 
-    // R.LoadModel("collectableMast",        "assets/Models/collectableMast.glb");
-    // R.LoadModel("collectableBoom",        "assets/Models/collectableBoom.glb");
-    // R.LoadModel("collectableSail",        "assets/Models/collectableSail.glb");
 
     R.LoadModel("woodWall",               "assets/Models/woodWall.glb");
     R.LoadModel("woodDoorWay",            "assets/Models/woodDoorWay.glb");
@@ -587,10 +558,10 @@ void ResourceManager::LoadAllResources() {
     R.LoadModel("stool",                  "assets/Models/stool.glb");
     R.LoadModel("bonePile",               "assets/Models/bonePile.glb");
     R.LoadModel("candelabra",             "assets/Models/candelabra.glb");
-    R.LoadModel("candelabraLit",          "assets/Models/candelabraLit.glb");
+
     R.LoadModel("shopWall",               "assets/Models/shopWall.glb");
     R.LoadModel("shopDoorWay",            "assets/Models/shopDoorWay.glb");
-    R.LoadModel("BarTop",                 "assets/Models/barTop.glb");
+
 
     //generated models
 

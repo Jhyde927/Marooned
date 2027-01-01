@@ -215,9 +215,6 @@ void InitShaders(){
 
     ShaderSetup::SetBloomStrength(ShaderSetup::gBloom, bloomStr);
 
-    Model& treeModel      = R.GetModel("palmTree");
-    Model& smallTreeModel = R.GetModel("palm2");
-    Model& bushModel      = R.GetModel("bush");
     Model& doorwayModel   = R.GetModel("doorWayGray");
     Model& skyModel       = R.GetModel("skyModel");
     Model& campFire       = R.GetModel("campFire");
@@ -227,9 +224,6 @@ void InitShaders(){
 
     
     if (!isDungeon) ShaderSetup::InitTreeShader(R.GetShader("treeShader"), ShaderSetup::gTree, {
-        &treeModel,
-        &smallTreeModel,
-        &bushModel,
         &doorwayModel,
         &campFire
     });
