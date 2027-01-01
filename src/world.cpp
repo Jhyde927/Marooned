@@ -232,7 +232,10 @@ void InitShaders(){
 void UpdateShadersPerFrame(float deltaTime,float ElapsedTime, Camera& camera){
     ShaderSetup::UpdateLavaShaderPerFrame(ShaderSetup::gLava, ElapsedTime, isLoadingLevel);
     ShaderSetup::UpdatePortalShader(ElapsedTime);
-    ShaderSetup::UpdateWaterShaderPerFrame(ShaderSetup::gWater, ElapsedTime, camera);
+
+    if (!isDungeon || CurrentLevelIs("Ship")){
+        ShaderSetup::UpdateWaterShaderPerFrame(ShaderSetup::gWater, ElapsedTime, camera);
+    }
     ShaderSetup::UpdateTreeShader(ShaderSetup::gTree, camera);
     ShaderSetup::UpdateSkyShaderPerFrame(ShaderSetup::gSky, ElapsedTime);
     ShaderSetup::UpdateBloomShaderPerFrame(ShaderSetup::gBloom, deltaTime);

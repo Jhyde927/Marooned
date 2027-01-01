@@ -58,6 +58,10 @@ void RenderMenuFrame(Camera3D& camera) {
         ClearBackground(SKYBLUE);
         float farClip = isDungeon ? 50000.0f : 100000.0f;
         float nearclip = 30.0f;
+
+        if (!isDungeon || CurrentLevelIs("Ship")){
+            HandleWaves(camera);
+        }
         CameraSystem::Get().BeginCustom3D(camera, nearclip, farClip);
 
         //skybox

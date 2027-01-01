@@ -217,7 +217,9 @@ static void UpdateGameplaySystems(Camera3D& camera, Player& player, float dt)
     UpdateBridges(dt);
     UpdateElevators(dt);
     UpdateBoxes(dt);
-    raft.Update(player, dt);
+    if (!isDungeon){
+        raft.Update(player, dt);
+    }
     UpdateDoorDelayedActions(dt);
     UpdateSpiderEggs(dt, player.position);
     UpdateDungeonTileFlags(player, dt);
